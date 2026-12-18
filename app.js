@@ -18,12 +18,14 @@ try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || cloneData(seed); }
 catch { data = cloneData(seed); }
 data.focusLog = Array.isArray(data.focusLog) ? data.focusLog : [];
 data.week = data.week && typeof data.week === 'object' ? data.week : {};
+['subjects', 'tasks', 'sessions', 'grades', 'exams'].forEach(key => { data[key] = Array.isArray(data[key]) ? data[key] : []; });
+data.profile = data.profile && typeof data.profile === 'object' ? data.profile : { name: 'طالب دراستي', stage: '', school: '' };
 data.dailyGoalMinutes = Number(data.dailyGoalMinutes) || 60;
 data.subjects.forEach(subject => {
   subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : [];
   subject.flashcards = Array.isArray(subject.flashcards) ? subject.flashcards : [];
   subject.color = subject.color || '#DCEBE1';
-  subject.icon = subject.icon || '∑';
+  subject.icon = subject.icon || 'أ';
   subject.detail = subject.detail || '';
 });
 const cloudConfig = window.DARASTY_SUPABASE || {};
@@ -401,7 +403,7 @@ function render() {
   data.subjects.forEach(subject => { subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : []; });
   data.focusLog = Array.isArray(data.focusLog) ? data.focusLog : [];
   const pending = data.tasks.filter(task => !task.done).length;
-  const totalMinutes = data.sessions.reduce((sum, session) => sum + Number(session.duration || 0), 0);
+  const totalMinutes = (data.sessions || []).reduce((sum, session) => sum + Number(session.duration || 0), 0);
   const pct = data.tasks.length ? Math.round(data.tasks.filter(task => task.done).length / data.tasks.length * 100) : 0;
   $('#subjectCount').textContent = data.subjects.length;
   $('#remainingCount').textContent = pending;

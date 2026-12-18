@@ -146,7 +146,7 @@
   const reviewMarkup = () => {
     const due = dueCards();
     return `<div class="review-card">
-      <h3>بطاقات المراجعة</h3>
+      <h3>مراجعة النهاردة</h3>
       <p class="review-note">البطاقة اللي بتغلط فيها ترجعلك بكرة، ولو غلطت تاني ترجعلك بعد ٣ أيام.</p>
       <div class="review-count"><div><strong>${num(due.length)}</strong> <span>بطاقة مستحقة النهاردة</span></div>
         <button class="button button-primary" type="button" data-review-start ${due.length ? '' : 'disabled style="opacity:.5;cursor:default"'}>ابدأ المراجعة</button></div>

@@ -374,3 +374,9 @@ dialog textarea{resize:vertical;min-height:64px}
   .app-page[data-app-page="home"]>.page-heading{display:none}
   .more-link{display:none!important}
 }
+
+/* empty flashcard state on the progress page: invite the first card, nothing pre-made */
+.reference-flash.is-empty{gap:6px}
+.reference-flash.is-empty .reference-flash-question{font-size:13px;line-height:1.9;color:var(--muted);font-weight:600}
+.reference-flash.is-empty .reference-flash-count{color:var(--muted)}
+.reference-subject-empty{margin:10px 0 2px;color:var(--muted);font-size:12px;line-height:1.9}

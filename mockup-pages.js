@@ -212,6 +212,12 @@
       const barRoot=progressRoot.querySelector('.reference-subject-bars');
       barRoot.replaceChildren();
       const colors=['#211a35','#477cda','#b96570','#4b8068','#a47ab4'];
+      if(!(data.subjects||[]).length){
+        const empty=document.createElement('p');
+        empty.className='reference-subject-empty';
+        empty.textContent='لسه مفيش مواد. أضف موادك من صفحة المواد، وهتلاقي تقدمك هنا.';
+        barRoot.append(empty);
+      }
       (data.subjects||[]).forEach((subject,index)=>{
         const lessons=Array.isArray(subject.lessons)?subject.lessons:[];
         const done=lessons.filter(lesson=>lesson.done).length;
@@ -227,11 +233,28 @@
     let flashIndex=0,showAnswer=false;
     const renderReview=()=>{
       const cards=(data.subjects||[]).flatMap(subject=>(subject.flashcards||[]).map(card=>({...card,subjectName:subject.name})));
-      const item=cards[flashIndex%Math.max(1,cards.length)]||{question:'ما وحدة قياس القوة؟',answer:'النيوتن'};
-      progressRoot.querySelector('.reference-flash-count').textContent='بطاقة '+new Intl.NumberFormat('ar-EG').format(flashIndex+1)+' من '+new Intl.NumberFormat('ar-EG').format(Math.max(cards.length,10));
-      progressRoot.querySelector('.reference-flash-question').textContent=item.question;
-      const answer=progressRoot.querySelector('.reference-flash-answer');answer.textContent=item.answer;answer.hidden=!showAnswer;
-      progressRoot.querySelector('.reference-flash-reveal').textContent=showAnswer?'إخفاء الإجابة':'إظهار الإجابة';
+      const wrap=progressRoot.querySelector('.reference-flash');
+      const countEl=progressRoot.querySelector('.reference-flash-count');
+      const questionEl=progressRoot.querySelector('.reference-flash-question');
+      const answer=progressRoot.querySelector('.reference-flash-answer');
+      const revealBtn=progressRoot.querySelector('.reference-flash-reveal');
+      const nextBtn=progressRoot.querySelector('.reference-flash-next');
+      if(!cards.length){
+        wrap.classList.add('is-empty');
+        countEl.textContent='لسه مفيش بطاقات';
+        questionEl.textContent='أضف أول بطاقة من صفحة المواد، وارجع هنا تراجعها.';
+        answer.textContent='';answer.hidden=true;
+        revealBtn.hidden=true;nextBtn.hidden=true;
+        return;
+      }
+      wrap.classList.remove('is-empty');
+      revealBtn.hidden=false;nextBtn.hidden=false;
+      if(flashIndex>=cards.length)flashIndex=0;
+      const item=cards[flashIndex];
+      countEl.textContent='بطاقة '+new Intl.NumberFormat('ar-EG').format(flashIndex+1)+' من '+new Intl.NumberFormat('ar-EG').format(cards.length);
+      questionEl.textContent=item.question;
+      answer.textContent=item.answer;answer.hidden=!showAnswer;
+      revealBtn.textContent=showAnswer?'إخفاء الإجابة':'إظهار الإجابة';
     };
     progressRoot.querySelector('.reference-flash-reveal').addEventListener('click',()=>{showAnswer=!showAnswer;renderReview();});
     progressRoot.querySelector('.reference-flash-next').addEventListener('click',()=>{flashIndex++;showAnswer=false;renderReview();});
