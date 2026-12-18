@@ -246,8 +246,7 @@
       dialog.innerHTML = `<form method="dialog" id="subjectForm">
         <div class="dialog-header"><div><p class="eyebrow">موادك</p><h2 id="subjectDialogTitle">أضف مادة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div>
         <label>اسم المادة<input id="subjectName" maxlength="40" required placeholder="مثال: الرياضيات"></label>
-        <label>اللون</label><div class="swatch-row" id="subjectSwatches"></div>
-        <label>الرمز</label><div class="icon-row" id="subjectIcons"></div>
+        <label>الشكل</label><div class="icon-row" id="subjectIcons"></div>
         <div class="dialog-actions"><button class="button button-primary" id="saveSubject" value="default">حفظ</button><button class="button button-plain" value="cancel">إلغاء</button></div>
       </form>`;
       document.body.append(dialog);
@@ -255,7 +254,7 @@
         event.preventDefault();
         const name = $('#subjectName').value.trim();
         if (!name) return;
-        const color = dialog.querySelector('.swatch.selected')?.dataset.color || SUBJECT_COLORS[0];
+        const color = (editingSubjectId && (data.subjects.find(item => item.id === editingSubjectId) || {}).color) || SUBJECT_COLORS[0];
         const icon = dialog.querySelector('.icon-pick.selected')?.dataset.icon || SUBJECT_ICONS[0];
         if (editingSubjectId) {
           const subject = data.subjects.find(item => item.id === editingSubjectId);
@@ -270,10 +269,15 @@
     }
     dialog.querySelector('#subjectDialogTitle').textContent = subject ? 'تعديل المادة' : 'أضف مادة';
     dialog.querySelector('#subjectName').value = subject ? subject.name : '';
-    const swatches = dialog.querySelector('#subjectSwatches');
-    swatches.innerHTML = SUBJECT_COLORS.map(color => `<button class="swatch${(subject ? subject.color : SUBJECT_COLORS[0]) === color ? ' selected' : ''}" type="button" data-color="${color}" style="background:${color}" aria-label="لون ${color}"></button>`).join('');
     const icons = dialog.querySelector('#subjectIcons');
-    icons.innerHTML = SUBJECT_ICONS.map(icon => `<button class="icon-pick${(subject ? subject.icon : SUBJECT_ICONS[0]) === icon ? ' selected' : ''}" type="button" data-icon="${icon}">${icon}</button>`).join('');
+    if (Array.isArray(window.DS_ICON_CHOICES) && window.DS_ICON_CHOICES.length && typeof window.DS_ICON_SVG === 'function') {
+      const current = subject && window.DS_ICON_CHOICES.some(choice => choice.key === subject.icon) ? subject.icon : '';
+      icons.classList.add('icon-row-shapes');
+      icons.innerHTML = window.DS_ICON_CHOICES.map(choice =>
+        `<button class="icon-pick shape-pick${current === choice.key ? ' selected' : ''}" type="button" data-icon="${choice.key}" title="${choice.label}" aria-label="${choice.label}">${window.DS_ICON_SVG(choice.key)}</button>`).join('');
+    } else {
+      icons.innerHTML = SUBJECT_ICONS.map(icon => `<button class="icon-pick${(subject ? subject.icon : SUBJECT_ICONS[0]) === icon ? ' selected' : ''}" type="button" data-icon="${icon}">${icon}</button>`).join('');
+    }
     dialog.showModal();
   };
 
@@ -358,8 +362,6 @@
     }
     const gradeDel = event.target.closest('[data-grade-del]');
     if (gradeDel) { data.grades.splice(Number(gradeDel.dataset.gradeDel), 1); save(); return; }
-    const swatch = event.target.closest('.swatch');
-    if (swatch) { swatch.parentElement.querySelectorAll('.swatch').forEach(item => item.classList.remove('selected')); swatch.classList.add('selected'); return; }
     const icon = event.target.closest('.icon-pick');
     if (icon) { icon.parentElement.querySelectorAll('.icon-pick').forEach(item => item.classList.remove('selected')); icon.classList.add('selected'); return; }
     const addSubject = event.target.closest('#addSubject, #emptyAddSubject');
