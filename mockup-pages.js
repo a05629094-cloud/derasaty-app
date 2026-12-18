@@ -108,7 +108,7 @@
         }
         if(subject){
           const button=card.querySelector('.subject-lessons');
-          if(button)button.textContent='＋ أضف درسًا';
+          if(button&&button.textContent!=='＋ أضف درسًا')button.textContent='＋ أضف درسًا';
           const flashcards=card.querySelector('.subject-cards');
           if(flashcards)flashcards.setAttribute('aria-label','بطاقات مراجعة '+subject.name);
         }

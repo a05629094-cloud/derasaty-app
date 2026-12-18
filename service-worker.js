@@ -1,4 +1,4 @@
-const CACHE_NAME='darasty-shell-v20';
+const CACHE_NAME='darasty-shell-v21';
 const APP_FILES=['./','./index.html','./style.css','./mockup-style-v5.css','./redesign.css','./page-navigation.js','./mockup-pages.js','./app.js','./app.js?v=20261022-2','./app.js?v=20261022-3','./supabase-config.js','./manifest.json','./darasty-192.png','./darasty-512.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
 
 self.addEventListener('install',event=>{
@@ -28,3 +28,4 @@ self.addEventListener('notificationclick',event=>{
     return open?open.focus():self.clients.openWindow('./');
   }));
 });
+
