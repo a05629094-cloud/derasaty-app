@@ -60,8 +60,6 @@
     prefixIcon(document.querySelector('#reminderButton'), 'bell');
     prefixIcon(document.querySelector('#accountButton'), 'user');
     setIcon(document.querySelector('#quickAdd'), 'plus');
-    setIcon(document.querySelector('.topbar .nav-toggle'), 'dots');
-    document.querySelectorAll('.page-heading .nav-toggle').forEach(el => setIcon(el, 'dots'));
     document.querySelectorAll('.stat-card .stat-icon').forEach((el, index) => setIcon(el, STAT[index] || 'star'));
     document.querySelectorAll('.home-today .text-button, .section-heading .text-button, .exams-head .text-button').forEach(el => {
       if (!el.querySelector('svg')) el.insertAdjacentHTML('afterbegin', icon('plus'));

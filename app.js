@@ -389,12 +389,13 @@ function renderProfile(){
   $('#sidebarProfileMeta').textContent=data.profile.stage||'أضف مرحلتك الدراسية';
   $('#profileAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(name)}">`:escapeHtml(initial);
   $('#profileDisplayName').textContent=name;
-  $('#heroGreeting').textContent='مرحبًا يا '+name;
+  const realName=name&&name!=='طالب دراستي'?name:'';
+  $('#heroGreeting').textContent=realName?'مرحبًا يا '+realName:'أهلًا بيك في دراستي';
   $('#profileIntro').textContent=data.profile.stage?`رحلتك في ${data.profile.stage} تبدأ بخطوة كل يوم.`:'خصص ملفك الدراسي لتتابع رحلتك التعليمية.';
   $('#profileStageDisplay').textContent=data.profile.stage||'لم تُحدد بعد';
   $('#profileSchoolDisplay').textContent=data.profile.school||'لم تُضف بعد';
   $('#profileSyncNote').textContent=currentUser?'ملفك محفوظ مع حسابك ويظهر على أجهزتك بعد تسجيل الدخول.':cloudReady?'ملفك محفوظ على هذا الجهاز؛ سجّل الدخول لمزامنته مع أجهزتك.':'ملفك محفوظ على هذا الجهاز فقط.';
-  $('#welcomeTitle').textContent=`مرحبًا بك يا ${name} في دراستي`;
+  $('#welcomeTitle').textContent=realName?`مرحبًا بك يا ${realName} في دراستي`:'مرحبًا بك في دراستي';
 }
 function render() {
   data.subjects.forEach(subject => { subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : []; });

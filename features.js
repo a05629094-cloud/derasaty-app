@@ -10,7 +10,7 @@
   const addDays = (days) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
   const num = value => new Intl.NumberFormat('ar-EG').format(value);
   const SUBJECT_COLORS = ['#DCEBE1', '#FBE3C8', '#E3E8F7', '#F7DFE3', '#EFE4F7', '#E6EFE0'];
-  const SUBJECT_ICONS = ['∑', 'أ', 'A', '⚗', '📘', '🧮', '🌍', '🎓', '✎', '⚛'];
+  const SUBJECT_ICONS = ['أ', 'ب', 'ج', 'د', 'A', 'B', 'C', 'D', 'هـ', 'و'];
 
   /* ---------------- data model + one-time backup ---------------- */
   const BACKUP_KEY = 'derasaty-backup-before-v2';
@@ -318,7 +318,7 @@
         button.id = 'exportCalendar';
         button.className = 'outline-button';
         button.style.marginTop = '10px';
-        button.textContent = '⬇ تصدير الجدول للتقويم (.ics)';
+        button.textContent = 'تصدير الجدول للتقويم (.ics)';
         button.addEventListener('click', downloadIcs);
         schedule.append(button);
       }
@@ -330,7 +330,7 @@
         const edit = document.createElement('button');
         edit.type = 'button';
         edit.className = 'subject-edit';
-        edit.textContent = '✎';
+        edit.textContent = 'تعديل';
         edit.setAttribute('aria-label', 'تعديل ' + subject.name);
         edit.addEventListener('click', () => openSubjectDialog(subject));
         const remove = card.querySelector('.subject-remove');

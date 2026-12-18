@@ -215,7 +215,10 @@ dialog textarea{resize:vertical;min-height:64px}
   .nav-open .nav-backdrop{display:block}
   .nav-toggle{display:inline-grid!important}
   .sidebar .nav-link{font-size:14px;padding:12px 14px}
-  .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .stat-card{padding:12px 13px}
+  .stat-card div strong{font-size:18px}
+  .stat-card div span{font-size:9.5px}
   .home-today,.daily-target,.focus-timer{margin-top:14px}
   #heroPanel.hero{min-height:220px;padding:28px 30px}
   #heroPanel.hero h2{font-size:26px}
