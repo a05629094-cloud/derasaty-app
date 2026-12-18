@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'derasaty-data-v1';
+const APP_CREDIT = 'صانع التطبيق: علي أحمد';
 const REMINDER_KEY = 'derasaty-reminders-enabled';
 const LAST_REMINDER_KEY = 'derasaty-last-reminder';
 const TASK_EMOJIS = ['📚','✏️','📝','🧮','🔬','🌍','🎓','⭐'];
@@ -9,7 +10,7 @@ const seed = {
   exams: [],
   grades: [],
   week: {},
-  profile: {name:'طالب دراستي', stage:'', school:''}
+  profile: {name:'', stage:'', school:''}
 };
 const cloneData = value => JSON.parse(JSON.stringify(value));
 const makeId = () => (window.crypto && typeof window.crypto['randomUUID'] === 'function') ? window.crypto['randomUUID']() : `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -19,7 +20,7 @@ catch { data = cloneData(seed); }
 data.focusLog = Array.isArray(data.focusLog) ? data.focusLog : [];
 data.week = data.week && typeof data.week === 'object' ? data.week : {};
 ['subjects', 'tasks', 'sessions', 'grades', 'exams'].forEach(key => { data[key] = Array.isArray(data[key]) ? data[key] : []; });
-data.profile = data.profile && typeof data.profile === 'object' ? data.profile : { name: 'طالب دراستي', stage: '', school: '' };
+data.profile = data.profile && typeof data.profile === 'object' ? data.profile : { name: '', stage: '', school: '' };
 data.dailyGoalMinutes = Number(data.dailyGoalMinutes) || 60;
 data.subjects.forEach(subject => {
   subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : [];
@@ -382,22 +383,24 @@ function ensureFeatureUi() {
   updateFocusUi();
 }
 function renderProfile(){
-  data.profile=data.profile||{name:'طالب دراستي',stage:'',school:''};
-  const name=(data.profile.name||'طالب دراستي').trim()||'طالب دراستي';
-  const initial=[...name.trim()][0]||'ط';
+  data.profile=data.profile||{name:'',stage:'',school:''};
+  const stored=(data.profile.name||'').trim();
+  const realName=stored&&stored!=='طالب دراستي'?stored:'';
+  const initial=realName?[...realName][0]:'؟';
   const avatarData=data.profile.avatarData||'';
-  $('#sidebarAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(name)}">`:escapeHtml(initial);
-  $('#sidebarProfileName').textContent=name;
+  $('#sidebarAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(realName||'مستخدم')}">`:escapeHtml(initial);
+  $('#sidebarProfileName').textContent=realName||'أضف اسمك';
   $('#sidebarProfileMeta').textContent=data.profile.stage||'أضف مرحلتك الدراسية';
-  $('#profileAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(name)}">`:escapeHtml(initial);
-  $('#profileDisplayName').textContent=name;
-  const realName=name&&name!=='طالب دراستي'?name:'';
+  $('#profileAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(realName||'مستخدم')}">`:escapeHtml(initial);
+  $('#profileDisplayName').textContent=realName||'أضف اسمك من تعديل البيانات';
   $('#heroGreeting').textContent=realName?'مرحبًا يا '+realName:'أهلًا بيك في دراستي';
   $('#profileIntro').textContent=data.profile.stage?`رحلتك في ${data.profile.stage} تبدأ بخطوة كل يوم.`:'خصص ملفك الدراسي لتتابع رحلتك التعليمية.';
   $('#profileStageDisplay').textContent=data.profile.stage||'لم تُحدد بعد';
   $('#profileSchoolDisplay').textContent=data.profile.school||'لم تُضف بعد';
   $('#profileSyncNote').textContent=currentUser?'ملفك محفوظ مع حسابك ويظهر على أجهزتك بعد تسجيل الدخول.':cloudReady?'ملفك محفوظ على هذا الجهاز؛ سجّل الدخول لمزامنته مع أجهزتك.':'ملفك محفوظ على هذا الجهاز فقط.';
   $('#welcomeTitle').textContent=realName?`مرحبًا بك يا ${realName} في دراستي`:'مرحبًا بك في دراستي';
+  const creditEl=$('#appCredit');
+  if(creditEl)creditEl.textContent=APP_CREDIT;
 }
 function render() {
   data.subjects.forEach(subject => { subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : []; });
@@ -522,8 +525,8 @@ async function initializeAccount(){
   });
 }
 function openProfileDialog(){
-  data.profile=data.profile||{name:'طالب دراستي',stage:'',school:''};
-  $('#profileNameInput').value=data.profile.name||'';
+  data.profile=data.profile||{name:'',stage:'',school:''};
+  $('#profileNameInput').value=(data.profile.name||'')==='طالب دراستي'?'':(data.profile.name||'');
   $('#profileStageInput').value=data.profile.stage||'';
   $('#profileSchoolInput').value=data.profile.school||'';
   $('#profileImageInput').value='';
@@ -536,8 +539,8 @@ let pendingAvatarData;
 function showProfileImagePreview(imageData){
   const preview=$('#profileImagePreview');
   if(imageData){preview.innerHTML=`<img src="${imageData}" alt="معاينة صورة الملف الشخصي">`;return;}
-  const name=$('#profileNameInput').value.trim()||'طالب دراستي';
-  preview.textContent=[...name][0]||'ط';
+  const name=$('#profileNameInput').value.trim();
+  preview.textContent=name?[...name][0]:'؟';
 }
 async function resizeAvatarImage(file){
   let image;

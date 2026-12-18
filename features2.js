@@ -89,13 +89,15 @@
     ctx.fillText('تقريري الأسبوعي', W - 70, 120);
     ctx.font = '500 34px Cairo, Tahoma, sans-serif';
     ctx.fillStyle = '#CFE3D8';
-    const name = (data.profile && data.profile.name) || 'طالب دراستي';
-    ctx.fillText('دراستي · ' + name, W - 70, 180);
+    const rawName = (data.profile && data.profile.name) || '';
+    const name = rawName && rawName !== 'طالب دراستي' ? rawName : '';
+    ctx.fillText(name ? 'دراستي · ' + name : 'دراستي', W - 70, 180);
+    const plain = value => new Intl.NumberFormat('en-US').format(Number(value) || 0);
     const stats = [
-      ['دقايق المذاكرة', num(weekMinutes())],
-      ['مهام خلّصتها', num(weekTasksDone())],
-      ['سلسلة الالتزام', num(Number(document.getElementById('studyStreak')?.dataset.days) || 0) + ' يوم'],
-      ['بطاقات راجعتها', num((data.focusLog || []).filter(e => e.finishedAt && new Date(e.finishedAt) >= weekStart()).length)],
+      ['دقايق المذاكرة', plain(weekMinutes())],
+      ['مهام خلّصتها', plain(weekTasksDone())],
+      ['سلسلة الالتزام', plain(Number(document.getElementById('studyStreak')?.dataset.days) || 0) + ' يوم'],
+      ['بطاقات راجعتها', plain((data.focusLog || []).filter(e => e.finishedAt && new Date(e.finishedAt) >= weekStart()).length)],
     ];
     stats.forEach(([label, value], i) => {
       const y = 320 + i * 190;
@@ -105,11 +107,14 @@
     });
     ctx.fillStyle = green; ctx.beginPath(); ctx.roundRect(70, H - 210, W - 140, 120, 26); ctx.fill();
     ctx.fillStyle = '#FFFFFF'; ctx.font = '700 40px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('خطوة صغيرة كل يوم', W / 2, H - 135);
+    ctx.fillText('خطوة صغيرة كل يوم', W / 2, H - 175);
+    ctx.fillStyle = '#F3E7D6'; ctx.font = '600 26px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('إعداد: علي أحمد', W / 2, H - 118);
     return canvas;
   };
 
   const downloadReport = async () => {
+    try { await document.fonts.ready; } catch (error) { /* fonts API unavailable */ }
     const canvas = drawReport();
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     const file = new File([blob], 'derasaty-weekly.png', { type: 'image/png' });
