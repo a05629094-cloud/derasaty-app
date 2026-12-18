@@ -39,7 +39,6 @@
     style3: { name: 'هندسي مستقيم', inner: STYLE_3, attrs: 'fill="none" stroke="currentColor" stroke-width="1.7"' }
   };
 
-  /* الستايل الحالي على الموقع — مش بيتغيّر لحد ما يختار */
   const ACTIVE = 'style1';
   window.DS_ICON_STYLES = Object.keys(STYLES).map(key => ({ key, name: STYLES[key].name }));
 
@@ -63,7 +62,31 @@
 
   const svg = (styleKey, iconKey) => {
     const style = STYLES[styleKey] || STYLES[ACTIVE];
-    return '<svg class="subject-mark-svg" viewBox="0 0 24 24" ' + style.attrs + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + style.inner[iconKey] + '</svg>';
+    const body = style.inner[iconKey];
+    if (!body) return '';
+    return '<svg class="subject-mark-svg" viewBox="0 0 24 24" ' + style.attrs + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  };
+
+  /* كل الأشكال الثمانية عشر: ست مواد × تلات ستايلات */
+  const CHOICES = [];
+  Object.keys(STYLES).forEach(styleKey => {
+    SUBJECTS.forEach(subject => {
+      CHOICES.push({ key: styleKey + ':' + subject.key, style: styleKey, subject: subject.key, label: subject.label, styleName: STYLES[styleKey].name });
+    });
+  });
+  const choiceMap = new Map(CHOICES.map(choice => [choice.key, choice]));
+  window.DS_ICON_CHOICES = CHOICES.map(choice => ({ key: choice.key, label: choice.label + ' — ' + choice.styleName }));
+  window.DS_ICON_SVG = key => {
+    const choice = choiceMap.get(key);
+    return choice ? svg(choice.style, choice.subject) : '';
+  };
+
+  const resolveIcon = subject => {
+    const stored = String((subject && subject.icon) || '');
+    if (choiceMap.has(stored)) return stored;
+    const byName = match(subject && subject.name);
+    if (byName) return ACTIVE + ':' + byName;
+    return '';
   };
 
   const match = text => {
@@ -78,15 +101,14 @@
       const subject = data.subjects.find(item => item.id === card.dataset.subjectId);
       const mark = card.querySelector('.subject-mark');
       if (!subject || !mark) return;
-      const name = match(subject.name);
-      if (!name) {
+      const key = resolveIcon(subject);
+      if (!key) {
         if (mark.dataset.iconName) { mark.innerHTML = ''; mark.textContent = subject.icon || '•'; delete mark.dataset.iconName; }
         return;
       }
-      const key = ACTIVE + ':' + name;
       if (mark.dataset.iconName === key) return;
       mark.dataset.iconName = key;
-      mark.innerHTML = svg(ACTIVE, name);
+      mark.innerHTML = window.DS_ICON_SVG(key);
     });
   };
 
