@@ -100,6 +100,7 @@ function renderLessonList() {
       renderLessonList();
     });
     row.append(checkbox, name, remove);
+    if(typeof window.__dsVoiceAttach==='function'){try{window.__dsVoiceAttach(row,subject,lesson);}catch{}}
     list.append(row);
   });
 }
