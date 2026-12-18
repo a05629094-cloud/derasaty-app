@@ -40,8 +40,7 @@
     room.innerHTML =
       '<div class="lamp-stage" role="group" aria-label="أبجورة الملف الشخصي">' +
         LAMP_SVG +
-        '<p class="lamp-hint">اسحب الحبل لتحت، أو دوس عليه، عشان تنوّر الأبجورة وتشوف ملفك</p>' +
-        '<button class="lamp-button" type="button" data-lamp-toggle>شغّل النور</button>' +
+        '<p class="lamp-hint">شد الحبل لتحت عشان تنوّر الأبجورة وتشوف ملفك</p>' +
       '</div>';
     page.insertBefore(room, page.firstChild);
     page.classList.add('lamp-off');
@@ -51,12 +50,13 @@
     let dragging = false;
     let startY = 0;
     let offset = 0;
-    let justDragged = false;
+    const PULL = 26;
 
     const setOffset = value => {
-      const clamped = Math.max(-6, Math.min(70, value));
+      const clamped = Math.max(-4, Math.min(78, value));
       offset = clamped;
-      cord.style.transform = 'translateY(' + clamped + 'px)';
+      const stretch = 1 + Math.max(0, clamped) / 90;
+      cord.style.transform = 'translateY(' + clamped + 'px) scaleY(' + stretch.toFixed(3) + ')';
     };
 
     const light = () => {
@@ -78,8 +78,8 @@
     };
 
     const onDown = event => {
+      if (page.classList.contains('lamp-lit')) return;
       dragging = true;
-      justDragged = false;
       startY = event.clientY;
       hit.setPointerCapture?.(event.pointerId);
       cord.style.transition = 'none';
@@ -88,14 +88,18 @@
     const onMove = event => {
       if (!dragging) return;
       setOffset(event.clientY - startY);
+      if (offset >= PULL) {
+        dragging = false;
+        cord.style.transition = 'transform .35s cubic-bezier(.2,1.6,.4,1)';
+        light();
+      }
       event.preventDefault();
     };
     const onUp = event => {
       if (!dragging) return;
       dragging = false;
-      cord.style.transition = 'transform .35s cubic-bezier(.2,1.6,.4,1)';
-      if (offset > 34) { justDragged = true; light(); }
-      else { justDragged = offset > 6; setOffset(0); }
+      cord.style.transition = 'transform .45s cubic-bezier(.2,1.7,.4,1)';
+      setOffset(0);
       event.preventDefault();
     };
 
@@ -103,17 +107,22 @@
     room.addEventListener('pointermove', onMove);
     room.addEventListener('pointerup', onUp);
     room.addEventListener('pointercancel', onUp);
-    room.querySelector('.lamp-bead').addEventListener('click', event => {
-      event.stopPropagation();
-      if (dragging) return;
-      if (justDragged) { justDragged = false; return; }
-      toggle();
+    hit.addEventListener('click', event => { event.stopPropagation(); });
+    hit.setAttribute('tabindex', '0');
+    hit.setAttribute('role', 'button');
+    hit.setAttribute('aria-label', 'اسحب الحبل عشان تنوّر الأبجورة');
+    hit.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown' && event.key !== ' ' && event.key !== 'Enter') return;
+      event.preventDefault();
+      if (page.classList.contains('lamp-lit')) return;
+      cord.style.transition = 'transform .12s ease-out';
+      setOffset(PULL);
+      setTimeout(() => light(), 120);
     });
-    room.querySelector('[data-lamp-toggle]').addEventListener('click', event => { event.stopPropagation(); toggle(); });
 
     if (prefersReduced()) {
-      room.querySelector('.lamp-hint').textContent = 'دوس على الزرار تشوف ملفك';
-      room.querySelector('[data-lamp-toggle]').focus();
+      room.querySelector('.lamp-hint').textContent = 'الأبجورة نوّرت حسب إعدادات جهازك';
+      setTimeout(() => light(), 60);
     }
     return room;
   };
