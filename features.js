@@ -246,7 +246,6 @@
       dialog.innerHTML = `<form method="dialog" id="subjectForm">
         <div class="dialog-header"><div><p class="eyebrow">موادك</p><h2 id="subjectDialogTitle">أضف مادة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div>
         <label>اسم المادة<input id="subjectName" maxlength="40" required placeholder="مثال: الرياضيات"></label>
-        <label>الشكل</label><div class="icon-row" id="subjectIcons"></div>
         <div class="dialog-actions"><button class="button button-primary" id="saveSubject" value="default">حفظ</button><button class="button button-plain" value="cancel">إلغاء</button></div>
       </form>`;
       document.body.append(dialog);
@@ -255,7 +254,7 @@
         const name = $('#subjectName').value.trim();
         if (!name) return;
         const color = (editingSubjectId && (data.subjects.find(item => item.id === editingSubjectId) || {}).color) || SUBJECT_COLORS[0];
-        const icon = dialog.querySelector('.icon-pick.selected')?.dataset.icon || SUBJECT_ICONS[0];
+        const icon = ''; // الشكل بيتحدد تلقائيًا من اسم المادة
         if (editingSubjectId) {
           const subject = data.subjects.find(item => item.id === editingSubjectId);
           if (subject) { subject.name = name; subject.color = color; subject.icon = icon; }
@@ -269,15 +268,6 @@
     }
     dialog.querySelector('#subjectDialogTitle').textContent = subject ? 'تعديل المادة' : 'أضف مادة';
     dialog.querySelector('#subjectName').value = subject ? subject.name : '';
-    const icons = dialog.querySelector('#subjectIcons');
-    if (Array.isArray(window.DS_ICON_CHOICES) && window.DS_ICON_CHOICES.length && typeof window.DS_ICON_SVG === 'function') {
-      const current = subject && window.DS_ICON_CHOICES.some(choice => choice.key === subject.icon) ? subject.icon : '';
-      icons.classList.add('icon-row-shapes');
-      icons.innerHTML = window.DS_ICON_CHOICES.map(choice =>
-        `<button class="icon-pick shape-pick${current === choice.key ? ' selected' : ''}" type="button" data-icon="${choice.key}" title="${choice.label}" aria-label="${choice.label}">${window.DS_ICON_SVG(choice.key)}</button>`).join('');
-    } else {
-      icons.innerHTML = SUBJECT_ICONS.map(icon => `<button class="icon-pick${(subject ? subject.icon : SUBJECT_ICONS[0]) === icon ? ' selected' : ''}" type="button" data-icon="${icon}">${icon}</button>`).join('');
-    }
     dialog.showModal();
   };
 
@@ -362,8 +352,6 @@
     }
     const gradeDel = event.target.closest('[data-grade-del]');
     if (gradeDel) { data.grades.splice(Number(gradeDel.dataset.gradeDel), 1); save(); return; }
-    const icon = event.target.closest('.icon-pick');
-    if (icon) { icon.parentElement.querySelectorAll('.icon-pick').forEach(item => item.classList.remove('selected')); icon.classList.add('selected'); return; }
     const addSubject = event.target.closest('#addSubject, #emptyAddSubject');
     if (addSubject) { event.preventDefault(); event.stopImmediatePropagation(); openSubjectDialog(); return; }
     const addAll = event.target.closest('#addAllSubjects');
