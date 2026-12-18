@@ -1,100 +1,111 @@
-/* دراستي — أيقونات المواد: ثلاث ستايلات × ست مواد (تاريخ، عربي، رياضة، إنجليزي، برمجة، علوم) */
+/* دراستي — أشكال المواد: رسم لكل مادة، تلات ستايلات، والطالب يختار شكل مادته */
 (() => {
   if (window.__dsSubjectIcons) return;
   window.__dsSubjectIcons = true;
 
-  /* ستايل ١ — خطوط رقيقة (الستايل الحالي على الموقع) */
-  const STYLE_1 = {
-    history: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="12" cy="12" r="9"/>',
+  /* ---------------- الرسم الأساسي لكل مادة (خطوط) ---------------- */
+  const GLYPHS = {
     arabic: '<path d="M5 19c2.6 0 3.4-2.6 3.4-6.2 0-2.6 1.2-4.1 3.1-4.1 1.6 0 2.5 1.1 2.5 2.6 0 1.6-1 2.6-2.4 2.6-.9 0-1.5-.4-1.8-1"/><path d="M17.4 7.2v5.2c0 2.9 1 4.6 2.6 4.6"/>',
-    sport: '<circle cx="12" cy="12" r="9"/><path d="M12 3.2c2.4 2.6 3.6 5.6 3.6 8.8S14.4 18.2 12 20.8M12 3.2C9.6 5.8 8.4 8.8 8.4 12s1.2 6.2 3.6 8.8M3.4 9.4c2.4 1.4 5.2 2.1 8.6 2.1s6.2-.7 8.6-2.1M3.4 14.6c2.4-1.4 5.2-2.1 8.6-2.1s6.2.7 8.6 2.1"/>',
     english: '<path d="M4 6.5h8.5M8.2 6.5V19"/><path d="M13.6 19V9.8h2.9c1.6 0 2.6.9 2.6 2.3 0 1.5-1 2.4-2.6 2.4h-2.9"/><path d="M13.6 14.5h3.1c1.7 0 2.8 1 2.8 2.3 0 1.4-1.1 2.2-2.8 2.2h-3.1"/>',
+    french: '<path d="M8 19V5.5h9"/><path d="M8 12h7"/>',
+    german: '<path d="M17 8.4a5.4 5.4 0 1 0 0 7.2h1.6v-3.6h-3.2"/>',
+    math: '<path d="M17.5 6H7.5l5.6 6-5.6 6h10"/>',
+    physics: '<circle cx="12" cy="12" r="2.1"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/>',
+    chemistry: '<path d="M9.4 3.5h5.2M10.6 3.5v5.2L5.8 17c-.9 1.6.2 3.5 2 3.5h8.4c1.8 0 2.9-1.9 2-3.5l-4.8-8.3V3.5"/><path d="M7.6 14.2h8.8"/>',
+    biology: '<path d="M20 4.2c-8.4 0-14.2 4.2-14.2 10.2a5.8 5.8 0 0 0 5.8 5.8c6 0 8.4-6 8.4-16Z"/><path d="M6.4 20c2-5.2 6-8.2 10.2-9.4"/>',
+    history: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="12" cy="12" r="9"/>',
+    geography: '<path d="M12 21s7-6.4 7-11.2A7 7 0 1 0 5 9.8C5 14.6 12 21 12 21Z"/><circle cx="12" cy="9.6" r="2.6"/>',
+    philosophy: '<path d="M12 4.2a4 4 0 0 0-4 3.9c-1.8.4-3.1 1.9-3.1 3.8 0 2.2 1.8 4 4 4H12"/><path d="M12 4.2a4 4 0 0 1 4 3.9c1.8.4 3.1 1.9 3.1 3.8 0 2.2-1.8 4-4 4H12"/><path d="M12 4.2v11.5M12 15.7v4.1"/>',
+    psychology: '<circle cx="12" cy="12" r="8.6"/><path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 2.1 2.1 0 0 0 0-4.2"/>',
+    geology: '<path d="M3 8.6c3.6 2.8 6-2.6 9 0s5.4 2.6 9 0M3 14.4c3.6 2.8 6-2.6 9 0s5.4 2.6 9 0M4 19.6h16"/>',
     code: '<path d="m8.5 8.5-4 3.5 4 3.5M15.5 8.5l4 3.5-4 3.5"/><path d="M13.4 5.5 10.6 18.5"/>',
-    science: '<path d="M9.4 3.5h5.2M10.6 3.5v5.2L5.8 17c-.9 1.6.2 3.5 2 3.5h8.4c1.8 0 2.9-1.9 2-3.5l-4.8-8.3V3.5"/><path d="M7.6 14.2h8.8"/>'
+    religion: '<path d="M6 19.5v-6a6 6 0 0 1 12 0v6"/><path d="M3.6 19.5h16.8M12 4.6v2.2"/>',
+    national: '<path d="M6.4 3v18"/><path d="M6.4 4.4h11l-2.2 4 2.2 4h-11"/>',
+    statistics: '<path d="M4.4 20v-6.4M9.2 20V8.6M14 20v-4.6M18.8 20V5.2M2.6 20h19"/>'
   };
 
-  /* ستايل ٢ — أشكال مصمتة (تعبئة كاملة) */
-  const STYLE_2 = {
-    history: '<path d="M6 3.5h12v2.2H6z" fill="currentColor" stroke="none"/><path d="M6.6 6.4h10.8v1.8H6.6z" fill="currentColor" stroke="none"/><path d="M8 8.9h8v1.6H8z" fill="currentColor" stroke="none"/><path d="M5 19.5c1.6-3.6 4-5.4 7-5.4s5.4 1.8 7 5.4H5Z" fill="currentColor" stroke="none"/>',
-    arabic: '<path d="M12 3.2c2.9 2.4 4.6 4.8 4.6 7.3 0 2.9-2 4.9-4.6 4.9s-4.6-2-4.6-4.9c0-2.5 1.7-4.9 4.6-7.3Z" fill="currentColor" stroke="none"/><circle cx="12" cy="18.8" r="2.1" fill="currentColor" stroke="none"/>',
-    sport: '<circle cx="12" cy="12" r="8.6" fill="currentColor" stroke="none"/><path d="M12 6.6 16.6 10l-1.8 5.4h-5.6L7.4 10 12 6.6Z" fill="none" stroke="var(--card,#fffdf8)" stroke-width="1.5"/>',
-    english: '<path d="M4 5.5h16v10.2H11.4L7 19.6v-3.9H4V5.5Z" fill="currentColor" stroke="none"/><path d="M8.4 12.6 10.6 7l2.2 5.6M9.2 11h2.8" fill="none" stroke="var(--card,#fffdf8)" stroke-width="1.4" stroke-linecap="round"/>',
-    code: '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="4" fill="currentColor" stroke="none"/><path d="m9.6 9.4-2.6 2.6 2.6 2.6M14.4 9.4l2.6 2.6-2.6 2.6" fill="none" stroke="var(--card,#fffdf8)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    science: '<path d="M9.6 3.4h4.8v4.9l4.4 7.6c.8 1.4-.2 3-1.8 3H7c-1.6 0-2.6-1.6-1.8-3l4.4-7.6V3.4Z" fill="currentColor" stroke="none"/><path d="M8.6 14.6h6.8" stroke="var(--card,#fffdf8)" stroke-width="1.5"/>'
+  const SUBJECT_LABELS = {
+    arabic: 'العربي', english: 'الإنجليزي', french: 'الفرنساوي', german: 'الألماني', math: 'الرياضيات',
+    physics: 'الفيزياء', chemistry: 'الكيمياء', biology: 'الأحياء', history: 'التاريخ', geography: 'الجغرافيا',
+    philosophy: 'الفلسفة', psychology: 'علم النفس', geology: 'الجيولوجيا', code: 'البرمجة',
+    religion: 'التربية الدينية', national: 'التربية الوطنية', statistics: 'الإحصاء'
   };
 
-  /* ستايل ٣ — هندسي مستقيم (زوايا بدون منحنيات) */
-  const STYLE_3 = {
-    history: '<path d="M4 19.5h16M6.5 19.5v-5h11v5M9 14.5v-5h6v5M11 9.5v-5h2v5"/>',
-    arabic: '<path d="M5.5 13.5h9V9h4.5v5.5H9.5v4H5.5v-5Z"/><circle cx="7.2" cy="7" r="1.3" fill="currentColor" stroke="none"/>',
-    sport: '<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8"/>',
-    english: '<path d="M5 19.5 12 4l7 15.5"/><path d="M8.2 14.2h7.6"/>',
-    code: '<path d="M8.8 6.5h-3v11h3M15.2 6.5h3v11h-3"/><path d="m13.4 7.4-2.8 9.2"/>',
-    science: '<path d="M12 3.4 19.4 7.7v8.6L12 20.6 4.6 16.3V7.7L12 3.4Z"/><path d="M12 9.4v5.2M9.4 12h5.2"/>'
+  /* ---------------- تلات ستايلات (إطار مختلف حوالين نفس الرسم) ---------------- */
+  const FRAMES = {
+    style1: { name: 'خطوط رقيقة', wrap: inner => inner, attrs: 'fill="none" stroke="currentColor" stroke-width="1.6"' },
+    style2: { name: 'أشكال مصمتة', wrap: inner => '<circle cx="12" cy="12" r="10.4" fill="currentColor" stroke="none"/><g stroke="var(--card,#fffdf8)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</g>', attrs: 'fill="none" stroke="currentColor"' },
+    style3: { name: 'هندسي مستقيم', wrap: inner => '<rect x="1.8" y="1.8" width="20.4" height="20.4" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' + inner + '</g>', attrs: 'fill="none" stroke="currentColor"' }
   };
 
-  const STYLES = {
-    style1: { name: 'خطوط رقيقة', inner: STYLE_1, attrs: 'fill="none" stroke="currentColor" stroke-width="1.6"' },
-    style2: { name: 'أشكال مصمتة', inner: STYLE_2, attrs: 'fill="none" stroke="currentColor" stroke-width="1.6"' },
-    style3: { name: 'هندسي مستقيم', inner: STYLE_3, attrs: 'fill="none" stroke="currentColor" stroke-width="1.7"' }
-  };
+  const STYLES = FRAMES;
+  window.DS_ICON_STYLES = Object.keys(FRAMES).map(key => ({ key, name: FRAMES[key].name }));
 
   const ACTIVE = 'style1';
-  window.DS_ICON_STYLES = Object.keys(STYLES).map(key => ({ key, name: STYLES[key].name }));
 
-  const SUBJECTS = [
-    { key: 'history', label: 'التاريخ' },
-    { key: 'arabic', label: 'العربي' },
-    { key: 'sport', label: 'الرياضة' },
-    { key: 'english', label: 'الإنجليزي' },
-    { key: 'code', label: 'البرمجة' },
-    { key: 'science', label: 'العلوم' }
-  ];
-
-  const RULES = [
-    [/تاريخ|جغراف/, 'history'],
-    [/عرب/, 'arabic'],
-    [/رياض/, 'sport'],
-    [/انجل|إنجل|english/i, 'english'],
-    [/برمج|كمبيوتر|حاسب|programming|code/i, 'code'],
-    [/علوم|فيزيا|كيميا|أحياء|احياء|science|biology|physics|chemistry/i, 'science']
-  ];
-
-  const svg = (styleKey, iconKey) => {
-    const style = STYLES[styleKey] || STYLES[ACTIVE];
-    const body = style.inner[iconKey];
-    if (!body) return '';
-    return '<svg class="subject-mark-svg" viewBox="0 0 24 24" ' + style.attrs + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  const svgFor = (styleKey, glyphKey) => {
+    const frame = FRAMES[styleKey] || FRAMES[ACTIVE];
+    const glyph = GLYPHS[glyphKey];
+    if (!glyph) return '';
+    return '<svg class="subject-mark-svg" viewBox="0 0 24 24" ' + frame.attrs + ' aria-hidden="true">' + frame.wrap(glyph) + '</svg>';
   };
 
-  /* كل الأشكال الثمانية عشر: ست مواد × تلات ستايلات */
   const CHOICES = [];
-  Object.keys(STYLES).forEach(styleKey => {
-    SUBJECTS.forEach(subject => {
-      CHOICES.push({ key: styleKey + ':' + subject.key, style: styleKey, subject: subject.key, label: subject.label, styleName: STYLES[styleKey].name });
+  Object.keys(FRAMES).forEach(styleKey => {
+    Object.keys(GLYPHS).forEach(glyphKey => {
+      CHOICES.push({ key: styleKey + ':' + glyphKey, style: styleKey, glyph: glyphKey, label: SUBJECT_LABELS[glyphKey] + ' — ' + FRAMES[styleKey].name });
     });
   });
   const choiceMap = new Map(CHOICES.map(choice => [choice.key, choice]));
-  window.DS_ICON_CHOICES = CHOICES.map(choice => ({ key: choice.key, label: choice.label + ' — ' + choice.styleName }));
+  window.DS_ICON_CHOICES = CHOICES.map(choice => ({ key: choice.key, label: choice.label }));
   window.DS_ICON_SVG = key => {
     const choice = choiceMap.get(key);
-    return choice ? svg(choice.style, choice.subject) : '';
+    return choice ? svgFor(choice.style, choice.glyph) : '';
   };
 
+  /* ---------------- مطابقة الاسم لشكل افتراضي ---------------- */
+  const RULES = [
+    [/عرب/, 'arabic'],
+    [/انجل|إنجل|english/i, 'english'],
+    [/فرنس|fran[çc]|french/i, 'french'],
+    [/ألمان|المان|german|deutsch/i, 'german'],
+    [/رياض|حساب|math|algebra|geometry/i, 'math'],
+    [/فيزيا|physics/i, 'physics'],
+    [/كيميا|chemistry/i, 'chemistry'],
+    [/أحياء|احياء|biology/i, 'biology'],
+    [/تاريخ|history/i, 'history'],
+    [/جغراف|geo/i, 'geography'],
+    [/فلسف|philosoph/i, 'philosophy'],
+    [/نفس|psych/i, 'psychology'],
+    [/جيولوج|geolog/i, 'geology'],
+    [/برمج|كمبيوتر|حاسب|programming|code/i, 'code'],
+    [/دين|دينية|relig/i, 'religion'],
+    [/وطن|national|civic/i, 'national'],
+    [/إحصاء|احصاء|statistic/i, 'statistics']
+  ];
+  const match = text => {
+    const value = String(text || '');
+    for (const [pattern, glyph] of RULES) if (pattern.test(value)) return glyph;
+    return '';
+  };
   const resolveIcon = subject => {
     const stored = String((subject && subject.icon) || '');
     if (choiceMap.has(stored)) return stored;
     const byName = match(subject && subject.name);
-    if (byName) return ACTIVE + ':' + byName;
-    return '';
+    return byName ? ACTIVE + ':' + byName : '';
   };
 
-  const match = text => {
-    const value = String(text || '');
-    for (const [pattern, name] of RULES) if (pattern.test(value)) return name;
-    return null;
-  };
+  /* ---------------- القائمة الكاملة للمواد ---------------- */
+  window.DS_defaultGlyph = name => match(name);
 
+  window.DS_SUBJECT_PRESET = [
+    'اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'اللغة الألمانية',
+    'الرياضيات', 'الفيزياء', 'الكيمياء', 'الأحياء',
+    'التاريخ', 'الجغرافيا', 'الفلسفة', 'علم النفس', 'الجيولوجيا',
+    'البرمجة', 'التربية الدينية', 'التربية الوطنية', 'الإحصاء'
+  ];
+
+  /* ---------------- الرسم على الكروت ---------------- */
   const decorate = () => {
     if (typeof data === 'undefined' || !Array.isArray(data.subjects)) return;
     document.querySelectorAll('#subjectList .subject-card').forEach(card => {
@@ -112,7 +123,7 @@
     });
   };
 
-  /* معاينة الستايلات الثلاثة — بتتنادى بس، ومش بتغيّر حاجة على الموقع */
+  /* ---------------- معاينة (بتتنادى بس) ---------------- */
   const preview = () => {
     const page = document.querySelector('.app-page[data-app-page="subjects"]');
     if (!page) return 'no subjects page';
@@ -121,31 +132,13 @@
       host = document.createElement('section');
       host.id = 'iconStylePreview';
       host.className = 'card ds-card';
-      const anchor = page.querySelector('#subjects') || page.lastElementChild;
+      const anchor = page.querySelector('#subjects');
       if (anchor && anchor.parentElement === page) page.insertBefore(host, anchor); else page.append(host);
-      if (!document.getElementById('iconStylePreviewStyles')) {
-        const style = document.createElement('style');
-        style.id = 'iconStylePreviewStyles';
-        style.textContent =
-          '#iconStylePreview .isp-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#e9e2d6)}' +
-          '#iconStylePreview .isp-row:last-of-type{border-bottom:0}' +
-          '#iconStylePreview .isp-num{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:var(--green,#244f43);color:#fff;font:800 12px Cairo,Tahoma,sans-serif}' +
-          '#iconStylePreview .isp-items{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}' +
-          '#iconStylePreview .isp-item{display:grid;justify-items:center;gap:4px;font-size:8.5px;color:var(--muted,#87918a)}' +
-          '#iconStylePreview .isp-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--soft,#e8eee7);color:var(--green,#244f43)}' +
-          '#iconStylePreview .isp-mark svg{width:19px;height:19px}' +
-          '#iconStylePreview .isp-name{font-size:10px;color:var(--ink,#263a39);font-weight:700}';
-        document.head.append(style);
-      }
     }
-    host.innerHTML =
-      '<div class="section-heading"><div><p class="eyebrow">اختار اللي يعجبك</p><h2>ستايل أيقونات المواد</h2></div></div>' +
-      Object.keys(STYLES).map((styleKey, index) =>
-        '<div class="isp-row"><span class="isp-num">' + ['١', '٢', '٣'][index] + '</span>' +
-          '<div><div class="isp-name">' + STYLES[styleKey].name + '</div><div class="isp-items">' +
-            SUBJECTS.map(subject => '<span class="isp-item"><span class="isp-mark">' + svg(styleKey, subject.key) + '</span>' + subject.label + '</span>').join('') +
-          '</div></div></div>').join('') +
-      '<p class="ds-note">الستايل الحالي على الموقع هو ١. قول الرقم وأنا أحوّل كل موادك للستايل اللي تختاره.</p>';
+    host.innerHTML = '<div class="section-heading"><div><p class="eyebrow">كل الأشكال</p><h2>أشكال المواد</h2></div></div>' +
+      Object.keys(FRAMES).map((styleKey, index) =>
+        '<div class="isp-row"><span class="isp-num">' + ['١', '٢', '٣'][index] + '</span><div><div class="isp-name">' + FRAMES[styleKey].name + '</div>' +
+        '<div class="isp-items">' + Object.keys(GLYPHS).map(glyph => '<span class="isp-item"><span class="isp-mark">' + svgFor(styleKey, glyph) + '</span>' + SUBJECT_LABELS[glyph] + '</span>').join('') + '</div></div></div>').join('');
     return 'ok';
   };
   window.DS_previewIcons = preview;
