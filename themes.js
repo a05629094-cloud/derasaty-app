@@ -11,7 +11,17 @@
     { id: 'mint',     name: 'نعناعي',   note: 'مريح للعين', bg: '#EDF7F1', card: '#FFFFFF', a: '#1A6350', b: '#A8DCC6' },
     { id: 'charcoal', name: 'فحمي',     note: 'جدي',       bg: '#F1F1EF', card: '#FFFFFF', a: '#3A3E44', b: '#E3B363' },
     { id: 'cherry',   name: 'كرزي',     note: 'جريء',      bg: '#FDF0EE', card: '#FFFFFF', a: '#96271E', b: '#F3B8A6' },
-    { id: 'emerald',  name: 'زمردي',    note: 'فخم',       bg: '#EFF6F0', card: '#FFFFFF', a: '#156035', b: '#E7C97B' }
+    { id: 'emerald',  name: 'زمردي',    note: 'فخم',       bg: '#EFF6F0', card: '#FFFFFF', a: '#156035', b: '#E7C97B' },
+    { id: 'wine',       name: 'خمري',     note: 'غامق وأنيق', bg: '#F8EFF1', card: '#FFFFFF', a: '#6E1F33', b: '#EBB2A6' },
+    { id: 'berry',      name: 'توتي',     note: 'جرئ',        bg: '#F7EEF6', card: '#FFFFFF', a: '#6F2A63', b: '#E9B4D3' },
+    { id: 'indigo',     name: 'نيلي',     note: 'هادئ وقوي',  bg: '#F0F1FB', card: '#FFFFFF', a: '#3A3D8F', b: '#B7BDF0' },
+    { id: 'turquoise',  name: 'تركوازي',  note: 'منعش',       bg: '#ECF6F6', card: '#FFFFFF', a: '#0E6A70', b: '#A5DCDC' },
+    { id: 'lime',       name: 'ليموني',   note: 'حيوي',       bg: '#F4F7E9', card: '#FFFFFF', a: '#4E6B14', b: '#CFE08A' },
+    { id: 'cocoa',      name: 'كاكاوي',   note: 'دافي وغامق', bg: '#F7F1EA', card: '#FFFFFF', a: '#5A3A26', b: '#E0BE96' },
+    { id: 'terracotta', name: 'طوبي',     note: 'ترابي',      bg: '#FAF0EA', card: '#FFFFFF', a: '#A04A2B', b: '#E9B79A' },
+    { id: 'steel',      name: 'فولاذي',   note: 'رمادي مزرق', bg: '#EFF3F6', card: '#FFFFFF', a: '#2F5566', b: '#AFC9D4' },
+    { id: 'honey',      name: 'عسلي',     note: 'ذهبي',       bg: '#FBF4E2', card: '#FFFFFF', a: '#8A6414', b: '#EFC976' },
+    { id: 'taupe',      name: 'بني دافي', note: 'رمادي دافي', bg: '#F5F1EC', card: '#FFFFFF', a: '#5E4B3C', b: '#D9C3AC' }
   ];
   const root = document.documentElement;
   const read = () => {
@@ -36,8 +46,8 @@
     const section = document.createElement('section');
     section.className = 'profile-section card';
     section.id = 'themePicker';
-    section.innerHTML = '<div class="section-heading"><h2>الثيمات</h2><span class="soft-badge">١٠ ثيمات</span></div>' +
-      '<p class="palette-note">كل ثيم ليه نسخة نهارية ونسخة ليلية. اختار اللي يريحك، والاختيار بيتحفظ على جهازك.</p>' +
+    section.innerHTML = '<div class="section-heading"><h2>الثيمات</h2><span class="soft-badge">٢٠ ثيم</span></div>' +
+      '<p class="palette-note">عشرين ثيم، كل واحد ليه نسخة نهارية ونسخة ليلية. اختار اللي يريحك، والاختيار بيتحفظ على جهازك.</p>' +
       '<div class="palette-grid">' + THEMES.map(t =>
         '<button class="palette-card" type="button" data-palette-id="' + t.id + '" aria-pressed="false">' +
           '<span class="palette-swatches">' +
