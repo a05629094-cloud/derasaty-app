@@ -39,12 +39,12 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./darasty-192.png">
   <link rel="apple-touch-icon" href="./darasty-192.png">
-  <link rel="stylesheet" href="fonts.css?v=20261218i">
-  <link rel="stylesheet" href="theme.css?v=20261218i">
-  <link rel="stylesheet" href="theme-parts.css?v=20261218i">
-  <link rel="stylesheet" href="themes.css?v=20261218i">
-  <link rel="stylesheet" href="features.css?v=20261218i">
-  <link rel="stylesheet" href="features5.css?v=20261218i">
+  <link rel="stylesheet" href="fonts.css?v=20261218j">
+  <link rel="stylesheet" href="theme.css?v=20261218j">
+  <link rel="stylesheet" href="theme-parts.css?v=20261218j">
+  <link rel="stylesheet" href="themes.css?v=20261218j">
+  <link rel="stylesheet" href="features.css?v=20261218j">
+  <link rel="stylesheet" href="features5.css?v=20261218j">
 </head>
 <body>
   <div id="seoIntro" class="seo-intro">
@@ -83,6 +83,7 @@
         <a class="quick-shortcut" href="#subjects" data-view="subjects"><span class="shortcut-icon shortcut-green">▤</span><strong>المواد</strong></a>
         <a class="quick-shortcut" href="#tasks" data-view="tasks"><span class="shortcut-icon shortcut-blue">☑</span><strong>المهام</strong></a>
         <a class="quick-shortcut" href="#schedule" data-view="schedule"><span class="shortcut-icon shortcut-sand">▦</span><strong>التقويم</strong></a>
+        <a class="quick-shortcut" href="#bank" data-view="bank"><span class="shortcut-icon shortcut-green">▤</span><strong>أسئلة البرمجة</strong></a>
         <a class="quick-shortcut" href="#progress" data-view="progress"><span class="shortcut-icon shortcut-lilac">↗</span><strong>الإحصائيات</strong></a>
       </nav>
 
@@ -117,23 +118,24 @@
   <dialog id="accountDialog"><form method="dialog" id="accountForm"><div class="dialog-header"><div><p class="eyebrow">حساب دراستي</p><h2>دخول ومزامنة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div><p class="account-copy">أنشئ حسابًا أو سجّل الدخول بنفس البريد على أجهزتك لمزامنة مهامك وموادك.</p><label>البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label><label>كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="6 أحرف على الأقل"></label><p id="authMessage" class="auth-message" role="status"></p><div class="dialog-actions"><button class="button button-primary" id="signInButton" type="button">تسجيل الدخول</button><button class="button button-plain" id="signUpButton" type="button">إنشاء حساب</button></div><button class="text-button signout-button" id="signOutButton" type="button" hidden>تسجيل الخروج</button><p id="syncStatus" class="sync-status">الحفظ على هذا الجهاز فقط إلى أن يتم إعداد المزامنة.</p></form></dialog>
   <dialog id="formDialog"><form method="dialog" id="entryForm"><div class="dialog-header"><div><p class="eyebrow" id="formEyebrow">خطوة جديدة</p><h2 id="formTitle">أضف مهمة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div><label id="nameLabel">اسم المهمة<input id="entryName" required maxlength="60" placeholder="مثال: مراجعة درس الكسور"></label><label id="detailLabel">المادة<select id="entrySubject"></select></label><label id="timeLabel" hidden>الوقت<input id="entryTime" type="time" value="16:00"></label><label id="durationLabel" hidden>مدة الجلسة بالدقائق<input id="entryDuration" type="number" min="10" max="240" value="30"></label><div class="dialog-actions"><button class="button button-primary" id="saveEntry" value="default">حفظ</button><button class="button button-plain" value="cancel">إلغاء</button></div></form></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script async src="supabase-js.js?v=20261218i" onload="window.dispatchEvent(new Event('derasaty-supabase-ready'))"></script>
+  <script async src="supabase-js.js?v=20261218j" onload="window.dispatchEvent(new Event('derasaty-supabase-ready'))"></script>
   <script src="supabase-config.js"></script>
-  <script src="offline.js?v=20261218i"></script>
-  <script src="app.js?v=20261218i"></script>
-<script src="page-navigation.js?v=20261218i"></script>
-<script src="mockup-pages.js?v=20261218i"></script>
-<script src="icons.js?v=20261218i"></script>
-<script src="theme.js?v=20261218i"></script>
-<script src="themes.js?v=20261218i"></script>
-<script src="features.js?v=20261218i"></script>
-<script src="features2.js?v=20261218i"></script>
-<script src="features3.js?v=20261218i"></script>
-<script src="features4.js?v=20261218i"></script>
-<script src="features5.js?v=20261218i"></script>
-<script src="features6.js?v=20261218i"></script>
-<script src="features7.js?v=20261218i"></script>
-<script src="features8.js?v=20261218i"></script>
+  <script src="offline.js?v=20261218j"></script>
+  <script src="app.js?v=20261218j"></script>
+<script src="page-navigation.js?v=20261218j"></script>
+<script src="mockup-pages.js?v=20261218j"></script>
+<script src="icons.js?v=20261218j"></script>
+<script src="theme.js?v=20261218j"></script>
+<script src="themes.js?v=20261218j"></script>
+<script src="features.js?v=20261218j"></script>
+<script src="features2.js?v=20261218j"></script>
+<script src="features3.js?v=20261218j"></script>
+<script src="features4.js?v=20261218j"></script>
+<script src="features5.js?v=20261218j"></script>
+<script src="features6.js?v=20261218j"></script>
+<script src="features7.js?v=20261218j"></script>
+<script src="features8.js?v=20261218j"></script>
+<script src="features9.js?v=20261218j"></script>
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><button class="close-button" id="closeAbout" type="button" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button><h2 id="aboutTitle">دراستي</h2><p class="about-line">منظّم مذاكرة عربي: موادك ودروسك، مهامك، جدولك، مؤقت تركيز، وبطاقات مراجعة.</p><p class="credit-line"><img class="credit-badge" src="badge-exact.png" alt="" width="34" height="34"><strong id="aboutCredit">صانع التطبيق: علي أحمد</strong></p><p class="about-version">نسخة ٢ · يعمل بدون حساب، وبياناتك محفوظة على جهازك.</p></dialog>
 </body>
 </html>
