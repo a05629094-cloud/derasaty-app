@@ -365,7 +365,34 @@
     const icon = event.target.closest('.icon-pick');
     if (icon) { icon.parentElement.querySelectorAll('.icon-pick').forEach(item => item.classList.remove('selected')); icon.classList.add('selected'); return; }
     const addSubject = event.target.closest('#addSubject, #emptyAddSubject');
-    if (addSubject) { event.preventDefault(); event.stopImmediatePropagation(); openSubjectDialog(); }
+    if (addSubject) { event.preventDefault(); event.stopImmediatePropagation(); openSubjectDialog(); return; }
+    const addAll = event.target.closest('#addAllSubjects');
+    if (addAll) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const preset = Array.isArray(window.DS_SUBJECT_PRESET) ? window.DS_SUBJECT_PRESET : [];
+      if (!preset.length) return;
+      const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
+      const existing = new Set((data.subjects || []).map(subject => normalize(subject.name)));
+      let added = 0;
+      preset.forEach((name, index) => {
+        if (existing.has(normalize(name))) return;
+        const glyph = (window.DS_ICON_CHOICES || []).find(choice => choice.label.indexOf(name.replace('اللغة ', '')) === 0);
+        data.subjects.push({
+          id: makeId(),
+          name,
+          color: SUBJECT_COLORS[(data.subjects.length + index) % SUBJECT_COLORS.length],
+          icon: 'style1:' + (typeof window.DS_defaultGlyph === 'function' ? window.DS_defaultGlyph(name) : ''),
+          detail: 'مادة دراسية',
+          lessons: [],
+          flashcards: []
+        });
+        existing.add(normalize(name));
+        added += 1;
+      });
+      if (added) { save(); showToast(added + ' مادة اتضافت'); }
+      else showToast('كل المواد موجودة عندك بالفعل');
+    }
   }, true);
 
   document.addEventListener('change', event => {
