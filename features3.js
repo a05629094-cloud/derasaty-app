@@ -5,6 +5,7 @@
 
   const $ = sel => document.querySelector(sel);
   const num = value => new Intl.NumberFormat('ar-EG').format(Number(value) || 0);
+  const arDigits = value => String(value == null ? '' : value).replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const toast = message => {
     const el = document.getElementById('toast');
@@ -37,6 +38,7 @@
           lesson.notes = $('#lessonNotesInput').value.trim();
           save();
           toast(lesson.notes ? 'تم حفظ الملاحظات' : 'تم مسح الملاحظات');
+          syncNotesButtons();
         }
         dialog.close();
       }
@@ -71,6 +73,20 @@
       button.addEventListener('click', () => openNotes(lesson.id));
       const remove = row.querySelector('.lesson-remove');
       row.insertBefore(button, remove || null);
+    });
+  };
+
+  const syncNotesButtons = () => {
+    const list = $('#lessonList');
+    if (!list) return;
+    const subject = data.subjects.find(item => item.id === activeLessonSubjectId);
+    const lessons = (subject && subject.lessons) || [];
+    [...list.querySelectorAll('.lesson-row')].forEach((row, index) => {
+      const lesson = lessons[index];
+      const button = row.querySelector('.lesson-notes-button');
+      if (!lesson || !button) return;
+      button.classList.toggle('has-notes', Boolean(lesson.notes));
+      button.textContent = lesson.notes ? 'ملاحظات ✓' : 'ملاحظات';
     });
   };
 
@@ -117,10 +133,10 @@
         image.src = 'badge-exact.png';
       });
       if (img) {
-        const size = 76, bx = W - 70 - ctx.measureText(todayLabel()).width - 24 - size;
+        const size = 76, cy = 158, bx = W - 70 - ctx.measureText(todayLabel()).width - 24 - size;
         ctx.save();
-        ctx.beginPath(); ctx.arc(bx + size / 2, 175 - size / 2 + 8, size / 2, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(img, bx, 175 - size + 8, size, size);
+        ctx.beginPath(); ctx.arc(bx + size / 2, cy, size / 2, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, bx, cy - size / 2, size, size);
         ctx.restore();
       }
     } catch (error) { /* الشعار اختياري */ }
@@ -143,12 +159,14 @@
       ctx.fillStyle = '#E3EDE6';
       ctx.beginPath(); ctx.roundRect(100, y + 30, 92, 60, 18); ctx.fill();
       ctx.fillStyle = green; ctx.font = '700 34px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(String(session.time || '—'), 146, y + 70);
+      ctx.fillText(session.time ? arDigits(session.time) : '—', 146, y + 70);
     });
     ctx.fillStyle = green;
     ctx.beginPath(); ctx.roundRect(70, H - 150, W - 140, 100, 24); ctx.fill();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '700 36px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('دراستي · خطوة صغيرة كل يوم', W / 2, H - 88);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '700 34px Cairo, Tahoma, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('دراستي · خطوة صغيرة كل يوم', W / 2, H - 105);
+    ctx.fillStyle = '#CFE3D8'; ctx.font = '600 26px Cairo, Tahoma, sans-serif';
+    ctx.fillText('إعداد: علي أحمد', W / 2, H - 64);
     return canvas;
   };
 

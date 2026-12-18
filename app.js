@@ -57,6 +57,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp
 const subjectFor = id => data.subjects.find(subject => subject.id === id);
 const dayKey = date => { const d = new Date(date); d.setHours(0,0,0,0); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); render(); scheduleCloudSave(); }
+const arDigits = value => String(value == null ? '' : value).replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 let activeLessonSubjectId = null;
 let focusTimerId = null;
 let focusSecondsLeft = 25 * 60;
@@ -435,7 +436,7 @@ function render() {
   const schedule = $('#scheduleList'); schedule.replaceChildren();
   data.sessions.slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(session=>{
     const subject=subjectFor(session.subject); const row=document.createElement('div'); row.className='schedule-row';
-    row.innerHTML=`<span class="schedule-time">${escapeHtml(session.time)}</span><span class="schedule-dot"></span><div class="schedule-copy"><strong>${escapeHtml(session.title)}</strong><small>${escapeHtml(String(session.duration))} دقيقة${subject?' · '+escapeHtml(subject.name):''}</small></div>`; schedule.append(row);
+    row.innerHTML=`<span class="schedule-time">${escapeHtml(arDigits(session.time))}</span><span class="schedule-dot"></span><div class="schedule-copy"><strong>${escapeHtml(session.title)}</strong><small>${escapeHtml(arDigits(session.duration))} دقيقة${subject?' · '+escapeHtml(subject.name):''}</small></div>`; schedule.append(row);
   });
   const subjects=$('#subjectList'); subjects.replaceChildren();
   const emptySubjects=$('#emptySubjects'); if(emptySubjects) emptySubjects.hidden=data.subjects.length>0;
