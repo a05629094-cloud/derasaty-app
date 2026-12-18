@@ -1,5 +1,5 @@
-const CACHE_NAME='darasty-shell-v39';
-const V='20261218h';
+const CACHE_NAME='darasty-shell-v40';
+const V='20261218i';
 const APP_FILES=['./','./index.html','./fonts.css?v='+V,'./cairo-arabic.woff2?v='+V,'./cairo-latin.woff2?v='+V,'./theme.css?v='+V,'./theme-parts.css?v='+V,'./themes.css?v='+V,'./features.css?v='+V,'./theme.js?v='+V,'./themes.js?v='+V,'./features.js?v='+V,'./features2.js?v='+V,'./features3.js?v='+V,'./features4.js?v='+V,'./features5.js?v='+V,'./features6.js?v='+V,'./features7.js?v='+V,'./features8.js?v='+V,'./features5.css?v='+V,'./offline.js?v='+V,'./icons.js?v='+V,'./page-navigation.js?v='+V,'./mockup-pages.js?v='+V,'./app.js?v='+V,'./supabase-config.js','./supabase-js.js?v='+V,'./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
 
 self.addEventListener('install',event=>{
