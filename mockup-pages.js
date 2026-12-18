@@ -79,8 +79,11 @@
       scheduleList.querySelectorAll('.schedule-row').forEach(row=>{
         if(row.querySelector('.reference-session-icon'))return;
         const title=row.querySelector('.schedule-copy strong')?.textContent||'';
+        const meta=(row.querySelector('.schedule-copy small')?.textContent||'').split('·').pop().trim();
+        const subject=(typeof data!=='undefined'&&Array.isArray(data.subjects))?data.subjects.find(item=>item.name===meta):null;
         const icon=document.createElement('span');icon.className='reference-session-icon';
-        icon.textContent=/استراحة/.test(title)?'☕':/تاريخ/.test(title)?'🏛️':/رياض|معادلات|حساب/.test(title)?'∑':/فيزياء/.test(title)?'⚛️':/عربي|قراءة/.test(title)?'📖':'📘';
+        icon.textContent=(subject&&subject.icon)?subject.icon:((meta||title).trim().charAt(0)||'•');
+        if(subject&&subject.color)icon.style.background=subject.color;
         row.insertBefore(icon,row.querySelector('.schedule-copy'));
       });
     };

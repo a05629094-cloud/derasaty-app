@@ -435,9 +435,9 @@ html[data-theme="dark"] .credit-badge{box-shadow:0 0 0 1px rgba(245,196,149,.5),
 
 /* جدول اليوم: الأيقونة على جنب، والعنوان والوقت فوق بعض */
 #schedule .schedule-row{grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 10px;align-items:center;direction:rtl}
-#schedule .reference-session-icon{grid-column:1;grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green-soft);color:var(--green);font-size:16px;order:0}
+#schedule .reference-session-icon{grid-column:1;grid-row:1 / span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green-soft);color:var(--green);font:800 15px 'Cairo',Tahoma,sans-serif;order:0}
 #schedule .schedule-copy{grid-column:2;grid-row:1;min-width:0}
-#schedule .schedule-time{grid-column:2;grid-row:2;width:auto;font-size:11px;color:var(--muted);font-weight:700;text-align:right}
+#schedule .schedule-time{grid-column:2;grid-row:2;justify-self:start;display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:2px 10px;border-radius:9px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:800;line-height:1.7;white-space:nowrap;overflow:visible}
 #schedule .schedule-dot{display:none}
 @media (max-width:520px){
   .palette-grid{grid-template-columns:1fr 1fr;gap:9px}
