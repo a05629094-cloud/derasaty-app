@@ -148,3 +148,22 @@
 .shape-pick svg{width:19px;height:19px}
 .shape-pick.selected{border-color:var(--green,#244f43);background:color-mix(in srgb,var(--green,#244f43) 12%,transparent)}
 @media (max-width:520px){.icon-row.icon-row-shapes{grid-template-columns:repeat(5,1fr)}.shape-pick{height:36px}}
+
+/* أيقونة المادة: من غير أي خلفية أو تلوين — الشكل لوحده */
+.subject-card .subject-mark{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  width:34px!important;
+  height:34px!important;
+  display:grid!important;
+  place-items:center!important;
+  color:var(--ink,#263a39)!important;
+}
+.subject-card .subject-mark .subject-mark-svg{width:27px;height:27px;stroke-width:1.7}
+@media (max-width:520px){
+  .subject-card .subject-mark{width:30px!important;height:30px!important}
+  .subject-card .subject-mark .subject-mark-svg{width:24px;height:24px}
+}
