@@ -50,6 +50,7 @@
     setIcon(document.querySelector('.sidebar-note>span'), 'leaf');
     setIcon(document.querySelector('.welcome-decoration'), 'sparkle');
     setIcon(document.querySelector('.progress-emoji'), 'star');
+    setIcon(document.querySelector('.motivation-emoji'), 'star');
     setIcon(document.querySelector('.daily-target-encouragement>span'), 'sparkle');
     const prefixIcon = (el, name) => {
       if (!el) return;

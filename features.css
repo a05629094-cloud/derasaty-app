@@ -151,3 +151,43 @@
   .review-question{font-size:15px}
   .more-dialog{margin:auto auto 0;border-radius:22px 22px 0 0}
 }
+
+/* wave two */
+.bag-card,.quick-card{padding:18px;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.bag-head,.quick-head,.goal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.bag-head h2,.quick-head h2,.goal-head h2{font-size:16px;font-weight:800;color:var(--ink)}
+.bag-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bag-row{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card-2)}
+.bag-row strong{display:block;font-size:12.5px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.bag-row small{font-size:10px;color:var(--muted)}
+.bag-row .check-task{flex:0 0 auto}
+.bag-dot{width:8px;height:8px;border-radius:50%;background:var(--green-2);flex:0 0 auto}
+.bag-exam .bag-dot{background:var(--peach)}
+.bag-exam{background:var(--peach-soft);border-color:var(--peach)}
+.quick-body{display:grid;gap:6px}
+.quick-body strong{font-size:15px;font-weight:800;color:var(--ink)}
+.quick-body small{font-size:11px;color:var(--muted)}
+.quick-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.quick-actions .button{font-size:12px;padding:9px 16px}
+.goal-card{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card-2)}
+.goal-input{display:grid;gap:4px;font-size:10px;color:var(--muted);font-weight:700}
+.goal-input input{width:92px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:12px 'Cairo',sans-serif;text-align:center}
+.goal-bar{height:10px;border-radius:99px;background:var(--bg-soft);overflow:hidden}
+.goal-bar span{display:block;height:100%;border-radius:99px;background:var(--green-2);transition:width .3s}
+.goal-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:8px 0 10px}
+.goal-meta strong{color:var(--ink-2)}
+.goal-reward{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--card);border:1px dashed var(--line)}
+.goal-reward.reached{background:var(--green-soft);border:1px solid var(--green-line)}
+.goal-reward small{display:block;font-size:10px;color:var(--muted)}
+.goal-reward strong{font-size:12.5px;color:var(--ink)}
+.goal-claimed{font-size:11px;font-weight:800;color:var(--green)}
+.goal-edit{margin-top:10px}
+.report-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card-2)}
+.report-card strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.report-card small{font-size:10.5px;color:var(--muted)}
+.lesson-source{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--green-line);border-radius:10px;background:var(--green-soft);color:var(--green);font:700 10px 'Cairo',sans-serif;padding:5px 8px;cursor:pointer;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:720px){
+  .bag-card,.quick-card{padding:14px;border-radius:18px;margin-bottom:10px}
+  .bag-row{padding:9px 11px}
+  .goal-card,.report-card{padding:14px}
+}
