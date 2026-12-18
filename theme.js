@@ -41,6 +41,12 @@
   });
 
   /* ---------------- drawer toggle (tablet) ---------------- */
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#aboutButton, [data-about]')) return;
+    const dlg = document.getElementById('aboutDialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  });
+
   const backdrop = document.createElement('div');
   backdrop.className = 'nav-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
@@ -102,6 +108,7 @@
         <button class="more-item" type="button" data-go="focus"><span>◌</span> جلسة التركيز</button>
         <button class="more-item" type="button" data-go="progress"><span>↗</span> تقدمي وبطاقات المراجعة</button>
         <button class="more-item" type="button" data-go="profile"><span>♙</span> ملفي الشخصي <small id="moreProfileName"></small></button>
+        <button class="more-item" type="button" data-about>عن التطبيق</button>
         <button class="more-item" type="button" data-account><span>👤</span> تسجيل الدخول والمزامنة</button>
         <button class="more-item" type="button" data-export><span>⬇</span> تصدير الجدول للتقويم <small>.ics</small></button>
         <div class="more-item" style="cursor:default;display:grid;gap:8px">

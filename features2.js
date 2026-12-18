@@ -74,7 +74,14 @@
   };
 
   /* ---------- weekly report image ---------- */
-  const drawReport = () => {
+  const loadBadge = () => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = 'badge-exact.png';
+  });
+
+  const drawReport = async () => {
     const W = 1080, H = 1350;
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
@@ -92,6 +99,17 @@
     const rawName = (data.profile && data.profile.name) || '';
     const name = rawName && rawName !== 'طالب دراستي' ? rawName : '';
     ctx.fillText(name ? 'دراستي · ' + name : 'دراستي', W - 70, 180);
+    const badge = await loadBadge();
+    if (badge) {
+      const subWidth = ctx.measureText(name ? 'دراستي · ' + name : 'دراستي').width;
+      const size = 64, gap = 14;
+      const bx = W - 70 - subWidth - gap - size;
+      const by = 180 - 44;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(bx + size / 2, by + size / 2, size / 2, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(badge, bx, by, size, size);
+      ctx.restore();
+    }
     const plain = value => new Intl.NumberFormat('en-US').format(Number(value) || 0);
     const stats = [
       ['دقايق المذاكرة', plain(weekMinutes())],
@@ -115,7 +133,7 @@
 
   const downloadReport = async () => {
     try { await document.fonts.ready; } catch (error) { /* fonts API unavailable */ }
-    const canvas = drawReport();
+    const canvas = await drawReport();
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     const file = new File([blob], 'derasaty-weekly.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
