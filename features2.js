@@ -39,7 +39,7 @@
     const body = rows.length
       ? `<ul class="bag-list">${rows.join('')}</ul>`
       : `<p class="empty-state">مفيش حاجة متأخرة ولا مواعيد بكرة. خدها راحة، أو ضيف مهمة جديدة.</p>`;
-    return `<div class="bag-head"><div><p class="eyebrow">جهّز من بدري</p><h2>شنطة بكرة</h2></div><span class="soft-badge">${num(openTasks().length)} مهمة متبقية</span></div>${body}`;
+    return `<div class="bag-head"><div><p class="eyebrow">جهّز من بدري</p><h2>شنطة بكرة</h2></div><span class="soft-badge">${openTasks().length ? num(openTasks().length) + ' مهمة متبقية' : 'كل حاجة جاهزة'}</span></div>${body}`;
   };
 
   /* ---------- quick review ---------- */
