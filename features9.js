@@ -89,10 +89,11 @@
     return '';
   };
   const resolveIcon = subject => {
+    const byName = match(subject && subject.name);
+    if (byName) return ACTIVE + ':' + byName;
     const stored = String((subject && subject.icon) || '');
     if (choiceMap.has(stored)) return stored;
-    const byName = match(subject && subject.name);
-    return byName ? ACTIVE + ':' + byName : '';
+    return '';
   };
 
   /* ---------------- القائمة الكاملة للمواد ---------------- */
