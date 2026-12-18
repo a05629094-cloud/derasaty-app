@@ -1,5 +1,6 @@
-const CACHE_NAME='darasty-shell-v35';
-const APP_FILES=['./','./index.html','./theme.css?v=20261218d','./theme-parts.css?v=20261218d','./themes.css?v=20261218d','./features.css?v=20261218d','./theme.js?v=20261218d','./themes.js?v=20261218d','./features.js?v=20261218d','./features2.js?v=20261218d','./features3.js?v=20261218d','./features4.js?v=20261218d','./icons.js?v=20261218d','./page-navigation.js?v=20261218d','./mockup-pages.js?v=20261218d','./app.js?v=20261218d','./supabase-config.js','./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
+const CACHE_NAME='darasty-shell-v36';
+const V='20261218e';
+const APP_FILES=['./','./index.html','./fonts.css?v='+V,'./cairo-arabic.woff2?v='+V,'./cairo-latin.woff2?v='+V,'./theme.css?v='+V,'./theme-parts.css?v='+V,'./themes.css?v='+V,'./features.css?v='+V,'./theme.js?v='+V,'./themes.js?v='+V,'./features.js?v='+V,'./features2.js?v='+V,'./features3.js?v='+V,'./features4.js?v='+V,'./offline.js?v='+V,'./icons.js?v='+V,'./page-navigation.js?v='+V,'./mockup-pages.js?v='+V,'./app.js?v='+V,'./supabase-config.js','./supabase-js.js?v='+V,'./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>Promise.all(APP_FILES.map(file=>cache.add(file).catch(()=>null)))).then(()=>self.skipWaiting()));
@@ -9,16 +10,43 @@ self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 
-self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
-  event.respondWith(fetch(event.request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(event.request,copy));}
+// Offline-first shell: answer from cache immediately, refresh the copy in the background.
+function freshCopy(request){
+  return fetch(request).then(response=>{
+    if(response&&(response.ok||response.type==='opaque')){
+      const copy=response.clone();
+      caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)).catch(()=>null);
+    }
     return response;
-  }).catch(()=>caches.match(event.request).then(cached=>{
-    if(cached)return cached;
-    if(event.request.mode==='navigate')return caches.match('./index.html');
-    return Response.error();
-  })));
+  }).catch(()=>null);
+}
+
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+
+  // Page loads: cached shell straight away, network only refreshes it for next time.
+  if(request.mode==='navigate'){
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache=>cache.match('./index.html').then(cached=>{
+        const network=freshCopy(request).then(response=>response||cached);
+        return cached||network;
+      }))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.open(CACHE_NAME).then(cache=>cache.match(request,{ignoreSearch:false}).then(cached=>{
+      if(cached){freshCopy(request);return cached;}
+      return freshCopy(request).then(response=>{
+        if(response)return response;
+        return cache.match(request,{ignoreSearch:true}).then(loose=>loose||Response.error());
+      });
+    }))
+  );
 });
 
 self.addEventListener('notificationclick',event=>{
@@ -28,4 +56,3 @@ self.addEventListener('notificationclick',event=>{
     return open?open.focus():self.clients.openWindow('./');
   }));
 });
-

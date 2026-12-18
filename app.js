@@ -38,6 +38,8 @@ function initializeCloudClient(){
   return cloudReady;
 }
 initializeCloudClient();
+const isOffline=()=>navigator.onLine===false;
+const OFFLINE_NOTE='مفيش نت دلوقتي — التطبيق شغال وبياناتك محفوظة على جهازك، والمزامنة هتشتغل أول ما الشبكة ترجع.';
 let currentUser = null;
 let cloudTimer;
 const $ = (selector) => document.querySelector(selector);
@@ -494,22 +496,28 @@ function updateAccountUi(){
   $('#accountButtonText').textContent=currentUser ? (currentUser.email || 'حسابي') : 'تسجيل الدخول والمزامنة';
   $('#signOutButton').hidden=!currentUser;
   renderProfile();
-  $('#syncStatus').textContent=!cloudReady ? 'المزامنة تحتاج إعداد Supabase مرة واحدة.' : currentUser ? 'الحساب متصل. تتم مزامنة التغييرات تلقائيًا.' : 'سجّل الدخول بنفس الحساب على أجهزتك لمزامنة بياناتك.';
+  $('#syncStatus').textContent=isOffline() ? OFFLINE_NOTE : !cloudReady ? 'المزامنة تحتاج إعداد Supabase مرة واحدة.' : currentUser ? 'الحساب متصل. تتم مزامنة التغييرات تلقائيًا.' : 'سجّل الدخول بنفس الحساب على أجهزتك لمزامنة بياناتك.';
 }
 async function loadCloudData(){
   if(!cloud||!currentUser)return;
+  if(isOffline()){$('#syncStatus').textContent=OFFLINE_NOTE;return;}
   $('#syncStatus').textContent='جارٍ تحميل بيانات حسابك…';
-  const {data:row,error}=await cloud.from('user_data').select('data').eq('user_id',currentUser.id).maybeSingle();
-  if(error){$('#syncStatus').textContent='تعذّر تحميل المزامنة. راجع إعداد قاعدة البيانات.';return;}
-  if(row?.data){data={...cloneData(seed),...row.data};localStorage.setItem(STORAGE_KEY,JSON.stringify(data));render();$('#syncStatus').textContent='تم تحميل بياناتك ومزامنتها.';}
-  else { data.profile=cloneData(seed.profile); render(); await syncNow(); }
+  try{
+    const {data:row,error}=await cloud.from('user_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+    if(error){$('#syncStatus').textContent='تعذّر تحميل المزامنة. راجع إعداد قاعدة البيانات.';return;}
+    if(row?.data){data={...cloneData(seed),...row.data};localStorage.setItem(STORAGE_KEY,JSON.stringify(data));render();$('#syncStatus').textContent='تم تحميل بياناتك ومزامنتها.';}
+    else { data.profile=cloneData(seed.profile); render(); await syncNow(); }
+  }catch{$('#syncStatus').textContent=OFFLINE_NOTE;}
 }
 function scheduleCloudSave(){if(!cloud||!currentUser)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(syncNow,650);}
 async function syncNow(){
   if(!cloud||!currentUser)return;
+  if(isOffline()){$('#syncStatus').textContent=OFFLINE_NOTE;return;}
   $('#syncStatus').textContent='جارٍ حفظ التغييرات…';
-  const {error}=await cloud.from('user_data').upsert({user_id:currentUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  $('#syncStatus').textContent=error?'تعذّر الحفظ على السحابة. بياناتك محفوظة على هذا الجهاز.':'تمت المزامنة الآن.';
+  try{
+    const {error}=await cloud.from('user_data').upsert({user_id:currentUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    $('#syncStatus').textContent=error?'تعذّر الحفظ على السحابة. بياناتك محفوظة على هذا الجهاز.':'تمت المزامنة الآن.';
+  }catch{$('#syncStatus').textContent='تعذّر الحفظ على السحابة. بياناتك محفوظة على هذا الجهاز.';}
 }
 async function initializeAccount(){
   updateAccountUi();
@@ -517,8 +525,11 @@ async function initializeAccount(){
     window.addEventListener('derasaty-supabase-ready',()=>{if(initializeCloudClient())initializeAccount();},{once:true});
     return;
   }
-  const {data:sessionData}=await cloud.auth.getSession();
-  currentUser=sessionData.session?.user||null;updateAccountUi();
+  try{
+    const {data:sessionData}=await cloud.auth.getSession();
+    currentUser=sessionData.session?.user||null;
+  }catch{currentUser=null;}
+  updateAccountUi();
   if(currentUser)loadCloudData();
   cloud.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
@@ -579,11 +590,15 @@ $('#profileForm').addEventListener('submit',event=>{
 $('#accountButton').addEventListener('click',()=>{$('#accountDialog').showModal();setAuthMessage('');});
 async function accountAction(kind){
   if(!cloud){setAuthMessage('إعداد قاعدة المزامنة لم يكتمل بعد. اتبع خطوات ملف الإعداد المرفق.',true);return;}
+  if(isOffline()){setAuthMessage('تسجيل الدخول والمزامنة محتاجين نت. التطبيق شغال عادي وبياناتك على جهازك، جرّب لما الشبكة ترجع.',true);return;}
   const email=$('#accountEmail').value.trim(),password=$('#accountPassword').value;
   if(!email||password.length<6){setAuthMessage('اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.',true);return;}
   setAuthMessage(kind==='signup'?'جارٍ إنشاء الحساب…':'جارٍ تسجيل الدخول…');
   const redirectUrl=new URL('./',window.location.href).href;
-  const result=kind==='signup'?await cloud.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl}}):await cloud.auth.signInWithPassword({email,password});
+  let result;
+  try{
+    result=kind==='signup'?await cloud.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl}}):await cloud.auth.signInWithPassword({email,password});
+  }catch{setAuthMessage('تعذّر الوصول للسيرفر. اتأكد من النت وجرّب تاني — بياناتك على الجهاز محفوظة.',true);return;}
   if(result.error){setAuthMessage(result.error.message==='Invalid login credentials'?'البريد أو كلمة المرور غير صحيحة.':result.error.message,true);return;}
   if(kind==='signup'&&!result.data.session){setAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد التي وصلتك إلى بريدك، ثم سجّل الدخول.');return;}
   setAuthMessage('تم تسجيل الدخول. جارٍ مزامنة بياناتك…');
@@ -598,14 +613,17 @@ resendButton.addEventListener('click',async()=>{
   if(!cloud){setAuthMessage('إعداد قاعدة المزامنة لم يكتمل بعد.',true);return;}
   const email=$('#accountEmail').value.trim();
   if(!email){setAuthMessage('اكتب بريدك الإلكتروني أولًا.',true);return;}
+  if(isOffline()){setAuthMessage('إعادة إرسال الرسالة محتاجة نت.',true);return;}
   setAuthMessage('جارٍ إرسال رسالة التأكيد…');
   const redirectUrl=new URL('./',window.location.href).href;
-  const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:redirectUrl}});
+  let error;
+  try{({error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:redirectUrl}}));}
+  catch{setAuthMessage('تعذّر الوصول للسيرفر. اتأكد من النت وجرّب تاني.',true);return;}
   if(error){setAuthMessage(error.message,true);return;}
   setAuthMessage('طلبنا إرسال رسالة جديدة. افحص الوارد ومجلد الرسائل غير المرغوب فيها.');
 });
 $('#signUpButton').parentElement.after(resendButton);
-$('#signOutButton').addEventListener('click',async()=>{if(cloud){await cloud.auth.signOut();currentUser=null;updateAccountUi();setAuthMessage('تم تسجيل الخروج. بيانات هذا الجهاز باقية محفوظة محليًا.');}});
+$('#signOutButton').addEventListener('click',async()=>{if(cloud){try{await cloud.auth.signOut();}catch{}currentUser=null;updateAccountUi();setAuthMessage('تم تسجيل الخروج. بيانات هذا الجهاز باقية محفوظة محليًا.');}});
 
 function parseSessionTime(value){const match=String(value||'').match(/^(\d{1,2}):(\d{2})\s*(ص|م)?$/);if(!match)return null;let hour=Number(match[1])%12;if(match[3]==='م')hour+=12;return {hour,minute:Number(match[2])};}
 const notificationWorkerReady=('serviceWorker'in navigator)?navigator.serviceWorker.register('./service-worker.js').then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
@@ -627,6 +645,7 @@ $('#reminderButton').addEventListener('click',async()=>{
 });
 if(localStorage.getItem(REMINDER_KEY)==='true'&&'Notification'in window&&Notification.permission==='granted')$('#reminderButton').innerHTML='<span>إيقاف التنبيهات</span>';
 setInterval(checkStudyReminders,30000);
+window.addEventListener('derasaty-connection',()=>updateAccountUi());
 ensureFeatureUi();
 initializeAccount();
 render();
