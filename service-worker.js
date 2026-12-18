@@ -1,6 +1,6 @@
-const CACHE_NAME='darasty-shell-v36';
-const V='20261218e';
-const APP_FILES=['./','./index.html','./fonts.css?v='+V,'./cairo-arabic.woff2?v='+V,'./cairo-latin.woff2?v='+V,'./theme.css?v='+V,'./theme-parts.css?v='+V,'./themes.css?v='+V,'./features.css?v='+V,'./theme.js?v='+V,'./themes.js?v='+V,'./features.js?v='+V,'./features2.js?v='+V,'./features3.js?v='+V,'./features4.js?v='+V,'./offline.js?v='+V,'./icons.js?v='+V,'./page-navigation.js?v='+V,'./mockup-pages.js?v='+V,'./app.js?v='+V,'./supabase-config.js','./supabase-js.js?v='+V,'./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
+const CACHE_NAME='darasty-shell-v37';
+const V='20261218f';
+const APP_FILES=['./','./index.html','./fonts.css?v='+V,'./cairo-arabic.woff2?v='+V,'./cairo-latin.woff2?v='+V,'./theme.css?v='+V,'./theme-parts.css?v='+V,'./themes.css?v='+V,'./features.css?v='+V,'./theme.js?v='+V,'./themes.js?v='+V,'./features.js?v='+V,'./features2.js?v='+V,'./features3.js?v='+V,'./features4.js?v='+V,'./features5.js?v='+V,'./features6.js?v='+V,'./features5.css?v='+V,'./offline.js?v='+V,'./icons.js?v='+V,'./page-navigation.js?v='+V,'./mockup-pages.js?v='+V,'./app.js?v='+V,'./supabase-config.js','./supabase-js.js?v='+V,'./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>Promise.all(APP_FILES.map(file=>cache.add(file).catch(()=>null)))).then(()=>self.skipWaiting()));
@@ -47,6 +47,24 @@ self.addEventListener('fetch',event=>{
       });
     }))
   );
+});
+
+self.addEventListener('periodicsync',event=>{
+  if(event.tag!=='derasaty-reminders')return;
+  event.waitUntil((async()=>{
+    try{
+      const cache=await caches.open('derasaty-reminders');
+      const response=await cache.match('/reminders.json');
+      if(!response)return;
+      const list=await response.json();
+      const now=Date.now();
+      for(const item of list){
+        const at=new Date(item.at).getTime();
+        if(Number.isNaN(at)||at>now||now-at>6*60*60*1000)continue;
+        await self.registration.showNotification(item.title,{body:item.body,icon:'./darasty-192.png',badge:'./darasty-192.png',tag:item.id});
+      }
+    }catch{}
+  })());
 });
 
 self.addEventListener('notificationclick',event=>{

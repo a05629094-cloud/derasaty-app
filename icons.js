@@ -25,7 +25,7 @@
   const icon = (name, extra = '') => `<svg class="ds-icon${extra ? ' ' + extra : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.sparkle}</svg>`;
   const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{2190}-\u{21FF}\u{FF0B}\u{FF1C}\u{FF1E}\u{2039}\u{203A}]/gu;
   const stripEmoji = value => String(value || '').replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim();
-  const NAV = { home: 'home', subjects: 'grid', tasks: 'check', schedule: 'calendar', focus: 'timer', progress: 'chart', profile: 'user' };
+  const NAV = { home: 'home', subjects: 'grid', tasks: 'check', schedule: 'calendar', focus: 'timer', progress: 'chart', profile: 'user', analysis: 'chart', plan: 'calendar', bank: 'book' };
   const STAT = ['book', 'check', 'clock', 'chart', 'flame'];
   const TASK = { '📚': 'book', '✏️': 'edit', '📝': 'edit', '🧮': 'grid', '🔬': 'sparkle', '🌍': 'leaf', '🎓': 'star', '⭐': 'star' };
 

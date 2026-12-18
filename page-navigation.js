@@ -5,7 +5,8 @@
 
   const titles = {
     home: 'الرئيسية', subjects: 'المواد والدروس', tasks: 'المهام',
-    schedule: 'جدول اليوم', focus: 'جلسة التركيز', progress: 'تقدمي وبطاقات المراجعة', profile: 'ملفي الشخصي'
+    schedule: 'جدول اليوم', focus: 'جلسة التركيز', progress: 'تقدمي وبطاقات المراجعة', profile: 'ملفي الشخصي',
+    analysis: 'التحليل', plan: 'خطة المراجعة', bank: 'بنك أسئلة البرمجة'
   };
   const pages = new Map();
   for (const [key, title] of Object.entries(titles)) {

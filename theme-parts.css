@@ -258,7 +258,7 @@ dialog textarea{resize:vertical;min-height:64px}
     padding:5px 2px;border-radius:14px;font-size:9px;min-width:0;font-weight:700;
   }
   .sidebar nav .nav-link span{font-size:19px;width:auto}
-  .sidebar nav .nav-link[data-view="focus"],.sidebar nav .nav-link[data-view="progress"],.sidebar nav .nav-link[data-view="profile"]{display:none}
+  .sidebar nav .nav-link[data-view="focus"],.sidebar nav .nav-link[data-view="progress"],.sidebar nav .nav-link[data-view="profile"],.sidebar nav .nav-link[data-view="analysis"],.sidebar nav .nav-link[data-view="plan"],.sidebar nav .nav-link[data-view="bank"]{display:none}
   .sidebar nav .nav-link[data-view="schedule"]{display:flex}
   .sidebar nav .nav-link.more-link{display:flex}
   .nav-add{display:none}

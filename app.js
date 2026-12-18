@@ -261,9 +261,10 @@ function finishFocusPhase() {
   clearInterval(focusTimerId);
   focusTimerId = null;
   if (focusMode === 'study') {
+    const spent = Math.max(1, Math.round((25 * 60 - Math.max(0, focusSecondsLeft)) / 60)) || 25;
     data.focusLog.push({
       id: makeId(),
-      minutes: 25,
+      minutes: spent,
       subject: $('#focusSubject').value,
       task: $('#focusTask').value,
       finishedAt: new Date().toISOString()
@@ -431,7 +432,7 @@ function render() {
     row.querySelector('.delete-task').before(emojiSelect);
     emojiSelect.addEventListener('change',()=>{task.emoji=emojiSelect.value;save();});
     row.querySelector('.task-emoji').addEventListener('click', () => { const index=TASK_EMOJIS.indexOf(task.emoji||'📚'); task.emoji=TASK_EMOJIS[(index+1)%TASK_EMOJIS.length]; save(); });
-    row.querySelector('input').addEventListener('change', e => { task.done=e.target.checked; const key=dayKey(new Date()); data.week[key]=Math.max(0,(data.week[key]||0)+(task.done?1:-1)); save(); if(task.done)showTaskMotivation(task); });
+    row.querySelector('input').addEventListener('change', e => { task.done=e.target.checked; task.completedAt=task.done?new Date().toISOString():null; const key=dayKey(new Date()); data.week[key]=Math.max(0,(data.week[key]||0)+(task.done?1:-1)); save(); if(task.done)showTaskMotivation(task); });
     row.querySelector('.delete-task').addEventListener('click', () => { data.tasks=data.tasks.filter(item=>item.id!==task.id); save(); }); taskList.append(row);
   });
   $('#emptyTasks').hidden = data.tasks.length > 0;
@@ -448,6 +449,7 @@ function render() {
     const completed=lessons.filter(lesson=>lesson.done).length;
     const card=document.createElement('div');
     card.className='subject-card';
+    card.dataset.subjectId=subject.id;
     card.innerHTML=`<span class="subject-mark" style="background:${escapeHtml(subject.color)}">${escapeHtml(subject.icon)}</span><div class="subject-copy"><strong>${escapeHtml(subject.name)}</strong><small>${escapeHtml(subject.detail||'مادة دراسية')}</small><small class="subject-lesson-count">الدروس: ${completed}/${lessons.length}</small></div><button class="subject-cards" type="button">بطاقات (${flashcards.length})</button><button class="subject-lessons" type="button">الدروس</button><button class="subject-remove" aria-label="حذف ${escapeHtml(subject.name)}">×</button>`;
     card.querySelector('.subject-cards').addEventListener('click',()=>openFlashcards(subject.id));
     card.querySelector('.subject-lessons').addEventListener('click',()=>openLessonManager(subject.id));
@@ -481,7 +483,7 @@ function openForm(nextMode){mode=nextMode;$('#entryForm').reset();$('#entryTime'
   dialog.showModal();$('#entryName').focus();
 }
 $('#entryForm').addEventListener('submit',event=>{event.preventDefault();const name=$('#entryName').value.trim();if(!name)return;
-  if(mode==='task') data.tasks.push({id:makeId(),name,subject:$('#entrySubject').value,time:'',done:false,emoji:taskEmojiSelect.value||'📚'});
+  if(mode==='task') data.tasks.push({id:makeId(),name,subject:$('#entrySubject').value,time:'',done:false,emoji:taskEmojiSelect.value||'📚',createdAt:new Date().toISOString()});
   if(mode==='subject') data.subjects.push({id:makeId(),name,icon:'✦',color:['#eee8f7','#f9eee1','#e7f1eb','#e8eef7'][data.subjects.length%4],detail:'مادة دراسية'});
   if(mode==='session'){const raw=$('#entryTime').value;const [h,m]=raw.split(':').map(Number);const suffix=h>=12?'م':'ص';const hour=((h+11)%12)+1;data.sessions.push({id:makeId(),name,time:`${String(hour).padStart(2,'0')}:${String(m).padStart(2,'0')} ${suffix}`,title:name,duration:$('#entryDuration').value,subject:$('#entrySubject').value});}
   dialog.close();save();showToast('تمت الإضافة بنجاح ✨');
