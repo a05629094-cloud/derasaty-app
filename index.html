@@ -1,25 +1,61 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#244f43">
-  <title>دراستي | خطتك تبدأ اليوم</title>
+  <title>دراستي | منظّم مذاكرة عربي للمهام والجدول وبطاقات المراجعة</title>
+  <meta name="description" content="دراستي تطبيق مجاني لتنظيم المذاكرة بالعربي: موادك ودروسك، مهامك اليومية، جدول الحصص، مؤقت تركيز، بطاقات مراجعة بمراجعة متباعدة، متابعة تقدمك وامتحاناتك، وتصدير جدولك لتقويم هاتفك. يعمل على الموبايل والتابلت والكمبيوتر بدون حساب.">
+  <link rel="canonical" href="https://a05629094-cloud.github.io/derasaty-app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="دراستي">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="دراستي | منظّم مذاكرة عربي للمهام والجدول وبطاقات المراجعة">
+  <meta property="og:description" content="رتّب موادك ومهامك وجدولك، راجع ببطاقات المراجعة، وتابع تقدمك وامتحاناتك — تطبيق مذاكرة عربي مجاني يعمل على الموبايل والتابلت والكمبيوتر.">
+  <meta property="og:url" content="https://a05629094-cloud.github.io/derasaty-app/">
+  <meta property="og:image" content="https://a05629094-cloud.github.io/derasaty-app/darasty-512.png">
+  <meta property="og:image:alt" content="شعار تطبيق دراستي: أيقونة خضراء عليها رمز كتاب">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="دراستي | منظّم مذاكرة عربي">
+  <meta name="twitter:description" content="موادك، مهامك، جدولك، مؤقت تركيز، وبطاقات مراجعة — تطبيق مذاكرة عربي مجاني.">
+  <meta name="twitter:image" content="https://a05629094-cloud.github.io/derasaty-app/darasty-512.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "دراستي",
+    "alternateName": "Derasaty",
+    "description": "تطبيق عربي لتنظيم المذاكرة: المواد والدروس، المهام اليومية، جدول الحصص، مؤقت التركيز، بطاقات المراجعة، متابعة التقدم والامتحانات، وتصدير الجدول للتقويم.",
+    "url": "https://a05629094-cloud.github.io/derasaty-app/",
+    "inLanguage": "ar",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+    "browserRequirements": "Requires a modern browser with JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" },
+    "creator": { "@type": "Person", "name": "علي أحمد" },
+    "author": { "@type": "Person", "name": "علي أحمد" }
+  }
+  </script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./darasty-192.png">
   <link rel="apple-touch-icon" href="./darasty-192.png">
-  <link rel="stylesheet" href="style.css">
- <link rel="stylesheet" href="mockup-style-v5.css?v=6">
-  <link rel="stylesheet" href="redesign.css?v=20261020-9">
+  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="theme-parts.css?v=1">
+  <link rel="stylesheet" href="features.css?v=1">
 </head>
 <body>
+  <div id="seoIntro" class="seo-intro">
+    <h1>دراستي — منظّم مذاكرة عربي للمرحلة الثانوية</h1>
+    <p>دراستي تطبيق مجاني يساعدك ترتّب مذاكرتك بالعربي: تضيف موادك ودروسك، تكتب مهامك اليومية وجدول حصصك، تشغّل مؤقت تركيز، تراجع ببطاقات مراجعة بمراجعة متباعدة، وتتابع تقدمك وامتحاناتك القادمة بعدّاد للأيام. يشتغل على الموبايل والتابلت والكمبيوتر، وبياناتك محفوظة على جهازك ويمكن تصدير جدولك لتقويم هاتفك.</p>
+  </div>
+  <noscript><p style="padding:16px;font:14px Tahoma,Arial,sans-serif;color:#14322B;background:#F6F1E7">دراستي يحتاج تشغيل JavaScript في المتصفح ليعمل. شغّل JavaScript ثم أعد تحميل الصفحة.</p></noscript>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#home"><span class="brand-icon">✦</span><span>دراستي<small>خطتك تبدأ اليوم</small></span></a>
       <nav aria-label="القائمة الرئيسية">
         <a class="nav-link active" href="#home" data-view="home"><span>⌂</span> الرئيسية</a>
         <a class="nav-link" href="#subjects" data-view="subjects"><span>▤</span> المواد</a>
-        <button class="nav-add" id="navQuickAdd" type="button" aria-label="إضافة مهمة">＋</button>
+        <button class="nav-add" id="navQuickAdd" type="button" aria-label="إضافة مهمة"></button>
         <a class="nav-link" href="#tasks" data-view="tasks"><span>☑</span> المهام</a>
         <a class="nav-link" href="#schedule" data-view="schedule"><span>◷</span> جدول اليوم</a>
         <a class="nav-link" href="#focus" data-view="focus"><span>◌</span> التركيز</a>
@@ -31,7 +67,7 @@
     </aside>
 
     <main id="home" class="main-content">
-      <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1>دراستي <span>👋</span></h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button">🔔 <span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button">👤 <span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة">＋</button></div></header>
+      <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1>دراستي</h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button"><span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button"><span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة"></button></div></header>
 
       <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">مرحبًا بك 👋</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><a class="button button-light" href="#tasks" data-view="tasks">ابدأ إنجازك <span>←</span></a></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
 
@@ -50,12 +86,12 @@
       </section>
 
       <div class="content-grid">
-        <section class="panel card" id="tasks"><div class="section-heading"><div><p class="eyebrow">خطواتك القادمة</p><h2>مهام اليوم</h2></div><button class="text-button" id="addTask">＋ أضف مهمة</button></div><div id="taskList" class="task-list"></div><p id="emptyTasks" class="empty-state" hidden>لا توجد مهام بعد. أضف أول مهمة وابدأ! ✨</p></section>
-        <section class="panel card" id="schedule"><div class="section-heading"><div><p class="eyebrow">نظّم وقتك</p><h2>جدول اليوم</h2></div><span class="soft-badge">اليوم</span></div><div id="scheduleList" class="schedule-list"></div><button class="outline-button" id="addSession">＋ أضف جلسة دراسة</button></section>
+        <section class="panel card" id="tasks"><div class="section-heading"><div><p class="eyebrow">خطواتك القادمة</p><h2>مهام اليوم</h2></div><button class="text-button" id="addTask">أضف مهمة</button></div><div id="taskList" class="task-list"></div><p id="emptyTasks" class="empty-state" hidden>لا توجد مهام بعد. أضف أول مهمة وابدأ! ✨</p></section>
+        <section class="panel card" id="schedule"><div class="section-heading"><div><p class="eyebrow">نظّم وقتك</p><h2>جدول اليوم</h2></div><span class="soft-badge">اليوم</span></div><div id="scheduleList" class="schedule-list"></div><button class="outline-button" id="addSession"> أضف جلسة دراسة</button></section>
       </div>
 
       <div class="content-grid bottom-grid">
-        <section class="panel card" id="subjects"><div class="section-heading"><div><p class="eyebrow">تعرف على موادك</p><h2>المواد الدراسية</h2></div><button class="text-button" id="addSubject">＋ أضف مادة</button></div><div id="subjectList" class="subject-list"></div></section>
+        <section class="panel card" id="subjects"><div class="section-heading"><div><p class="eyebrow">تعرف على موادك</p><h2>المواد الدراسية</h2></div><button class="text-button" id="addSubject">أضف مادة</button></div><div id="subjectList" class="subject-list"></div><div id="emptySubjects" class="empty-invite" hidden><strong>ابدأ بموادك</strong><p>ضيف أول مادة، وبعدها الدروس والمهام والبطاقات كلها هتترتب عليها.</p><button class="button button-light" type="button" id="emptyAddSubject">أضف مادة</button></div></section>
         <section class="panel card progress-panel" id="progress"><div class="section-heading"><div><p class="eyebrow">إنجازاتك تستحق الاحتفال</p><h2>تقدم هذا الأسبوع</h2></div><span class="progress-emoji">🌟</span></div><div class="progress-number"><strong id="progressValue">0%</strong><span>من مهامك اكتملت</span></div><div class="progress-track"><div id="progressBar"></div></div><p class="progress-caption" id="progressCaption">كل مهمة تنجزها تقرّبك من هدفك.</p><div class="week-days" id="weekDays"></div></section>
       </div>
       <section class="profile-section card" id="profile">
@@ -75,9 +111,12 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('derasaty-supabase-ready'))"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js?v=20261022-3"></script>
+  <script src="app.js?v=20261218-2"></script>
 <script src="page-navigation.js"></script>
-<script src="mockup-pages.js"></script>
+<script src="mockup-pages.js?v=20261218-2"></script>
+<script src="icons.js?v=1"></script>
+<script src="theme.js?v=1"></script>
+<script src="features.js?v=1"></script>
 </body>
 </html>
 

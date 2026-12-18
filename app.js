@@ -3,22 +3,11 @@ const REMINDER_KEY = 'derasaty-reminders-enabled';
 const LAST_REMINDER_KEY = 'derasaty-last-reminder';
 const TASK_EMOJIS = ['📚','✏️','📝','🧮','🔬','🌍','🎓','⭐'];
 const seed = {
-  subjects: [
-    {id:'math', name:'الرياضيات', icon:'∑', color:'#eee8f7', detail:'تدريب وفهم'},
-    {id:'arabic', name:'اللغة العربية', icon:'أ', color:'#f9eee1', detail:'قراءة وقواعد'},
-    {id:'science', name:'العلوم', icon:'⚗', color:'#e7f1eb', detail:'اكتشاف وتجربة'},
-    {id:'english', name:'اللغة الإنجليزية', icon:'A', color:'#e8eef7', detail:'كلمات ومحادثة'}
-  ],
-  tasks: [
-    {id:'t1', name:'حل تدريبات درس الكسور', subject:'math', time:'16:00', done:false, emoji:'🧮'},
-    {id:'t2', name:'قراءة قصة قصيرة', subject:'arabic', time:'17:00', done:false, emoji:'📚'},
-    {id:'t3', name:'مراجعة الجهاز الهضمي', subject:'science', time:'18:00', done:false, emoji:'🔬'}
-  ],
-  sessions: [
-    {id:'s1', time:'04:00 م', title:'تدريبات الرياضيات', duration:40, subject:'math'},
-    {id:'s2', time:'05:00 م', title:'قراءة اللغة العربية', duration:30, subject:'arabic'},
-    {id:'s3', time:'06:00 م', title:'مراجعة العلوم', duration:35, subject:'science'}
-  ],
+  subjects: [],
+  tasks: [],
+  sessions: [],
+  exams: [],
+  grades: [],
   week: {},
   profile: {name:'طالب دراستي', stage:'', school:''}
 };
@@ -30,7 +19,13 @@ catch { data = cloneData(seed); }
 data.focusLog = Array.isArray(data.focusLog) ? data.focusLog : [];
 data.week = data.week && typeof data.week === 'object' ? data.week : {};
 data.dailyGoalMinutes = Number(data.dailyGoalMinutes) || 60;
-data.subjects.forEach(subject => { subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : []; subject.flashcards = Array.isArray(subject.flashcards) ? subject.flashcards : []; });
+data.subjects.forEach(subject => {
+  subject.lessons = Array.isArray(subject.lessons) ? subject.lessons : [];
+  subject.flashcards = Array.isArray(subject.flashcards) ? subject.flashcards : [];
+  subject.color = subject.color || '#DCEBE1';
+  subject.icon = subject.icon || '∑';
+  subject.detail = subject.detail || '';
+});
 const cloudConfig = window.DARASTY_SUPABASE || {};
 let cloudReady = false;
 let cloud = null;
@@ -187,7 +182,9 @@ function updateDailyGoalUi() {
   $('#dailyGoalBar').style.width = `${Math.min(100, Math.round(minutes / target * 100))}%`;
   $('#dailyGoalMessage').textContent = minutes >= target ? 'حققت هدفك اليوم! ممتاز 🎉' : `باقي ${target - minutes} دقيقة على هدفك.`;
   const streak = currentStudyStreak();
-  $('#studyStreak').textContent = streak >= 7 ? `🔥 ${streak} أيام متتالية · بطل الأسبوع!` : `🔥 سلسلة إنجازك: ${streak} يوم`;
+  const streakLabel = $('#studyStreak');
+  streakLabel.dataset.days = String(streak);
+  streakLabel.textContent = streak >= 7 ? `${streak} أيام متتالية · بطل الأسبوع!` : `سلسلة إنجازك: ${streak} يوم`;
 }
 
 function renderFlashcardList() {
@@ -392,7 +389,7 @@ function renderProfile(){
   $('#sidebarProfileMeta').textContent=data.profile.stage||'أضف مرحلتك الدراسية';
   $('#profileAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(name)}">`:escapeHtml(initial);
   $('#profileDisplayName').textContent=name;
-  $('#heroGreeting').textContent='مرحبًا يا '+name+' 👋';
+  $('#heroGreeting').textContent='مرحبًا يا '+name;
   $('#profileIntro').textContent=data.profile.stage?`رحلتك في ${data.profile.stage} تبدأ بخطوة كل يوم.`:'خصص ملفك الدراسي لتتابع رحلتك التعليمية.';
   $('#profileStageDisplay').textContent=data.profile.stage||'لم تُحدد بعد';
   $('#profileSchoolDisplay').textContent=data.profile.school||'لم تُضف بعد';
@@ -435,6 +432,7 @@ function render() {
     row.innerHTML=`<span class="schedule-time">${escapeHtml(session.time)}</span><span class="schedule-dot"></span><div class="schedule-copy"><strong>${escapeHtml(session.title)}</strong><small>${escapeHtml(String(session.duration))} دقيقة${subject?' · '+escapeHtml(subject.name):''}</small></div>`; schedule.append(row);
   });
   const subjects=$('#subjectList'); subjects.replaceChildren();
+  const emptySubjects=$('#emptySubjects'); if(emptySubjects) emptySubjects.hidden=data.subjects.length>0;
   data.subjects.forEach(subject=>{
     const lessons=Array.isArray(subject.lessons)?subject.lessons:[];
     const flashcards=Array.isArray(subject.flashcards)?subject.flashcards:[];
@@ -615,17 +613,16 @@ function checkStudyReminders(){
 }
 $('#reminderButton').addEventListener('click',async()=>{
   if(!('Notification'in window)){showToast('المتصفح لا يدعم تنبيهات المواقع');return;}
-  if(localStorage.getItem(REMINDER_KEY)==='true'){localStorage.setItem(REMINDER_KEY,'false');$('#reminderButton').innerHTML='🔔 <span>تفعيل التنبيهات</span>';showToast('تم إيقاف التنبيهات');return;}
+  if(localStorage.getItem(REMINDER_KEY)==='true'){localStorage.setItem(REMINDER_KEY,'false');$('#reminderButton').innerHTML='<span>تفعيل التنبيهات</span>';showToast('تم إيقاف التنبيهات');return;}
   const permission=await Notification.requestPermission();
-  if(permission==='granted'){localStorage.setItem(REMINDER_KEY,'true');$('#reminderButton').innerHTML='🔕 <span>إيقاف التنبيهات</span>';showToast('ستصلك التنبيهات أثناء فتح الموقع');checkStudyReminders();}
+  if(permission==='granted'){localStorage.setItem(REMINDER_KEY,'true');$('#reminderButton').innerHTML='<span>إيقاف التنبيهات</span>';showToast('ستصلك التنبيهات أثناء فتح الموقع');checkStudyReminders();}
   else showToast('اسمح بالإشعارات من إعدادات المتصفح');
 });
-if(localStorage.getItem(REMINDER_KEY)==='true'&&'Notification'in window&&Notification.permission==='granted')$('#reminderButton').innerHTML='🔕 <span>إيقاف التنبيهات</span>';
+if(localStorage.getItem(REMINDER_KEY)==='true'&&'Notification'in window&&Notification.permission==='granted')$('#reminderButton').innerHTML='<span>إيقاف التنبيهات</span>';
 setInterval(checkStudyReminders,30000);
 ensureFeatureUi();
 initializeAccount();
 render();
 chooseHeroScene();
 $('#welcomeDialog').showModal();
-setTimeout(()=>{const dialog=$('#welcomeDialog');if(dialog?.open)dialog.close();},8000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chooseHeroScene();});

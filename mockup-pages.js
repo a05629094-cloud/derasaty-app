@@ -1,11 +1,8 @@
 (()=> {
   const splash=document.getElementById('launchSplash');
-  const welcome=document.getElementById('welcomeDialog');
-  if(welcome?.open) welcome.close();
   const start=document.getElementById('launchStart');
   start?.addEventListener('click',()=>{
     splash?.classList.add('launch-splash-hide');
-    if(welcome) welcome.showModal();
   });
   document.getElementById('topbarProfileButton')?.addEventListener('click',()=>document.querySelector('[data-view="profile"]')?.click());
   document.querySelectorAll('.page-heading-avatar').forEach(button=>button.addEventListener('click',()=>document.querySelector('[data-view="profile"]')?.click()));
@@ -20,7 +17,7 @@
   }
 
   const heroTitle=document.querySelector('#heroPanel h2');
-  if(heroTitle)heroTitle.textContent='أهلًا يا '+(document.getElementById('profileDisplayName')?.textContent||'صديقي')+'، يوم جديد!';
+  if(heroTitle)heroTitle.textContent='أهلًا بيك في دراستي، يوم جديد!';
   const stats=document.querySelector('.app-page[data-app-page="home"] .stats-grid');
   if(stats&&!document.getElementById('homeStreakStat')){
     const streak=document.createElement('article');
@@ -30,9 +27,12 @@
     stats.append(streak);
   }
   const syncStreak=()=>{
-    const fromTimer=document.getElementById('studyStreak')?.textContent?.trim();
+    const source=document.getElementById('studyStreak');
     const value=document.getElementById('homeStreakValue');
-    if(value&&fromTimer)value.textContent=fromTimer;
+    if(!value||!source)return;
+    const days=Number(source.dataset.days);
+    const text=Number.isFinite(days)?new Intl.NumberFormat('ar-EG').format(days)+' أيام':source.textContent.trim();
+    if(value.textContent!==text)value.textContent=text;
   };
   syncStreak();
   const target=document.querySelector('.app-page[data-app-page="home"] .daily-target');
@@ -108,7 +108,7 @@
         }
         if(subject){
           const button=card.querySelector('.subject-lessons');
-          if(button&&button.textContent!=='＋ أضف درسًا')button.textContent='＋ أضف درسًا';
+          if(button&&button.textContent!=='أضف درسًا')button.textContent='أضف درسًا';
           const flashcards=card.querySelector('.subject-cards');
           if(flashcards)flashcards.setAttribute('aria-label','بطاقات مراجعة '+subject.name);
         }
@@ -125,7 +125,7 @@
     const filters=document.createElement('div');
     filters.className='task-filters';
     filters.setAttribute('aria-label','تصفية المهام');
-    filters.innerHTML='<button type="button" class="task-filter active" data-filter="all">الكل</button><button type="button" class="task-filter" data-filter="open">قيد الدراسة</button><button type="button" class="task-filter" data-filter="done">مكتملة</button><button type="button" class="task-filter task-filter-add" data-filter-add>＋ أضف مهمة</button>';
+    filters.innerHTML='<button type="button" class="task-filter active" data-filter="all">الكل</button><button type="button" class="task-filter" data-filter="open">قيد الدراسة</button><button type="button" class="task-filter" data-filter="done">مكتملة</button><button type="button" class="task-filter task-filter-add" data-filter-add>أضف مهمة</button>';
     taskList.before(filters);
     let filterMode='all';
     const applyTaskFilter=()=>{
@@ -193,7 +193,7 @@
   if(progressRoot&&!progressRoot.querySelector('.reference-progress-summary')){
     const summary=document.createElement('div');
     summary.className='reference-progress-summary';
-    summary.innerHTML='<article><small>هدف اليوم</small><strong id="referenceGoalPercent">٠٪</strong></article><article><small>سلسلة الالتزام 🔥</small><strong id="referenceStreakCount">٠ أيام</strong></article><article><small>مهام مكتملة هذا الأسبوع</small><strong id="referenceDoneCount">٠ مهام</strong></article>';
+    summary.innerHTML='<article><small>هدف اليوم</small><strong id="referenceGoalPercent">٠٪</strong></article><article><small>سلسلة الالتزام</small><strong id="referenceStreakCount">٠ أيام</strong></article><article><small>مهام مكتملة هذا الأسبوع</small><strong id="referenceDoneCount">٠ مهام</strong></article>';
     const columns=document.createElement('div');
     columns.className='reference-progress-columns';
     columns.innerHTML='<section class="reference-subject-progress"><h3>تقدم المواد</h3><div class="reference-subject-bars"></div></section><section class="reference-review-card"><h3>بطاقات المراجعة</h3><p class="reference-review-note">راجع معلومة بسرعة قبل ما تبدأ مذاكرتك.</p><div class="reference-flash"><small class="reference-flash-count"></small><strong class="reference-flash-question"></strong><p class="reference-flash-answer" hidden></p><div><button type="button" class="reference-flash-reveal">إظهار الإجابة</button><button type="button" class="reference-flash-next">التالي ←</button></div></div></section>';
@@ -205,7 +205,9 @@
       const goal=Math.max(15,Number(data.dailyGoalMinutes)||60);
       const pct=Math.min(100,Math.round(minutes/goal*100));
       progressRoot.querySelector('#referenceGoalPercent').textContent=new Intl.NumberFormat('ar-EG').format(pct)+'٪';
-      progressRoot.querySelector('#referenceStreakCount').textContent=document.getElementById('studyStreak')?.textContent?.trim()||'٠ أيام';
+      const streakSource=document.getElementById('studyStreak');
+      const streakDays=Number(streakSource?.dataset.days);
+      progressRoot.querySelector('#referenceStreakCount').textContent=Number.isFinite(streakDays)?new Intl.NumberFormat('ar-EG').format(streakDays)+' أيام':(streakSource?.textContent?.trim()||'٠ أيام');
       progressRoot.querySelector('#referenceDoneCount').textContent=new Intl.NumberFormat('ar-EG').format(completed)+' مهام';
       const barRoot=progressRoot.querySelector('.reference-subject-bars');
       barRoot.replaceChildren();
