@@ -32,9 +32,25 @@ data.subjects.forEach(subject => {
 const cloudConfig = window.DARASTY_SUPABASE || {};
 let cloudReady = false;
 let cloud = null;
+const RECOVERY_TAB_KEY='derasaty-recovery-account-v1';
+const initialRecoveryIntent=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
+const initialRecoveryError=new URLSearchParams(location.hash.slice(1)).has('error_code');
+let recoveryAccountId='';
+try{recoveryAccountId=sessionStorage.getItem(RECOVERY_TAB_KEY)||'';}catch{}
+function setRecoveryAccount(userId){
+  recoveryAccountId=userId||'';
+  try{if(recoveryAccountId)sessionStorage.setItem(RECOVERY_TAB_KEY,recoveryAccountId);else sessionStorage.removeItem(RECOVERY_TAB_KEY);}catch{}
+}
+
 function initializeCloudClient(){
   cloudReady=Boolean(cloudConfig.url&&cloudConfig.publishableKey&&window.supabase?.createClient);
   cloud=cloudReady?window.supabase.createClient(cloudConfig.url,cloudConfig.publishableKey):null;
+  if(cloud)cloud.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'&&session?.user?.id){
+      setRecoveryAccount(session.user.id);
+      setTimeout(()=>openPasswordRecovery(session.user.id),0);
+    }else if(event==='SIGNED_OUT'){setRecoveryAccount('');}
+  });
   return cloudReady;
 }
 initializeCloudClient();
@@ -549,7 +565,14 @@ async function initializeAccount(){
     currentUser=sessionData.session?.user||null;
   }catch{currentUser=null;}
   updateAccountUi();
-  if(currentUser)loadCloudData();
+  if(currentUser){
+    if(recoveryAccountId===currentUser.id)openPasswordRecovery(currentUser.id);
+    else if(recoveryAccountId)setRecoveryAccount('');
+    loadCloudData();
+  }else if(initialRecoveryError||initialRecoveryIntent){
+    if(!$('#accountDialog').open)$('#accountDialog').showModal();
+    setAuthMessage('اللينك منتهي أو مش صالح. اطلب لينك جديد من «نسيت كلمة السر؟».',true);
+  }
   cloud.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
     if(nextUser?.id!==currentUser?.id){currentUser=nextUser;updateAccountUi();if(currentUser)loadCloudData();}
@@ -626,6 +649,67 @@ async function accountAction(kind){
   if(kind==='signup'&&!result.data.session){setAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد التي وصلتك إلى بريدك، ثم سجّل الدخول.');return;}
   setAuthMessage('تم تسجيل الدخول. جارٍ مزامنة بياناتك…');
 }
+function openPasswordRecovery(userId){
+  if(!userId||userId!==recoveryAccountId)return;
+  const dialog=$('#passwordRecoveryDialog');
+  if(!dialog||dialog.open)return;
+  $('#passwordRecoveryStatus').textContent='';
+  if($('#welcomeDialog')?.open)$('#welcomeDialog').close();
+  if($('#accountDialog')?.open)$('#accountDialog').close();
+  dialog.showModal();
+}
+$('#passwordRecoveryDialog').addEventListener('close',()=>{
+  $('#passwordRecoveryForm').reset();
+  setRecoveryAccount('');
+});
+$('#passwordRecoveryForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,submit=$('#saveRecoveryPassword'),status=$('#passwordRecoveryStatus');
+  if(submit.disabled)return;
+  const password=form.elements.newPassword.value,again=form.elements.confirmPassword.value;
+  if(password.length<8){status.textContent='اختار كلمة سر من ٨ أحرف على الأقل.';return;}
+  if(password!==again){status.textContent='كلمتين السر مش زي بعض. اكتبهم تاني.';return;}
+  if(navigator.onLine===false){status.textContent='اتأكد إن النت شغال وجرّب تاني.';return;}
+  if(!cloud||!recoveryAccountId){status.textContent='اللينك منتهي. اطلب لينك جديد.';return;}
+  submit.disabled=true;status.textContent='جاري حفظ كلمة السر…';
+  const expected=recoveryAccountId;
+  try{
+    const current=await cloud.auth.getUser();
+    if(current.error||current.data?.user?.id!==expected||recoveryAccountId!==expected){
+      status.textContent='اللينك منتهي أو اتفتح على حساب تاني. اطلب لينك جديد.';return;
+    }
+    const result=await cloud.auth.updateUser({password});
+    if(result.error){
+      status.textContent=result.error.code==='same_password'?'اختار كلمة سر مختلفة عن القديمة.':
+        result.error.code==='weak_password'?'اختار كلمة سر أقوى.':
+        'مقدرناش نغيّر كلمة السر. اتأكد من النت أو اطلب لينك جديد.';
+      return;
+    }
+    form.reset();setRecoveryAccount('');$('#passwordRecoveryDialog').close();
+    if(!$('#accountDialog').open)$('#accountDialog').showModal();
+    setAuthMessage('كلمة السر اتغيّرت. تقدر تستخدمها لما تسجّل الدخول تاني.');
+  }catch{status.textContent='مقدرناش نحفظ كلمة السر دلوقتي. جرّب تاني بعد شوية.';}
+  finally{submit.disabled=false;}
+});
+$('#forgotAppPassword').addEventListener('click',async event=>{
+  const button=event.currentTarget,field=$('#accountEmail');
+  if(button.disabled)return;
+  const email=field.value.trim().toLowerCase();
+  if(!email||!field.validity.valid){setAuthMessage('اكتب الإيميل اللي سجلت بيه في دراستي الأول.',true);field.focus();return;}
+  if(!cloud||isOffline()){setAuthMessage('استعادة كلمة السر محتاجة اتصال بالنت.',true);return;}
+  button.disabled=true;setAuthMessage('بنطلب لينك استعادة كلمة السر…');
+  try{
+    const result=await cloud.auth.resetPasswordForEmail(email,{redirectTo:new URL('./',location.href).href});
+    if(result.error){
+      if(result.error.code==='email_address_not_authorized')setAuthMessage('خدمة البريد مش قادرة تبعت لينك للإيميل ده دلوقتي.',true);
+      else if(result.error.status===429)setAuthMessage('استنى شوية قبل ما تطلب لينك تاني.',true);
+      else setAuthMessage('مقدرناش نطلب لينك جديد دلوقتي. جرّب تاني بعد شوية.',true);
+      return;
+    }
+    setAuthMessage('لو الإيميل مرتبط بحساب، دور على لينك استعادة كلمة السر في الوارد أو الرسائل غير المرغوب فيها.');
+  }catch{setAuthMessage('تعذّر الاتصال بخدمة البريد. جرّب تاني بعد شوية.',true);}
+  finally{button.disabled=false;}
+});
 $('#signInButton').addEventListener('click',()=>accountAction('signin'));
 $('#signUpButton').addEventListener('click',()=>accountAction('signup'));
 const resendButton=document.createElement('button');
@@ -673,5 +757,5 @@ ensureFeatureUi();
 initializeAccount();
 render();
 chooseHeroScene();
-$('#welcomeDialog').showModal();
+if(!initialRecoveryIntent&&!initialRecoveryError&&!recoveryAccountId)$('#welcomeDialog').showModal();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chooseHeroScene();});
