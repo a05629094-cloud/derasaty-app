@@ -627,6 +627,7 @@ function authErrorInArabic(error, action){
   return 'مقدرناش نسجّل الدخول. راجع الإيميل وكلمة السر وجرّب تاني.';
 }
 function updateAccountUi(){
+  try{window.dispatchEvent(new CustomEvent('derasaty-account',{detail:{userId:currentUser?currentUser.id:null}}));}catch{}
   $('#accountButtonText').textContent=currentUser ? (currentUser.email || 'حسابي') : 'تسجيل الدخول والمزامنة';
   $('#signOutButton').hidden=!currentUser;
   renderProfile();
@@ -878,3 +879,4 @@ render();
 chooseHeroScene();
 if(!initialRecoveryIntent&&!initialRecoveryError&&!recoveryAccountId)$('#welcomeDialog').showModal();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chooseHeroScene();});
+window.derasatyCloud={get client(){return cloud;},get user(){return currentUser;}};
