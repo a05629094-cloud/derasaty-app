@@ -18,6 +18,7 @@
   let loading = false;
   let loadError = '';
   let addFile = null;
+  let addCover = null;
   let busy = false;
   let lastUserCheck = null;
   let isOwner = false;
@@ -37,19 +38,29 @@
   };
   const newId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : `b${Date.now()}${Math.random().toString(16).slice(2, 10)}`);
   const coverOf = (b) => (COVERS.includes(b && b.cover_color) ? b.cover_color : 'navy');
+  const coverUrl = (b) => {
+    if (!b || !b.cover_path) return '';
+    const c = cloudClient();
+    if (!c) return '';
+    try { const { data } = c.storage.from(BUCKET).getPublicUrl(b.cover_path); return data && data.publicUrl ? data.publicUrl : ''; }
+    catch { return ''; }
+  };
   const safeName = (title) => `${String(title || 'كتاب').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 70) || 'كتاب'}.pdf`;
 
   /* ————— بناء الرف ————— */
   function bookFaces(book, opts = {}) {
-    const cover = coverOf(book);
-    const title = esc(book.title || 'كتاب');
+    const art = coverUrl(book);
     const author = esc(book.author || '');
+    const source = esc(book.source || '');
+    const front = art
+      ? `<span class="bk-face bk-front bk-front-art" style="background-image:url('${esc(art)}')"><span class="bk-cover-band"></span><span class="bk-cover-shade"></span></span>`
+      : `<span class="bk-face bk-front"><span class="bk-cover"><span class="bk-cover-band"></span><span class="bk-cover-mark">دراستي</span><span class="bk-cover-title">${esc(book.title || 'كتاب')}</span><span class="bk-cover-by">${author ? `<span class="bk-cover-author">${author}</span>` : ''}${source ? `<span class="bk-cover-source">${source}</span>` : ''}</span></span></span>`;
     return `<span class="bk-face bk-back"></span>
       <span class="bk-face bk-spine"></span>
       <span class="bk-face bk-pages"></span>
       <span class="bk-face bk-top"></span>
       <span class="bk-face bk-bottom"></span>
-      <span class="bk-face bk-front"><span class="bk-cover"><span class="bk-cover-band"></span><span class="bk-cover-mark">دراستي</span><span class="bk-cover-title">${title}</span><span class="bk-cover-author">${author || '&nbsp;'}</span></span></span>`;
+      ${front}`;
   }
 
   function slotNode(book) {
@@ -144,7 +155,7 @@
     try {
       await checkOwner();
       const { data, error } = await c.from(TABLE)
-        .select('id,title,author,cover_color,file_path,byte_size,page_count,created_at')
+        .select('id,title,author,source,cover_color,cover_path,file_path,byte_size,page_count,created_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
       books = Array.isArray(data) ? data : [];
@@ -173,6 +184,13 @@
     if (!dlg) return;
     $('#bkAddForm').reset();
     addFile = null;
+    addCover = null;
+    const prev = $('#bkCoverPreview');
+    if (prev) { prev.hidden = true; prev.replaceChildren(); }
+    const coverName = $('#bkCoverName');
+    if (coverName) coverName.textContent = 'اختار صورة للغلاف';
+    const coverMeta = $('#bkCoverMeta');
+    if (coverMeta) coverMeta.textContent = 'لو مختارتهاش، هيستخدم لون الغلاف';
     $('#bkFileName').textContent = 'اختار ملف PDF أو صورة';
     $('#bkFileMeta').textContent = 'لحد ٢٥ ميجا';
     setAddStatus('');
@@ -249,6 +267,19 @@
     return { blob: buildImagePdf(bytes, w, h), pages: 1 };
   }
 
+  async function imageToCover(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    if (bitmap.close) bitmap.close();
+    return await new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.86));
+  }
+
   async function submitAdd(event) {
     event.preventDefault();
     if (busy) return;
@@ -257,6 +288,7 @@
     if (!u || !c) { setAddStatus('سجّل الدخول الأول عشان الكتاب يتحفظ في حسابك.', true); return; }
     const title = ($('#bkTitle').value || '').trim();
     const author = ($('#bkAuthor').value || '').trim();
+  const source = ($('#bkSource').value || '').trim();
     if (!title) { setAddStatus('اكتب اسم الكتاب الأول.', true); $('#bkTitle').focus(); return; }
     if (!addFile) { setAddStatus('اختار ملف الكتاب.', true); return; }
     if (addFile.size > MAX_BYTES) { setAddStatus('الملف أكبر من ٢٥ ميجا. صغّره وجرّب تاني.', true); return; }
@@ -283,17 +315,30 @@
         blob = made.blob;
         pages = made.pages;
       }
+      let coverBlob = null;
+      if (addCover) {
+        setAddStatus('بنجهّز صورة الغلاف…');
+        coverBlob = await imageToCover(addCover);
+      }
       setAddStatus('جارٍ رفع الكتاب على حسابك…');
       const up = await c.storage.from(BUCKET).upload(path, blob, { contentType: 'application/pdf', upsert: false, cacheControl: '3600' });
       if (up.error) throw up.error;
       uploaded = true;
+      let coverPath = null;
+      if (coverBlob) {
+        coverPath = `covers/${id}.jpg`;
+        const upCover = await c.storage.from(BUCKET).upload(coverPath, coverBlob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' });
+        if (upCover.error) throw upCover.error;
+      }
       setAddStatus('بنحفظ بيانات الكتاب…');
       const ins = await c.from(TABLE).insert({
         id,
         user_id: u.id,
         title: title.slice(0, 120),
         author: author.slice(0, 120) || null,
+        source: source.slice(0, 120) || null,
         cover_color: pickCover(),
+        cover_path: coverPath,
         file_path: path,
         file_name: safeName(title),
         mime_type: 'application/pdf',
@@ -309,6 +354,7 @@
       const msg = err && (err.message || err.error_description) ? (err.message || err.error_description) : 'حصلت مشكلة والكتاب ماضافش.';
       setAddStatus(`ماضافش: ${msg}`, true);
       if (uploaded) { try { await c.storage.from(BUCKET).remove([path]); } catch {} }
+      try { await c.storage.from(BUCKET).remove([`covers/${id}.jpg`]); } catch {}
     } finally {
       busy = false;
       submit.disabled = false;
@@ -400,12 +446,14 @@
     const dlg = $('#bkSheet');
     if (!dlg) return;
     $('#bkSheetTitle').textContent = book.title || 'كتاب';
-    $('#bkSheetKicker').textContent = book.author ? `تأليف ${book.author}` : 'من مكتبتك';
+    $('#bkSheetKicker').textContent = 'من مكتبة دراستي';
     const body = $('#bkSpin');
     body.dataset.cover = coverOf(book);
     body.innerHTML = bookFaces(book);
     spin = { ry: -24, rx: -6, vx: 0, vy: 0, raf: 0, dragging: false };
     applySpin();
+    $('#bkMetaAuthor').textContent = book.author || '—';
+    $('#bkMetaSource').textContent = book.source || '—';
     $('#bkMetaPages').textContent = Number(book.page_count) ? `${Number(book.page_count)} صفحة` : '—';
     $('#bkMetaSize').textContent = fmtSize(book.byte_size);
     $('#bkMetaDate').textContent = fmtDate(book.created_at);
@@ -474,6 +522,7 @@
       const del = await c.from(TABLE).delete().eq('id', book.id);
       if (del.error) throw del.error;
       try { await c.storage.from(BUCKET).remove([book.file_path]); } catch {}
+      if (book.cover_path) { try { await c.storage.from(BUCKET).remove([book.cover_path]); } catch {} }
       if (dlg.open) dlg.close();
       toast('اتمسح من الرف.');
       loadedOnce = false;
@@ -547,6 +596,8 @@
       </div>
       <p class="bk-hint">اسحب الكتاب بصباعك تلفّه وتشوفه من كل ناحية — الغلاف والكعب والظهر.</p>
       <div class="bk-meta">
+        <div><span>المؤلف</span><strong id="bkMetaAuthor">—</strong></div>
+        <div><span>المصدر</span><strong id="bkMetaSource">—</strong></div>
         <div><span>الصفحات</span><strong id="bkMetaPages">—</strong></div>
         <div><span>الحجم</span><strong id="bkMetaSize">—</strong></div>
         <div><span>الصيغة</span><strong id="bkMetaFormat">PDF</strong></div>
@@ -566,7 +617,8 @@
     add.innerHTML = `<div class="dialog-header"><div><p class="eyebrow">كتاب جديد</p><h2 id="bkAddTitle">أضف كتاب للرف</h2></div><form method="dialog"><button type="submit" class="close-button" aria-label="إغلاق">×</button></form></div>
       <form id="bkAddForm">
         <label>اسم الكتاب<input type="text" id="bkTitle" name="title" maxlength="120" required placeholder="مثال: كتاب البرمجة — الفصل الأول"></label>
-        <label>المؤلف (اختياري)<input type="text" id="bkAuthor" name="author" maxlength="120" placeholder="اسم المؤلف أو المصدر"></label>
+        <label>المؤلف (اختياري)<input type="text" id="bkAuthor" name="author" maxlength="120" placeholder="اسم مؤلف الكتاب"></label>
+        <label>المصدر (اختياري)<input type="text" id="bkSource" name="source" maxlength="120" placeholder="الكتاب المدرسي، المدرسة، موقع…"></label>
         <div class="bk-field"><span class="bk-field-label">الملف</span>
           <div class="bk-file-pick" id="bkFilePick" role="button" tabindex="0">
             <span class="bk-file-icon">▤</span>
@@ -580,6 +632,15 @@
             ${COVERS.map((c, i) => `<label class="bk-swatch" title="${COVER_NAMES[c]}"><input type="radio" name="cover" value="${c}" ${i === 0 ? 'checked' : ''}><i style="background:linear-gradient(150deg,${({ navy: '#1d3f63', green: '#1e4b3d', champagne: '#c9a267', wine: '#6d2b34', teal: '#1d5560', sand: '#8c6f4a' })[c]},${({ navy: '#122a45', green: '#123027', champagne: '#a8834a', wine: '#4a1a22', teal: '#123a42', sand: '#6a5133' })[c]})"></i></label>`).join('')}
           </span>
         </div>
+        <div class="bk-field"><span class="bk-field-label">صورة الغلاف (اختياري)</span>
+          <div class="bk-file-pick" id="bkCoverPick" role="button" tabindex="0">
+            <span class="bk-file-icon">▧</span>
+            <span class="bk-file-copy"><b id="bkCoverName">اختار صورة للغلاف</b><small id="bkCoverMeta">لو مختارتهاش، هيستخدم لون الغلاف</small></span>
+            <span class="bk-pick-btn">اختار صورة</span>
+            <input type="file" id="bkCover" accept="image/*">
+          </div>
+          <div class="bk-cover-preview" id="bkCoverPreview" hidden></div>
+        </div>
         <button class="button button-primary" id="bkAddSubmit" type="submit" style="width:100%;min-height:46px;margin-top:6px">أضف للرف</button>
         <p id="bkAddStatus" role="status"></p>
         <div class="bk-progress" id="bkProgress" hidden><i></i></div>
@@ -591,6 +652,27 @@
     filePick.addEventListener('click', () => $('#bkFile').click());
     filePick.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#bkFile').click(); } });
     $('#bkAddForm').addEventListener('submit', submitAdd);
+    const coverPick = $('#bkCoverPick');
+    coverPick.addEventListener('click', () => $('#bkCover').click());
+    coverPick.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#bkCover').click(); } });
+    $('#bkCover').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      addCover = f || null;
+      const prev = $('#bkCoverPreview');
+      if (!f) {
+        $('#bkCoverName').textContent = 'اختار صورة للغلاف';
+        $('#bkCoverMeta').textContent = 'لو مختارتهاش، هيستخدم لون الغلاف';
+        prev.hidden = true; prev.replaceChildren();
+        return;
+      }
+      $('#bkCoverName').textContent = f.name;
+      $('#bkCoverMeta').textContent = fmtSize(f.size);
+      const img = document.createElement('img');
+      img.alt = 'معاينة الغلاف';
+      img.src = URL.createObjectURL(f);
+      prev.replaceChildren(img);
+      prev.hidden = false;
+    });
     $('#bkFile').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       addFile = f || null;
