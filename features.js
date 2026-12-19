@@ -284,7 +284,8 @@
           exams = document.createElement('section');
           exams.className = 'exams-card';
           const hero = home.querySelector('#heroPanel');
-          if (hero) hero.before(exams); else home.prepend(exams);
+          /* كارت الترحيب أول حاجة في الرئيسية، وامتحاناتي القادمة بعده */
+          if (hero) hero.after(exams); else home.prepend(exams);
         }
         const markup = examsMarkup();
         if (exams.dataset.markup !== markup) { exams.innerHTML = markup; exams.dataset.markup = markup; }
