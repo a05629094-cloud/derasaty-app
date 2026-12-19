@@ -351,6 +351,9 @@
 
   const downloadBackup = () => {
     const payload = { app: 'derasaty', version: 1, savedAt: new Date().toISOString(), data };
+    const savedAvatar=avatarRecord(avatarScope());
+    const pickedPhoto=avatarDataValue(currentAvatar());
+    if(savedAvatar||pickedPhoto)payload.profileAvatar=savedAvatar?savedAvatar.image:pickedPhoto;
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const stamp = new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
@@ -381,6 +384,13 @@
         if (!confirmed) return;
         try { localStorage.setItem(BACKUP_SAFETY_KEY, JSON.stringify(data)); } catch (error) { /* المساحة مش كفاية */ }
         Object.keys(payload).forEach(key => { data[key] = payload[key]; });
+        if(parsed&&Object.prototype.hasOwnProperty.call(parsed,'profileAvatar')){
+          const photo=parsed.profileAvatar;
+          if(photo===null||(avatarDataValue(photo)&&photo.startsWith('data:image/jpeg;base64,')))setAvatar(photo);
+        }else{
+          const photo=avatarDataValue(payload.profile?.avatarData);
+          if(photo?.startsWith('data:image/jpeg;base64,'))setAvatar(photo);
+        }
         save();
         decorateAll();
         toast('تمت الاستعادة');

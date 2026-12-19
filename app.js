@@ -59,6 +59,106 @@ const OFFLINE_NOTE='مفيش نت دلوقتي — التطبيق شغال وب�
 let currentUser = null;
 let cloudTimer;
 const $ = (selector) => document.querySelector(selector);
+const AVATAR_CACHE_PREFIX='derasaty-avatar-v1:';
+const avatarMemory=new Map();
+const avatarUnsaved=new Set();
+const avatarWrites=new Map();
+let avatarLegacyCloud=null;
+const avatarScope=()=>currentUser?.id||'guest';
+function avatarDataValue(value){
+  return typeof value==='string'&&value.length<=160000&&/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:null;
+}
+function avatarRecord(scope){
+  if(avatarUnsaved.has(scope))return avatarMemory.get(scope)||null;
+  try{
+    const value=JSON.parse(localStorage.getItem(AVATAR_CACHE_PREFIX+scope)||'null');
+    if(value&&typeof value.revision==='string'&&(value.image===null||avatarDataValue(value.image)))return value;
+  }catch{}
+  return avatarMemory.get(scope)||null;
+}
+function rememberAvatar(scope,value){
+  avatarMemory.set(scope,value);
+  try{localStorage.setItem(AVATAR_CACHE_PREFIX+scope,JSON.stringify(value));avatarUnsaved.delete(scope);return true;}
+  catch{avatarUnsaved.add(scope);return false;}
+}
+function providerAvatar(){
+  const user=currentUser;
+  const provider=user?.app_metadata?.provider;
+  const candidate=user?.user_metadata?.avatar_url||user?.user_metadata?.picture;
+  if(typeof candidate!=='string')return '';
+  try{
+    const url=new URL(candidate);
+    if(url.protocol!=='https:'||url.username||url.password)return '';
+    if((provider==='google'&&url.hostname==='lh3.googleusercontent.com')||(provider==='github'&&url.hostname==='avatars.githubusercontent.com'))return url.href;
+  }catch{}
+  return '';
+}
+function currentAvatar(){
+  const scope=avatarScope();
+  const record=avatarRecord(scope);
+  if(record)return record.image||'';
+  if(currentUser)return (avatarLegacyCloud?.userId===scope?avatarDataValue(avatarLegacyCloud.image):null)||providerAvatar();
+  return avatarDataValue(data.profile?.avatarData)||'';
+}
+function drawAvatar(target,image,initial,description){
+  if(!target)return;
+  if(!image){target.textContent=initial;return;}
+  const img=document.createElement('img');img.alt=description;img.referrerPolicy='no-referrer';
+  img.addEventListener('error',()=>{if(img.parentElement===target)target.textContent=initial;},{once:true});
+  img.src=image;target.replaceChildren(img);
+}
+async function flushAvatar(userId){
+  if(!cloud||!userId||currentUser?.id!==userId||isOffline())return false;
+  if(avatarWrites.has(userId))return avatarWrites.get(userId);
+  const run=(async()=>{
+    while(currentUser?.id===userId){
+      const item=avatarRecord(userId);
+      if(!item?.pending)return true;
+      try{
+        const {error}=await cloud.from('derasaty_profile_avatars').upsert({user_id:userId,avatar_data:item.image},{onConflict:'user_id'});
+        if(error)return false;
+        if(avatarRecord(userId)?.revision===item.revision)rememberAvatar(userId,{...item,pending:false});
+        if(currentUser?.id===userId)renderProfile();
+      }catch{return false;}
+    }
+    return false;
+  })();
+  avatarWrites.set(userId,run);
+  try{return await run;}finally{avatarWrites.delete(userId);}
+}
+async function hydrateAvatar(userId){
+  if(!cloud||currentUser?.id!==userId||isOffline())return;
+  const start=avatarRecord(userId);
+  if(start?.pending){void flushAvatar(userId);return;}
+  try{
+    const {data:row,error}=await cloud.from('derasaty_profile_avatars').select('avatar_data').eq('user_id',userId).maybeSingle();
+    if(error||currentUser?.id!==userId)return;
+    const latest=avatarRecord(userId);
+    if(latest?.pending||latest?.revision!==start?.revision)return;
+    if(row){
+      const image=avatarDataValue(row.avatar_data);
+      if(image||row.avatar_data===null)rememberAvatar(userId,{image,pending:false,revision:makeId()});
+    }
+    renderProfile();
+  }catch{}
+}
+function setAvatar(image){
+  const scope=avatarScope();
+  const item={image:avatarDataValue(image),pending:scope!=='guest',revision:makeId()};
+  const durable=rememberAvatar(scope,item);
+  if(scope==='guest'){
+    if(!durable)showToast('الصورة ما اتحفظتش على الجهاز. جرّب صورة أصغر.');
+    else showToast('الصورة اتحفظت على الجهاز.');
+  }else{
+    void flushAvatar(scope).then(ok=>{
+      if(currentUser?.id!==scope||avatarRecord(scope)?.revision!==item.revision)return;
+      if(ok)showToast('الصورة اتحفظت في حسابك.');
+      else if(durable)showToast('الصورة محفوظة على الجهاز وهتتزامن لما الاتصال يرجع.');
+      else showToast('مقدرناش نحفظ الصورة. جرّب تاني والنت شغال.');
+    });
+  }
+}
+
 const HERO_SCENE_KEY = 'derasaty-hero-scene-v1';
 function chooseHeroScene() {
   const previous = Number(localStorage.getItem(HERO_SCENE_KEY));
@@ -408,17 +508,16 @@ function renderProfile(){
   const stored=(data.profile.name||'').trim();
   const realName=stored&&stored!=='طالب دراستي'?stored:'';
   const initial=realName?[...realName][0]:'؟';
-  const avatarData=data.profile.avatarData||'';
-  $('#sidebarAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(realName||'مستخدم')}">`:escapeHtml(initial);
+  const avatarData=currentAvatar();
+  for(const id of ['sidebarAvatar','profileAvatar','topbarAvatar'])drawAvatar(document.getElementById(id),avatarData,initial,`صورة ${realName||'مستخدم'}`);
   $('#sidebarProfileName').textContent=realName||'أضف اسمك';
   $('#sidebarProfileMeta').textContent=data.profile.stage||'أضف مرحلتك الدراسية';
-  $('#profileAvatar').innerHTML=avatarData?`<img src="${avatarData}" alt="صورة ${escapeHtml(realName||'مستخدم')}">`:escapeHtml(initial);
   $('#profileDisplayName').textContent=realName||'أضف اسمك من تعديل البيانات';
   $('#heroGreeting').textContent=realName?'مرحبًا يا '+realName:'أهلًا بيك في دراستي';
   $('#profileIntro').textContent=data.profile.stage?`رحلتك في ${data.profile.stage} تبدأ بخطوة كل يوم.`:'خصص ملفك الدراسي لتتابع رحلتك التعليمية.';
   $('#profileStageDisplay').textContent=data.profile.stage||'لم تُحدد بعد';
   $('#profileSchoolDisplay').textContent=data.profile.school||'لم تُضف بعد';
-  $('#profileSyncNote').textContent=currentUser?'ملفك محفوظ مع حسابك ويظهر على أجهزتك بعد تسجيل الدخول.':cloudReady?'ملفك محفوظ على هذا الجهاز؛ سجّل الدخول لمزامنته مع أجهزتك.':'ملفك محفوظ على هذا الجهاز فقط.';
+  $('#profileSyncNote').textContent=currentUser?(avatarRecord(currentUser.id)?.pending?'الصورة محفوظة على الجهاز وفي انتظار المزامنة.':'ملفك محفوظ مع حسابك ويظهر على أجهزتك بعد تسجيل الدخول.'):cloudReady?'ملفك محفوظ على هذا الجهاز؛ سجّل الدخول لمزامنته مع أجهزتك.':'ملفك محفوظ على هذا الجهاز فقط.';
   $('#welcomeTitle').textContent=realName?`مرحبًا بك يا ${realName} في دراستي`:'مرحبًا بك في دراستي';
   const creditEl=$('#appCredit');
   if(creditEl)creditEl.textContent=APP_CREDIT;
@@ -536,11 +635,14 @@ function updateAccountUi(){
 async function loadCloudData(){
   if(!cloud||!currentUser)return;
   if(isOffline()){$('#syncStatus').textContent=OFFLINE_NOTE;return;}
+  const accountId=currentUser.id;
+  void hydrateAvatar(accountId);
   $('#syncStatus').textContent='جارٍ تحميل بيانات حسابك…';
   try{
-    const {data:row,error}=await cloud.from('user_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+    const {data:row,error}=await cloud.from('user_data').select('data').eq('user_id',accountId).maybeSingle();
+    if(currentUser?.id!==accountId)return;
     if(error){$('#syncStatus').textContent='تعذّر تحميل المزامنة. راجع إعداد قاعدة البيانات.';return;}
-    if(row?.data){data={...cloneData(seed),...row.data};localStorage.setItem(STORAGE_KEY,JSON.stringify(data));render();$('#syncStatus').textContent='تم تحميل بياناتك ومزامنتها.';}
+    if(row?.data){avatarLegacyCloud={userId:accountId,image:row.data.profile?.avatarData};data={...cloneData(seed),...row.data};localStorage.setItem(STORAGE_KEY,JSON.stringify(data));render();$('#syncStatus').textContent='تم تحميل بياناتك ومزامنتها.';}
     else { data.profile=cloneData(seed.profile); render(); await syncNow(); }
   }catch{$('#syncStatus').textContent=OFFLINE_NOTE;}
 }
@@ -575,7 +677,7 @@ async function initializeAccount(){
   }
   cloud.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
-    if(nextUser?.id!==currentUser?.id){currentUser=nextUser;updateAccountUi();if(currentUser)loadCloudData();}
+    if(nextUser?.id!==currentUser?.id){currentUser=nextUser;avatarLegacyCloud=null;clearTimeout(cloudTimer);updateAccountUi();if(currentUser)setTimeout(()=>{if(currentUser?.id===nextUser.id)loadCloudData();},0);}
   });
 }
 function openProfileDialog(){
@@ -584,17 +686,17 @@ function openProfileDialog(){
   $('#profileStageInput').value=data.profile.stage||'';
   $('#profileSchoolInput').value=data.profile.school||'';
   $('#profileImageInput').value='';
-  $('#avatarFileHint').textContent=data.profile.avatarData?'الصورة الحالية محفوظة':'اختر صورة من جهازك';
-  pendingAvatarData=undefined;
-  showProfileImagePreview(data.profile.avatarData||'');
+  $('#avatarFileHint').textContent=currentAvatar()?'الصورة الحالية':'اختر صورة من جهازك';
+  pendingAvatarData=undefined;++avatarDecodeRevision;
+  $('#saveProfileButton').disabled=false;
+  showProfileImagePreview(currentAvatar());
   $('#profileDialog').showModal();
 }
 let pendingAvatarData;
+let avatarDecodeRevision=0;
 function showProfileImagePreview(imageData){
-  const preview=$('#profileImagePreview');
-  if(imageData){preview.innerHTML=`<img src="${imageData}" alt="معاينة صورة الملف الشخصي">`;return;}
   const name=$('#profileNameInput').value.trim();
-  preview.textContent=name?[...name][0]:'؟';
+  drawAvatar($('#profileImagePreview'),imageData,name?[...name][0]:'؟','معاينة صورة الملف الشخصي');
 }
 async function resizeAvatarImage(file){
   let image;
@@ -611,23 +713,38 @@ $('#profileImageInput').addEventListener('change',async event=>{
   const file=event.target.files?.[0];
   if(!file)return;
   if(!file.type.startsWith('image/')){showToast('اختر ملف صورة');event.target.value='';return;}
+  const revision=++avatarDecodeRevision;
+  const button=$('#saveProfileButton');
+  button.disabled=true;$('#avatarFileHint').textContent='بنجهّز الصورة…';
   try{
-    pendingAvatarData=await resizeAvatarImage(file);
+    const prepared=await resizeAvatarImage(file);
+    if(revision!==avatarDecodeRevision||!$('#profileDialog').open)return;
+    if(!avatarDataValue(prepared))throw new Error('invalid image');
+    pendingAvatarData=prepared;
     showProfileImagePreview(pendingAvatarData);
-    $('#avatarFileHint').textContent='تم اختيار الصورة';
-  }catch{showToast('تعذّر فتح الصورة. جرّب صورة بصيغة JPG أو PNG.');}
+    $('#avatarFileHint').textContent='اضغط حفظ الملف عشان الصورة تفضل محفوظة.';
+  }catch{
+    if(revision===avatarDecodeRevision){$('#avatarFileHint').textContent='مقدرناش نفتح الصورة. جرّب JPG أو PNG.';event.target.value='';}
+  }finally{if(revision===avatarDecodeRevision)button.disabled=false;}
 });
-$('#removeProfileImage').addEventListener('click',()=>{pendingAvatarData='';$('#profileImageInput').value='';$('#avatarFileHint').textContent='ستظهر الحروف الأولى من اسمك';showProfileImagePreview('');});
+$('#profileDialog').addEventListener('close',()=>{++avatarDecodeRevision;$('#saveProfileButton').disabled=false;});
+$('#removeProfileImage').addEventListener('click',()=>{++avatarDecodeRevision;$('#saveProfileButton').disabled=false;pendingAvatarData='';$('#profileImageInput').value='';$('#avatarFileHint').textContent='ستظهر الحروف الأولى من اسمك';showProfileImagePreview('');});
 $('#profileButton').addEventListener('click',openProfileDialog);
 $('#closeWelcome').addEventListener('click',()=>$('#welcomeDialog').close());
 $('#editProfileButton').addEventListener('click',openProfileDialog);
 $('#cancelProfileButton').addEventListener('click',()=>$('#profileDialog').close());
 $('#profileForm').addEventListener('submit',event=>{
   event.preventDefault();
-  data.profile={name:$('#profileNameInput').value.trim(),stage:$('#profileStageInput').value.trim(),school:$('#profileSchoolInput').value.trim(),avatarData:pendingAvatarData===undefined?(data.profile.avatarData||''):pendingAvatarData};
+  if($('#saveProfileButton').disabled||event.submitter?.value==='cancel'){
+    if(event.submitter?.value==='cancel')$('#profileDialog').close();
+    return;
+  }
+  const avatar=pendingAvatarData;
+  data.profile={...(data.profile||{}),name:$('#profileNameInput').value.trim(),stage:$('#profileStageInput').value.trim(),school:$('#profileSchoolInput').value.trim()};
+  if(avatar!==undefined)setAvatar(avatar);
   $('#profileDialog').close();
-  save();
-  showToast('تم حفظ ملفك الشخصي ✨');
+  try{save();}catch{render();if(avatar===undefined)showToast('مقدرناش نحفظ الملف على الجهاز.');return;}
+  if(avatar===undefined)showToast('تم حفظ ملفك الشخصي ✨');
 });
 $('#accountButton').addEventListener('click',()=>{$('#accountDialog').showModal();setAuthMessage('');});
 async function accountAction(kind){
@@ -753,6 +870,8 @@ $('#reminderButton').addEventListener('click',async()=>{
 if(localStorage.getItem(REMINDER_KEY)==='true'&&'Notification'in window&&Notification.permission==='granted')$('#reminderButton').innerHTML='<span>إيقاف التنبيهات</span>';
 setInterval(checkStudyReminders,30000);
 window.addEventListener('derasaty-connection',()=>updateAccountUi());
+window.addEventListener('online',()=>{if(currentUser)void hydrateAvatar(currentUser.id);});
+window.addEventListener('focus',()=>{if(currentUser&&avatarRecord(currentUser.id)?.pending)void flushAvatar(currentUser.id);});
 ensureFeatureUi();
 initializeAccount();
 render();
