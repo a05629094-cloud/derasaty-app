@@ -128,3 +128,13 @@ dialog.bk-sheet{width:min(430px,calc(100vw - 22px));max-height:calc(100dvh - 24p
   .bk-body{transition:none}
   .bk-progress i{animation:none;width:60%}
 }
+
+/* غلاف بصورة */
+.bk-front-art{background-size:cover;background-position:center;background-repeat:no-repeat;background-color:var(--c2)}
+.bk-front-art .bk-cover-shade{position:absolute;inset:0;background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 22%),linear-gradient(to top,rgba(0,0,0,.22),rgba(0,0,0,0) 30%)}
+.bk-front-art .bk-cover-band{right:auto;left:0;width:5px;background:linear-gradient(180deg,var(--acc),transparent 88%);opacity:.7}
+.bk-cover-by{position:relative;display:flex;flex-direction:column;gap:1px;align-items:center}
+.bk-cover-source{font-size:7px;color:var(--acc);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.bk-cover-preview{margin-top:8px;display:flex;align-items:center;gap:10px}
+.bk-cover-preview[hidden]{display:none!important}
+.bk-cover-preview img{width:66px;height:92px;object-fit:cover;border-radius:8px;box-shadow:0 4px 12px #1b342c2e;border:1px solid var(--line)}
