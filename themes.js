@@ -1,4 +1,5 @@
-/* دراستي — عشر ثيمات: كل ثيم بلوحة نهارية ونسخة ليلية، والاختيار بيتحفظ على الجهاز */
+/* دراستي — عشرين ثيم: كل ثيم بلوحة نهارية ونسخة ليلية، والاختيار بيتحفظ على الجهاز.
+   الثيمات جوه زرار: الكارت بيوري الثيم الحالي، والزرار بيفتح قايمة الثيمات. */
 (() => {
   const KEY = 'derasaty-palette';
   const THEMES = [
@@ -28,6 +29,23 @@
     const saved = localStorage.getItem(KEY);
     return THEMES.some(t => t.id === saved) ? saved : 'olive';
   };
+  const byId = id => THEMES.find(t => t.id === id) || THEMES[0];
+  const swatches = t =>
+    '<i style="background:' + t.bg + '"></i>' +
+    '<i style="background:' + t.card + '"></i>' +
+    '<i style="background:' + t.a + '"></i>' +
+    '<i style="background:' + t.b + '"></i>';
+
+  const syncTrigger = id => {
+    const t = byId(id);
+    const box = document.getElementById('themeOpenSwatches');
+    if (box) box.innerHTML = swatches(t);
+    const name = document.getElementById('themeOpenName');
+    if (name) name.textContent = t.name;
+    const note = document.getElementById('themeOpenNote');
+    if (note) note.textContent = t.note;
+  };
+
   const apply = id => {
     root.dataset.palette = id;
     document.querySelectorAll('[data-palette-id]').forEach(card => {
@@ -36,34 +54,69 @@
       const check = card.querySelector('.palette-check');
       if (check) check.textContent = on ? '✓' : '';
     });
+    syncTrigger(id);
   };
   apply(read());
 
+  const buildDialog = () => {
+    if (document.getElementById('themeDialog')) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'themeDialog';
+    dialog.className = 'theme-dialog';
+    dialog.setAttribute('aria-labelledby', 'themeDialogTitle');
+    dialog.innerHTML =
+      '<div class="dialog-header"><div><p class="eyebrow">دراستي</p><h2 id="themeDialogTitle">اختار الثيم</h2></div>' +
+      '<button class="close-button" type="button" id="themeDialogClose" aria-label="إغلاق">×</button></div>' +
+      '<p class="theme-dialog-note">عشرين ثيم، كل واحد ليه نسخة نهارية ونسخة ليلية.</p>' +
+      '<div class="theme-list">' + THEMES.map(t =>
+        '<button class="theme-row" type="button" data-palette-id="' + t.id + '" aria-pressed="false">' +
+          '<span class="palette-swatches">' + swatches(t) + '</span>' +
+          '<span class="theme-row-copy"><strong>' + t.name + '</strong><em>' + t.note + '</em></span>' +
+          '<span class="palette-check"></span>' +
+        '</button>').join('') + '</div>' +
+      '<p class="theme-dialog-foot">الاختيار بيتحفظ على جهازك، وبيشتغل مع الوضع الليلي.</p>';
+    document.body.appendChild(dialog);
+    dialog.querySelector('#themeDialogClose').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      const row = event.target.closest('[data-palette-id]');
+      if (row) {
+        localStorage.setItem(KEY, row.dataset.paletteId);
+        apply(row.dataset.paletteId);
+        dialog.close();
+        return;
+      }
+      if (event.target === dialog) dialog.close();
+    });
+    apply(read());
+  };
+
   const buildPicker = () => {
+    buildDialog();
     if (document.getElementById('themePicker')) return;
     const profile = document.getElementById('profile');
     if (!profile || !profile.parentElement) return;
+    const current = byId(read());
     const section = document.createElement('section');
     section.className = 'profile-section card';
     section.id = 'themePicker';
-    section.innerHTML = '<div class="section-heading"><h2>الثيمات</h2><span class="soft-badge">٢٠ ثيم</span></div>' +
-      '<p class="palette-note">عشرين ثيم، كل واحد ليه نسخة نهارية ونسخة ليلية. اختار اللي يريحك، والاختيار بيتحفظ على جهازك.</p>' +
-      '<div class="palette-grid">' + THEMES.map(t =>
-        '<button class="palette-card" type="button" data-palette-id="' + t.id + '" aria-pressed="false">' +
-          '<span class="palette-swatches">' +
-            '<i style="background:' + t.bg + '"></i>' +
-            '<i style="background:' + t.card + '"></i>' +
-            '<i style="background:' + t.a + '"></i>' +
-            '<i style="background:' + t.b + '"></i>' +
-          '</span>' +
-          '<span class="palette-name">' + t.name + '<em>' + t.note + '</em><span class="palette-check"></span></span>' +
-        '</button>').join('') + '</div>';
+    section.innerHTML =
+      '<div class="section-heading"><h2>الثيمات</h2><span class="soft-badge">٢٠ ثيم</span></div>' +
+      '<p class="palette-note">الثيم الحالي ظاهر هنا. دوس تغيير الثيم تختار من العشرين، والاختيار بيتحفظ على جهازك.</p>' +
+      '<button class="theme-open" id="themeOpen" type="button" aria-haspopup="dialog" aria-controls="themeDialog">' +
+        '<span class="palette-swatches theme-open-swatches" id="themeOpenSwatches">' + swatches(current) + '</span>' +
+        '<span class="theme-open-copy"><strong id="themeOpenName">' + current.name + '</strong><em id="themeOpenNote">' + current.note + '</em></span>' +
+        '<span class="theme-open-action">تغيير الثيم<span class="theme-open-chev" aria-hidden="true">‹</span></span>' +
+      '</button>';
     profile.parentElement.insertBefore(section, profile.nextSibling);
-    section.addEventListener('click', event => {
-      const card = event.target.closest('[data-palette-id]');
-      if (!card) return;
-      localStorage.setItem(KEY, card.dataset.paletteId);
-      apply(card.dataset.paletteId);
+    section.querySelector('#themeOpen').addEventListener('click', () => {
+      const dialog = document.getElementById('themeDialog');
+      if (!dialog) return;
+      apply(read());
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+      const list = dialog.querySelector('.theme-list');
+      const on = dialog.querySelector('[data-palette-id][aria-pressed="true"]');
+      if (list && on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop);
     });
     apply(read());
   };
