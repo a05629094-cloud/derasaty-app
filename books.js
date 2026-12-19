@@ -14,12 +14,13 @@
 
   let page = null;
   let books = [];
-  let loadedFor = null;
+  let loadedOnce = false;
   let loading = false;
   let loadError = '';
   let addFile = null;
   let busy = false;
   let lastUserCheck = null;
+  let isOwner = false;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -71,19 +72,13 @@
     shelf.replaceChildren();
     const count = $('#bkCount');
     if (count) count.textContent = books.length ? `${books.length} ${books.length === 1 ? 'كتاب' : 'كتب'}` : '';
+    const addBtn = $('#bkAddBtn');
+    if (addBtn) addBtn.hidden = !isOwner;
 
-    if (!currentUser()) {
-      const card = document.createElement('div');
-      card.className = 'bk-account-card';
-      card.innerHTML = `<strong>كتبك محفوظة في حسابك</strong><p>سجّل الدخول الأول، وبعدها تقدر تضيف كتبك وتلاقيها على أي جهاز.</p><button type="button" id="bkSignIn">تسجيل الدخول</button>`;
-      $('#bkSignIn', card).addEventListener('click', () => { const b = document.getElementById('accountButton'); if (b) b.click(); });
-      shelf.append(card);
-      return;
-    }
     if (loading) {
       const box = document.createElement('div');
       box.className = 'books-empty';
-      box.innerHTML = '<strong>بنجيب كتبك…</strong>ثانية واحدة';
+      box.innerHTML = '<strong>بنجيب الكتب…</strong>ثانية واحدة';
       shelf.append(box);
       return;
     }
@@ -95,7 +90,7 @@
       retry.type = 'button';
       retry.textContent = 'جرّب تاني';
       retry.style.cssText = 'margin-top:10px;background:var(--green);color:var(--on-green);border:0;border-radius:12px;padding:9px 16px;font:800 11px Cairo,Tahoma,sans-serif;cursor:pointer';
-      retry.addEventListener('click', () => { loadError = ''; loadedFor = null; refresh(); });
+      retry.addEventListener('click', () => { loadError = ''; loadedOnce = false; refresh(true); });
       box.append(document.createElement('br'), retry);
       shelf.append(box);
       return;
@@ -103,49 +98,60 @@
 
     const grid = document.createElement('div');
     grid.className = 'books-grid';
-    const add = document.createElement('button');
-    add.className = 'bk-add-slot';
-    add.type = 'button';
-    add.innerHTML = '<span>＋</span>أضف كتاب';
-    add.addEventListener('click', openAdd);
-    grid.append(add);
+    if (isOwner) {
+      const add = document.createElement('button');
+      add.className = 'bk-add-slot';
+      add.type = 'button';
+      add.innerHTML = '<span>＋</span>أضف كتاب';
+      add.addEventListener('click', openAdd);
+      grid.append(add);
+    }
     books.forEach((b) => grid.append(slotNode(b)));
-    shelf.append(grid);
+    if (books.length) shelf.append(grid);
+
     if (!books.length) {
       const note = document.createElement('div');
       note.className = 'books-empty';
-      note.style.marginTop = '14px';
-      note.innerHTML = '<strong>الرف فاضي لسه</strong>ضيف أول كتاب من موبايلك — PDF أو صورة — وهيتحوّل لكتاب مجسّم على الرف.';
+      note.innerHTML = isOwner
+        ? '<strong>الرف فاضي لسه</strong>ضيف أول كتاب من موبايلك — PDF أو صورة — وهيتحوّل لكتاب مجسّم على الرف، وكل اللي بيفتح دراستي هيشوفه.'
+        : '<strong>المكتبة لسه فاضية</strong>صاحب دراستي لسه مضافش كتب. ارجع تاني بعدين.';
+      shelf.append(note);
+    } else if (!isOwner) {
+      const note = document.createElement('div');
+      note.className = 'books-note';
+      note.textContent = 'المكتبة دي بيضيف فيها صاحب دراستي. أي حد يقدر يقرا الكتب وينزّلها PDF.';
       shelf.append(note);
     }
   }
 
   /* ————— تحميل القائمة ————— */
+  async function checkOwner() {
+    const c = cloudClient();
+    const u = currentUser();
+    if (!c || !u) { isOwner = false; return; }
+    try {
+      const { data, error } = await c.rpc('derasaty_is_owner');
+      isOwner = !error && data === true;
+    } catch { isOwner = false; }
+  }
+
   async function refresh(force) {
     if (!page) return;
-    const u = currentUser();
-    if (!u) { loadedFor = null; books = []; loading = false; loadError = ''; renderShelf(); return; }
-    if (!force && loadedFor === u.id) { renderShelf(); return; }
     const c = cloudClient();
-    if (!c) {
-      loading = false;
-      loadError = 'المزامنة لسه بتجهز. جرّب تحديث الصفحة.';
-      renderShelf();
-      return;
-    }
+    if (!c) { loading = false; loadError = 'المزامنة لسه بتجهز. جرّب تحديث الصفحة.'; renderShelf(); return; }
+    if (!force && loadedOnce) { renderShelf(); return; }
     loading = true; loadError = ''; renderShelf();
     try {
+      await checkOwner();
       const { data, error } = await c.from(TABLE)
-        .select('id,title,author,cover_color,file_path,mime_type,byte_size,page_count,created_at')
-        .eq('user_id', u.id)
+        .select('id,title,author,cover_color,file_path,byte_size,page_count,created_at')
         .order('created_at', { ascending: false });
-      if (currentUser()?.id !== u.id) return;
       if (error) throw error;
       books = Array.isArray(data) ? data : [];
-      loadedFor = u.id;
+      loadedOnce = true;
     } catch (err) {
       loadError = (err && err.message) ? `التفاصيل: ${err.message}` : 'جرّب تحديث الصفحة أو اتأكد من النت.';
-      loadedFor = null;
+      loadedOnce = false;
     } finally {
       loading = false;
       renderShelf();
@@ -154,9 +160,13 @@
 
   /* ————— إضافة كتاب ————— */
   function openAdd() {
-    if (!currentUser()) {
-      const b = document.getElementById('accountButton');
-      if (b) b.click();
+    if (!isOwner) {
+      if (!currentUser()) {
+        const b = document.getElementById('accountButton');
+        if (b) b.click();
+      } else {
+        toast('الإضافة لصاحب دراستي بس.');
+      }
       return;
     }
     const dlg = $('#bkAddDialog');
@@ -258,7 +268,7 @@
     $('#bkProgress').hidden = false;
     setAddStatus('بنجهّز الكتاب…');
     const id = newId();
-    const path = `${u.id}/${id}.pdf`;
+    const path = `library/${id}.pdf`;
     let uploaded = false;
     try {
       let blob = addFile;
@@ -293,7 +303,7 @@
       if (ins.error) throw ins.error;
       $('#bkAddDialog').close();
       toast('اتضاف الكتاب على الرف.');
-      loadedFor = null;
+      loadedOnce = false;
       await refresh(true);
     } catch (err) {
       const msg = err && (err.message || err.error_description) ? (err.message || err.error_description) : 'حصلت مشكلة والكتاب ماضافش.';
@@ -401,18 +411,21 @@
     $('#bkMetaDate').textContent = fmtDate(book.created_at);
     $('#bkMetaFormat').textContent = 'PDF';
     $('#bkSheetStatus').textContent = '';
+    const delBtn = $('#bkDelete');
+    if (delBtn) delBtn.hidden = !isOwner;
+    const actions = $('.bk-actions');
+    if (actions) actions.classList.toggle('no-delete', !isOwner);
     dlg.dataset.id = book.id;
     bindSpin();
     if (!dlg.open) dlg.showModal();
   }
 
-  async function signedUrl(book, seconds, download) {
+  function publicUrl(book, download) {
     const c = cloudClient();
     if (!c) throw new Error('مفيش اتصال بالسحابة');
-    const opts = download ? { download: safeName(book.title) } : undefined;
-    const { data, error } = await c.storage.from(BUCKET).createSignedUrl(book.file_path, seconds, opts);
-    if (error) throw error;
-    return data.signedUrl;
+    const { data } = c.storage.from(BUCKET).getPublicUrl(book.file_path);
+    if (!data || !data.publicUrl) throw new Error('مفيش رابط للملف');
+    return download ? `${data.publicUrl}?download=${encodeURIComponent(safeName(book.title))}` : data.publicUrl;
   }
 
   async function readBook(book) {
@@ -421,7 +434,7 @@
     let win = null;
     try { win = window.open('', '_blank'); } catch {}
     try {
-      const url = await signedUrl(book, 3600, false);
+      const url = publicUrl(book, false);
       if (win && !win.closed) { win.location.href = url; }
       else { window.location.href = url; }
     } catch (err) {
@@ -434,7 +447,7 @@
     const status = $('#bkSheetStatus');
     status.textContent = 'بنجهّز التحميل…';
     try {
-      const url = await signedUrl(book, 120, true);
+      const url = publicUrl(book, true);
       const a = document.createElement('a');
       a.href = url;
       a.download = safeName(book.title);
@@ -453,16 +466,17 @@
   async function deleteBook(book) {
     const dlg = $('#bkSheet');
     const status = $('#bkSheetStatus');
+    if (!isOwner) { status.textContent = 'المسح لصاحب دراستي بس.'; return; }
     if (!window.confirm(`تمسح «${book.title}» من مكتبتك؟ الملف هيتشال من حسابك.`)) return;
     status.textContent = 'بنمسح…';
     const c = cloudClient();
     try {
-      const del = await c.from(TABLE).delete().eq('id', book.id).eq('user_id', currentUser().id);
+      const del = await c.from(TABLE).delete().eq('id', book.id);
       if (del.error) throw del.error;
       try { await c.storage.from(BUCKET).remove([book.file_path]); } catch {}
       if (dlg.open) dlg.close();
       toast('اتمسح من الرف.');
-      loadedFor = null;
+      loadedOnce = false;
       await refresh(true);
     } catch (err) {
       status.textContent = `مش قادرين نمسح: ${err.message || err}`;
@@ -510,9 +524,9 @@
     page.hidden = true;
     page.innerHTML = `<div class="books-hero">
         <div>
-          <p class="eyebrow">مكتبتك</p>
-          <h2>كتبك على الرف</h2>
-          <p>ضيف كتبك من موبايلك، وهتظهر مجسّمة على الرف. تقدر تلفّ الكتاب وتشوفه من كل ناحية، تقرا، وتنزّله PDF.</p>
+          <p class="eyebrow">مكتبة دراستي</p>
+          <h2>كتب على الرف</h2>
+          <p>كتب بيضيفها صاحب دراستي. دوس على أي كتاب تلفّه بصباعك وتشوفه من كل ناحية، تقرا، وتنزّله PDF.</p>
         </div>
         <button class="books-add" type="button" id="bkAddBtn"><span>＋</span> أضف كتاب</button>
       </div>
@@ -604,14 +618,9 @@
     });
     window.addEventListener('derasaty-account', () => {
       const id = currentUser()?.id || null;
-      if (id !== lastUserCheck) { lastUserCheck = id; loadedFor = null; books = []; refresh(); }
+      if (id !== lastUserCheck) { lastUserCheck = id; loadedOnce = false; refresh(true); }
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && page && !page.hidden) refresh(); });
-    setInterval(() => {
-      if (document.hidden || !page || page.hidden) return;
-      const id = currentUser()?.id || null;
-      if (id !== lastUserCheck) { lastUserCheck = id; loadedFor = null; books = []; refresh(); }
-    }, 4000);
 
     lastUserCheck = currentUser()?.id || null;
     if (location.hash === '#books') showBooks(false);

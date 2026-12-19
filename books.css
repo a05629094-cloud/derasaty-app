@@ -1,5 +1,7 @@
 /* كتبي — رف كتب مجسّم داخل دراستي */
 .books-page{padding:0}
+.books-page .books-add[hidden],.books-page .button[hidden],.books-page [hidden]{display:none!important}
+dialog.bk-sheet .button[hidden]{display:none!important}
 .books-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;background:radial-gradient(ellipse at 85% 0%,#e8c98f4d,transparent 55%),linear-gradient(120deg,#183a32,#244c40 62%,#2f5a4a);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow-sm)}
 .books-hero .eyebrow{color:#f2c77a;margin:0 0 3px}
 .books-hero h2{margin:0;font-size:19px;line-height:1.5}
@@ -73,6 +75,7 @@ dialog.bk-sheet{width:min(430px,calc(100vw - 22px));max-height:calc(100dvh - 24p
 .bk-actions .button{min-height:44px;font-size:12px;border-radius:14px}
 .bk-actions .bk-read{grid-column:1 / -1;background:var(--green);color:var(--on-green)}
 .bk-actions .bk-download{background:var(--peach);color:#3a2410}
+.bk-actions.no-delete .bk-download{grid-column:1 / -1}
 .bk-actions .bk-delete{background:var(--card-3);color:var(--danger);border:1px solid var(--line)}
 .bk-sheet-status{margin-top:9px;font-size:11px;color:var(--danger);min-height:16px;line-height:1.7}
 .bk-sheet-status:empty{display:none}
