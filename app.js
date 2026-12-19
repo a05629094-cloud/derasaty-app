@@ -495,6 +495,22 @@ document.querySelectorAll('[data-view]').forEach(link=>link.addEventListener('cl
 let toastTimer;function showToast(message){const toast=$('#toast');toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200);}
 
 function setAuthMessage(message, isError=false){const el=$('#authMessage');el.textContent=message;el.classList.toggle('error',isError);}
+function authErrorInArabic(error, action){
+  const code=typeof error?.code==='string'?error.code:'';
+  const detail=typeof error?.message==='string'?error.message.toLowerCase():'';
+  if(code==='invalid_credentials'||detail.includes('invalid login credentials'))return 'الإيميل أو كلمة السر مش صحيحين. اتأكد إنك بتستخدم كلمة سر حساب دراستي.';
+  if(['email_exists','user_already_exists'].includes(code)||detail.includes('already registered'))return 'الإيميل ده له حساب في دراستي. اضغط «تسجيل الدخول» بدل «إنشاء حساب».';
+  if(code==='email_not_confirmed'||detail.includes('email not confirmed'))return 'فعّل حسابك من رسالة التأكيد، وبعدها سجّل الدخول.';
+  if(code==='email_address_invalid'||detail.includes('invalid email'))return 'راجع الإيميل واكتبه بالشكل الصحيح.';
+  if(code==='weak_password'||error?.name==='AuthWeakPasswordError'||detail.includes('password should be'))return 'اختار كلمة سر أقوى، فيها ٦ أحرف على الأقل.';
+  if(code==='signup_disabled')return 'إنشاء الحسابات مش متاح دلوقتي. لو عندك حساب، سجّل الدخول.';
+  if(code==='email_address_not_authorized')return 'مش قادرين نبعت رسالة التأكيد للإيميل ده دلوقتي.';
+  if(code.startsWith('over_')||error?.status===429)return 'محاولات كتير في وقت قصير. استنى شوية وجرّب تاني.';
+  if(code==='request_timeout'||error?.name==='AuthRetryableFetchError'||error?.status>=500)return 'تعذّر الاتصال بخدمة الحسابات. اتأكد من النت وجرّب تاني.';
+  if(action==='signup')return 'مقدرناش ننشئ الحساب. راجع البيانات وجرّب تاني.';
+  if(action==='resend')return 'مقدرناش نطلب رسالة تأكيد جديدة. جرّب تاني بعد شوية.';
+  return 'مقدرناش نسجّل الدخول. راجع الإيميل وكلمة السر وجرّب تاني.';
+}
 function updateAccountUi(){
   $('#accountButtonText').textContent=currentUser ? (currentUser.email || 'حسابي') : 'تسجيل الدخول والمزامنة';
   $('#signOutButton').hidden=!currentUser;
@@ -594,15 +610,19 @@ $('#accountButton').addEventListener('click',()=>{$('#accountDialog').showModal(
 async function accountAction(kind){
   if(!cloud){setAuthMessage('إعداد قاعدة المزامنة لم يكتمل بعد. اتبع خطوات ملف الإعداد المرفق.',true);return;}
   if(isOffline()){setAuthMessage('تسجيل الدخول والمزامنة محتاجين نت. التطبيق شغال عادي وبياناتك على جهازك، جرّب لما الشبكة ترجع.',true);return;}
-  const email=$('#accountEmail').value.trim(),password=$('#accountPassword').value;
-  if(!email||password.length<6){setAuthMessage('اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.',true);return;}
+  const email=$('#accountEmail').value.trim().toLowerCase(),password=$('#accountPassword').value;
+  if(!email||!$('#accountEmail').validity.valid||password.length<6){setAuthMessage('اكتب إيميل صحيح وكلمة سر من ٦ أحرف على الأقل.',true);return;}
+  if($('#signInButton').disabled)return;
+  $('#signInButton').disabled=true;
+  $('#signUpButton').disabled=true;
   setAuthMessage(kind==='signup'?'جارٍ إنشاء الحساب…':'جارٍ تسجيل الدخول…');
   const redirectUrl=new URL('./',window.location.href).href;
   let result;
   try{
     result=kind==='signup'?await cloud.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl}}):await cloud.auth.signInWithPassword({email,password});
-  }catch{setAuthMessage('تعذّر الوصول للسيرفر. اتأكد من النت وجرّب تاني — بياناتك على الجهاز محفوظة.',true);return;}
-  if(result.error){setAuthMessage(result.error.message==='Invalid login credentials'?'البريد أو كلمة المرور غير صحيحة.':result.error.message,true);return;}
+  }catch(error){setAuthMessage(authErrorInArabic(error,kind),true);return;}
+  finally{$('#signInButton').disabled=false;$('#signUpButton').disabled=false;}
+  if(result.error){setAuthMessage(authErrorInArabic(result.error,kind),true);return;}
   if(kind==='signup'&&!result.data.session){setAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد التي وصلتك إلى بريدك، ثم سجّل الدخول.');return;}
   setAuthMessage('تم تسجيل الدخول. جارٍ مزامنة بياناتك…');
 }
@@ -622,8 +642,8 @@ resendButton.addEventListener('click',async()=>{
   let error;
   try{({error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:redirectUrl}}));}
   catch{setAuthMessage('تعذّر الوصول للسيرفر. اتأكد من النت وجرّب تاني.',true);return;}
-  if(error){setAuthMessage(error.message,true);return;}
-  setAuthMessage('طلبنا إرسال رسالة جديدة. افحص الوارد ومجلد الرسائل غير المرغوب فيها.');
+  if(error){setAuthMessage(authErrorInArabic(error,'resend'),true);return;}
+  setAuthMessage('لو حسابك مستني تأكيد، دور على الرسالة في الوارد أو الرسائل غير المرغوب فيها.');
 });
 $('#signUpButton').parentElement.after(resendButton);
 $('#signOutButton').addEventListener('click',async()=>{if(cloud){try{await cloud.auth.signOut();}catch{}currentUser=null;updateAccountUi();setAuthMessage('تم تسجيل الخروج. بيانات هذا الجهاز باقية محفوظة محليًا.');}});
