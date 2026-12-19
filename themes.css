@@ -671,3 +671,45 @@ html[data-theme="auto"][data-palette="taupe"]{
   --on-green:#08150F; --peach-ink-soft:#E3E3E3; color-scheme:dark;
 }
 }
+
+/* ---- الثيمات جوه زرار: كارت بسيط + قايمة ثيمات في ديالوج ---- */
+.theme-open{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card-2);color:var(--ink);font-family:inherit;text-align:right;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.theme-open:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm);border-color:var(--green-line)}
+.theme-open:focus-visible{outline:none;box-shadow:0 0 0 3px var(--green-soft);border-color:var(--green)}
+.theme-open-swatches{flex:0 0 auto}
+.theme-open-copy{display:grid;gap:2px;min-width:0;flex:1}
+.theme-open-copy strong{font-size:13px;font-weight:800;color:var(--ink)}
+.theme-open-copy em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.theme-open-action{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:8px 12px;border-radius:11px;background:var(--green-soft);color:var(--green);font-size:11.5px;font-weight:800}
+.theme-open-chev{font-size:15px;line-height:1;opacity:.75}
+.theme-dialog{width:min(460px,calc(100% - 24px));max-height:min(84vh,720px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);overflow:hidden}
+.theme-dialog[open]{display:flex;flex-direction:column}
+.theme-dialog .dialog-header{margin:0;padding:20px 20px 0}
+.theme-dialog .dialog-header h2{font-size:18px;font-weight:800;color:var(--ink);margin:0}
+.theme-dialog .eyebrow{color:var(--muted);font-size:10.5px}
+.theme-dialog .close-button{background:var(--bg-soft);color:var(--muted)}
+.theme-dialog-note{margin:8px 20px 0;font-size:11px;line-height:1.8;color:var(--muted)}
+.theme-list{display:grid;gap:7px;margin:12px 0 0;padding:2px 14px 14px;scroll-padding-top:4px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+.theme-row{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card-2);color:var(--ink);font-family:inherit;text-align:right;cursor:pointer;transition:border-color .15s,background .15s}
+.theme-row:hover{border-color:var(--green-line);background:var(--card-3)}
+.theme-row[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.theme-row .palette-swatches{flex:0 0 auto}
+.theme-row .palette-swatches i{width:22px;height:22px;border-radius:8px}
+.theme-row-copy{display:grid;gap:1px;min-width:0;flex:1}
+.theme-row-copy strong{font-size:12.5px;font-weight:800;color:var(--ink)}
+.theme-row-copy em{font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
+.theme-row .palette-check{flex:0 0 auto;min-width:14px;text-align:center;color:var(--green);font-size:14px;font-weight:800}
+.theme-dialog-foot{margin:0;padding:12px 20px 16px;border-top:1px solid var(--line);background:var(--card);font-size:10.5px;line-height:1.7;color:var(--muted)}
+@media (min-width:640px){
+  .theme-dialog{width:min(720px,calc(100% - 40px));max-height:min(80vh,640px)}
+  .theme-list{grid-template-columns:1fr 1fr;gap:8px;padding:2px 16px 16px}
+}
+@media (max-width:520px){
+  .theme-open{padding:11px 12px;gap:10px}
+  .theme-open-action{padding:7px 10px;font-size:11px}
+  .theme-open-copy em{font-size:12.5px}
+  .theme-dialog{width:calc(100% - 20px);max-height:86vh}
+  .theme-list{padding:0 10px 12px}
+  .theme-row{padding:9px 10px;gap:9px}
+  .theme-row .palette-swatches i{width:19px;height:19px;border-radius:7px}
+}
