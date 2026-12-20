@@ -55,27 +55,29 @@
   };
 
   const appData = () => (typeof data !== 'undefined' && data ? data : null);
-  const authorName = () => {
-    const store = appData();
-    const name = String((store && store.profile && store.profile.name) || '').trim();
-    return name && name !== 'طالب دراستي' ? name : '';
-  };
 
+  /* الملاحظة بتتحط في الـ fragment (#) عشان محتواها ما يتبعتش للسيرفر مع طلب الصفحة. */
   const shareLink = (subject, lesson, note) => {
     const payload = {
       v: 1,
       s: String(subject.name || '').slice(0, 80),
       l: String(lesson.name || '').slice(0, 120),
       n: note.slice(0, MAX_NOTE),
-      a: authorName().slice(0, 60),
       t: Date.now()
     };
-    return baseUrl() + '?' + NOTE_PARAM + '=' + encodePayload(JSON.stringify(payload));
+    return baseUrl() + '#' + NOTE_PARAM + '=' + encodePayload(JSON.stringify(payload));
+  };
+
+  const rawShared = () => {
+    try {
+      const fromHash = new URLSearchParams(location.hash.replace(/^#/, '')).get(NOTE_PARAM) || '';
+      if (fromHash) return fromHash;
+      return new URLSearchParams(location.search).get(NOTE_PARAM) || '';
+    } catch (error) { return ''; }
   };
 
   const readShared = () => {
-    let raw = '';
-    try { raw = new URLSearchParams(location.search).get(NOTE_PARAM) || ''; } catch (error) { return null; }
+    const raw = rawShared();
     if (!raw || raw.length > MAX_URL) return null;
     let payload;
     try { payload = JSON.parse(decodePayload(raw)); } catch (error) { return null; }
@@ -119,6 +121,7 @@
       '#lessonShareDialog,#sharedNoteDialog{width:min(520px,calc(100vw - 28px))}',
       '.lesson-share-button{width:100%;margin-top:9px;min-height:42px;font-size:12px}',
       '.share-note-copy{margin:0 0 13px;color:var(--muted);font-size:10.5px;line-height:1.8}',
+      '.share-note-warning{margin-bottom:7px;color:var(--ink-2);font-weight:800;font-size:11px}',
       '.share-link-label{display:block;font-weight:700;font-size:11px;color:var(--ink-2);margin:6px 0 0}',
       '.share-link-label input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:10.5px;background:var(--card-2);color:var(--ink);direction:ltr;text-align:left}',
       '.shared-note-meta{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.7}',
@@ -161,7 +164,8 @@
     dialog.className = 'lesson-share-dialog';
     dialog.innerHTML = '<div class="dialog-header"><div><p class="eyebrow">مشاركة الملاحظة</p><h2 id="lessonShareTitle"></h2></div>' +
       '<button class="close-button" type="button" data-share-close aria-label="إغلاق">×</button></div>' +
-      '<p class="share-note-copy">الرابط ده بيفتح عند صاحبك على الموبايل من غير حساب، وبيشوف الملاحظة للقراءة بس — مفيش حاجة بتتشارك غير لما تدوس مشاركة.</p>' +
+      '<p class="share-note-copy share-note-warning">أي حد معاه الرابط ده يقدر يقرا الملاحظة، فخد بالك قبل ما تبعته.</p>' +
+      '<p class="share-note-copy">صاحبك بيفتحه على الموبايل من غير حساب، وبيشوف الملاحظة للقراءة بس. مفيش حاجة بتتشارك غير لما تدوس مشاركة.</p>' +
       '<label class="share-link-label">رابط الملاحظة<input id="lessonShareLink" type="text" readonly dir="ltr"></label>' +
       '<div class="dialog-actions"><button class="button button-primary" type="button" data-share-copy>انسخ الرابط</button>' +
       '<button class="button button-plain" type="button" data-share-whatsapp>واتساب</button></div>' +
@@ -273,7 +277,7 @@
   const openShared = () => {
     const shared = readShared();
     if (!shared) {
-      try { if (new URLSearchParams(location.search).has(NOTE_PARAM)) toast('رابط الملاحظة مش مظبوط، جرّب تفتحه تاني'); } catch (error) { /* لا شيء */ }
+      if (rawShared()) toast('رابط الملاحظة مش مظبوط، جرّب تفتحه تاني');
       return;
     }
     const welcome = document.getElementById('welcomeDialog');
