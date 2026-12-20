@@ -129,6 +129,8 @@ dialog{
   box-shadow:0 24px 60px rgba(15,35,28,.28);
 }
 dialog::backdrop{background:rgba(14,32,26,.42);backdrop-filter:blur(2px)}
+/* الحقول اللي بتتخفي بـ hidden (زي الوقت ومدة الجلسة في نافذة المهمة) لازم تختفي فعلاً */
+dialog [hidden]{display:none!important}
 .dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
 .dialog-header h2{font-size:20px;font-weight:800;color:var(--ink);margin:0}
 .close-button{
