@@ -1,4 +1,4 @@
-const CACHE_NAME='darasty-shell-v68';
+const CACHE_NAME='darasty-shell-v69';
 const V='20261219icon';
 const APP_FILES=['./','./index.html','./owner-cards.js?v=20261219card','./fonts.css?v='+V,'./cairo-arabic.woff2?v='+V,'./cairo-latin.woff2?v='+V,'./theme.css?v='+V,'./theme-parts.css?v=20261220fix','./themes.css?v='+V,'./features.css?v='+V,'./theme.js?v='+V,'./themes.js?v='+V,'./features.js?v='+V,'./features2.js?v='+V,'./features3.js?v='+V,'./features4.js?v=20261219avatar','./features5.js?v='+V,'./features6.js?v='+V,'./features7.js?v='+V,'./features8.js?v='+V,'./features9.js?v='+V,'./features11.js?v=20261220notes','./auth-lamp.js?v=20261220lamp','./features5.css?v='+V,'./books.css?v=20261219cov','./books.js?v=20261220reader','./offline.js?v='+V,'./icons.js?v='+V,'./page-navigation.js?v='+V,'./mockup-pages.js?v='+V,'./app.js?v=20261219books','./dialog-fix.js?v=20261220close','./supabase-config.js','./supabase-js.js?v='+V,'./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./apple-touch-icon.png','./favicon.ico','./favicon-48.png','./favicon-32.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
 
@@ -7,7 +7,15 @@ self.addEventListener('install',event=>{
 });
 
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key))))
+      .then(()=>self.clients.claim())
+      /* نعيد تحميل أي تاب مفتوح مرة واحدة بعد التحديث عشان ياخد النسخة الجديدة على طول */
+      .then(()=>self.clients.matchAll({type:'window'}))
+      .then(list=>Promise.all(list.map(client=>{ try{return client.navigate(client.url).catch(()=>null);}catch(error){return null;} })))
+      .catch(()=>null)
+  );
 });
 
 // Offline-first shell: answer from cache immediately, refresh the copy in the background.
@@ -27,13 +35,17 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
 
-  // Page loads: cached shell straight away, network only refreshes it for next time.
+  // Page loads: network first so a new version shows up on the first visit,
+  // and the cached shell only when there is no connection.
   if(request.mode==='navigate'){
     event.respondWith(
-      caches.open(CACHE_NAME).then(cache=>cache.match('./index.html').then(cached=>{
-        const network=freshCopy(request).then(response=>response||cached);
-        return cached||network;
-      }))
+      fetch(request).then(response=>{
+        if(response&&response.ok){
+          const copy=response.clone();
+          caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy)).catch(()=>null);
+        }
+        return response;
+      }).catch(()=>caches.open(CACHE_NAME).then(cache=>cache.match('./index.html')).then(cached=>cached||Response.error()))
     );
     return;
   }
