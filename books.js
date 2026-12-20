@@ -476,18 +476,246 @@
     return download ? `${data.publicUrl}?download=${encodeURIComponent(safeName(book.title))}` : data.publicUrl;
   }
 
+  /* ————— قارئ الكتاب جوه التطبيق ————— */
+  const PDFJS_SRC = 'pdf.min.js?v=3.11.174';
+  const PDFJS_WORKER = 'pdf.worker.min.js?v=3.11.174';
+  let pdfjsPromise = null;
+  let readerTask = null;
+  let readerDoc = null;
+  let readerObserver = null;
+  let readerBook = null;
+  let readerPage = 0;
+  let readerToken = 0;
+  const arNum = (n) => new Intl.NumberFormat('ar-EG').format(Number(n) || 0);
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+    pdfjsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = PDFJS_SRC;
+      script.async = true;
+      script.onload = () => {
+        if (!window.pdfjsLib) { reject(new Error('pdfjs')); return; }
+        try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch { /* بيكمّل من غير worker */ }
+        resolve(window.pdfjsLib);
+      };
+      script.onerror = () => { pdfjsPromise = null; reject(new Error('pdfjs')); };
+      document.head.append(script);
+    });
+    return pdfjsPromise;
+  }
+
+  function readerStyles() {
+    if (document.getElementById('bkReaderStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'bkReaderStyles';
+    style.textContent = `
+      .bk-reader{position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:var(--paper,#f6f1e7);color:var(--ink);overflow:hidden;box-shadow:none}
+      .bk-reader[open]{display:flex;flex-direction:column}
+      .bk-reader::backdrop{background:#0b1a15cc;backdrop-filter:blur(3px)}
+      .bk-reader-bar{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--card);border-bottom:1px solid var(--line);flex:0 0 auto;z-index:2}
+      .bk-reader-close{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);font-size:19px;line-height:1;cursor:pointer;flex:0 0 auto}
+      .bk-reader-copy{flex:1;min-width:0;display:grid;gap:1px}
+      .bk-reader-copy strong{font-size:12.5px;font-weight:800;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .bk-reader-copy small{font-size:10.5px;color:var(--muted)}
+      .bk-reader-download{flex:0 0 auto;min-height:36px;padding:7px 12px;border-radius:12px;border:1px solid var(--green-line);background:var(--green);color:var(--on-green);font:800 11px Cairo,Tahoma,sans-serif;cursor:pointer}
+      .bk-reader-stage{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;background:var(--paper,#f6f1e7)}
+      .bk-reader-pages{display:grid;gap:12px;max-width:820px;margin:0 auto}
+      .bk-page{position:relative;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px #1f302a1f;display:grid;place-items:center}
+      .bk-page canvas{display:block;width:100%;height:auto}
+      .bk-page-spin{width:26px;height:26px;border-radius:50%;border:2px solid #d7e2db;border-top-color:#244f43;animation:bk-spin .8s linear infinite}
+      @keyframes bk-spin{to{transform:rotate(360deg)}}
+      .bk-reader-status{margin:22px auto;max-width:420px;text-align:center;font-size:12px;line-height:1.9;color:var(--ink-2)}
+      .bk-reader-status a{color:var(--green);font-weight:800}
+      .bk-reader-status[hidden]{display:none}
+    `;
+    document.head.append(style);
+  }
+
+  function readerDialog() {
+    readerStyles();
+    let dlg = document.getElementById('bkReader');
+    if (dlg) return dlg;
+    dlg = document.createElement('dialog');
+    dlg.id = 'bkReader';
+    dlg.className = 'bk-reader';
+    dlg.setAttribute('aria-labelledby', 'bkReaderTitle');
+    dlg.innerHTML = `<div class="bk-reader-bar">
+        <form method="dialog"><button class="bk-reader-close" type="submit" aria-label="اقفل الكتاب">×</button></form>
+        <div class="bk-reader-copy"><strong id="bkReaderTitle">كتاب</strong><small id="bkReaderPage"></small></div>
+        <button class="bk-reader-download" type="button" id="bkReaderDownload">حمّل PDF</button>
+      </div>
+      <div class="bk-reader-stage" id="bkReaderStage">
+        <p class="bk-reader-status" id="bkReaderStatus">بنجهّز الكتاب…</p>
+        <div class="bk-reader-pages" id="bkReaderPages"></div>
+      </div>`;
+    document.body.append(dlg);
+    dlg.addEventListener('close', stopReader);
+    $('#bkReaderDownload', dlg).addEventListener('click', () => { if (readerBook) downloadBook(readerBook); });
+    $('#bkReaderStage', dlg).addEventListener('scroll', syncReaderPage, { passive: true });
+    return dlg;
+  }
+
+  function stopReader() {
+    readerToken += 1;
+    if (readerObserver) { try { readerObserver.disconnect(); } catch { /* خلاص */ } readerObserver = null; }
+    if (readerDoc) { try { readerDoc.destroy(); } catch { /* خلاص */ } readerDoc = null; }
+    if (readerTask) { try { readerTask.destroy(); } catch { /* خلاص */ } readerTask = null; }
+    const pages = document.getElementById('bkReaderPages');
+    if (pages) pages.replaceChildren();
+  }
+
+  function setReaderPage(n) {
+    readerPage = n;
+    const label = document.getElementById('bkReaderPage');
+    if (!label) return;
+    label.textContent = readerDoc ? `صفحة ${arNum(n)} من ${arNum(readerDoc.numPages)}` : '';
+  }
+
+  function syncReaderPage() {
+    const stage = document.getElementById('bkReaderStage');
+    const pages = document.getElementById('bkReaderPages');
+    if (!stage || !pages || !readerDoc) return;
+    const top = stage.getBoundingClientRect().top + 70;
+    let current = 1;
+    for (const holder of pages.children) {
+      if (holder.getBoundingClientRect().top <= top) current = Number(holder.dataset.page) || current;
+      else break;
+    }
+    if (current !== readerPage) setReaderPage(current);
+  }
+
+  function drawReaderPage(holder) {
+    if (!readerDoc || holder.dataset.state === 'busy' || holder.dataset.state === 'done') return;
+    const doc = readerDoc;
+    const token = readerToken;
+    const n = Number(holder.dataset.page) || 1;
+    holder.dataset.state = 'busy';
+    const spinner = document.createElement('span');
+    spinner.className = 'bk-page-spin';
+    holder.append(spinner);
+    doc.getPage(n).then((page) => {
+      if (readerDoc !== doc || token !== readerToken) return null;
+      const stage = document.getElementById('bkReaderStage');
+      const width = Math.max(240, Math.min(820, Math.floor((stage ? stage.clientWidth : 380) - 24)));
+      const scale = width / page.getViewport({ scale: 1 }).width;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+      const ctx = canvas.getContext('2d', { alpha: false });
+      return page.render({ canvasContext: ctx, viewport, transform: dpr === 1 ? null : [dpr, 0, 0, dpr, 0, 0] }).promise.then(() => {
+        if (readerDoc !== doc || token !== readerToken) return;
+        const old = holder.querySelector('canvas');
+        if (old) old.remove();
+        const spinning = holder.querySelector('.bk-page-spin');
+        if (spinning) spinning.remove();
+        holder.append(canvas);
+        holder.dataset.state = 'done';
+      });
+    }).catch(() => {
+      holder.dataset.state = '';
+      const spinning = holder.querySelector('.bk-page-spin');
+      if (spinning) spinning.remove();
+    });
+  }
+
+  function releaseReaderPage(holder) {
+    if (holder.dataset.state !== 'done') return;
+    const canvas = holder.querySelector('canvas');
+    if (canvas) canvas.remove();
+    holder.dataset.state = '';
+  }
+
+  function watchReaderPages() {
+    const stage = document.getElementById('bkReaderStage');
+    const pages = document.getElementById('bkReaderPages');
+    if (!stage || !pages) return;
+    if (readerObserver) { try { readerObserver.disconnect(); } catch { /* خلاص */ } }
+    readerObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) drawReaderPage(entry.target);
+        else if (entry.boundingClientRect.height) {
+          const gap = Math.abs(entry.boundingClientRect.top - entry.rootBounds.top);
+          if (gap > entry.rootBounds.height * 3) releaseReaderPage(entry.target);
+        }
+      });
+    }, { root: stage, rootMargin: '700px 0px', threshold: 0.01 });
+    [...pages.children].forEach((holder) => readerObserver.observe(holder));
+  }
+
+  async function openReader(book) {
+    const dlg = readerDialog();
+    const stage = document.getElementById('bkReaderStage');
+    const pages = document.getElementById('bkReaderPages');
+    const status = document.getElementById('bkReaderStatus');
+    const title = document.getElementById('bkReaderTitle');
+    const pageLabel = document.getElementById('bkReaderPage');
+    readerBook = book;
+    stopReader();
+    if (title) title.textContent = book.title || 'كتاب';
+    if (pageLabel) pageLabel.textContent = '';
+    if (pages) pages.replaceChildren();
+    if (status) { status.hidden = false; status.textContent = 'بنجهّز الكتاب…'; }
+    if (stage) stage.scrollTop = 0;
+    if (!dlg.open) dlg.showModal();
+    const token = readerToken;
+
+    let url = '';
+    try { url = publicUrl(book, false); } catch (err) {
+      if (status) status.textContent = `مش قادرين نفتح الكتاب: ${err.message || err}`;
+      return;
+    }
+    try {
+      const pdfjs = await loadPdfJs();
+      if (token !== readerToken || !dlg.open) return;
+      const task = pdfjs.getDocument({ url, isEvalSupported: false });
+      readerTask = task;
+      const doc = await task.promise;
+      if (token !== readerToken || !dlg.open) { try { doc.destroy(); } catch { /* خلاص */ } return; }
+      readerDoc = doc;
+      const first = await doc.getPage(1);
+      const box = first.getViewport({ scale: 1 });
+      const ratio = box.height / box.width;
+      if (pages) {
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= doc.numPages; i += 1) {
+          const holder = document.createElement('div');
+          holder.className = 'bk-page';
+          holder.dataset.page = String(i);
+          holder.style.aspectRatio = `1 / ${ratio.toFixed(4)}`;
+          frag.append(holder);
+        }
+        pages.append(frag);
+      }
+      if (status) status.hidden = true;
+      setReaderPage(1);
+      watchReaderPages();
+    } catch (err) {
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'مش قادرين نعرض الكتاب جوه التطبيق. تقدر تنزّله وتقراه من بره.';
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = ' افتح الملف في تاب جديد';
+        status.append(link);
+      }
+    }
+  }
+
   async function readBook(book) {
     const status = $('#bkSheetStatus');
-    status.textContent = '';
-    let win = null;
-    try { win = window.open('', '_blank'); } catch {}
+    if (status) status.textContent = '';
     try {
-      const url = publicUrl(book, false);
-      if (win && !win.closed) { win.location.href = url; }
-      else { window.location.href = url; }
+      await openReader(book);
     } catch (err) {
-      if (win) try { win.close(); } catch {}
-      status.textContent = `مش قادرين نفتح الكتاب: ${err.message || err}`;
+      if (status) status.textContent = `مش قادرين نفتح الكتاب: ${err.message || err}`;
     }
   }
 
