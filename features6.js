@@ -73,6 +73,9 @@
     y2: { label: 'تانية ثانوي', hint: 'بايثون وتكملة جافاسكريبت', questions: YEAR2 }
   };
 
+  // متاح لباقي الأدوات (الامتحان التجريبي ومفكرة الأخطاء)
+  window.__dsBankYears = YEARS;
+
   const readProgress = () => {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch { return {}; }
   };
