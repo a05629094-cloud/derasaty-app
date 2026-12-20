@@ -981,3 +981,812 @@
   window.dsAddTool({ id: 'weakest-five', label: 'أضعف ٥ حاجات', icon: '🎯', open: openWeakest });
 })();
 
+/* دراستي — مفكرة الأخطاء: كل غلطة بتتسجل وترجع لها قبل الامتحان */
+(() => {
+  if (window.__dsMistakes || typeof window.dsSheet !== 'function') return;
+  window.__dsMistakes = true;
+  const { esc, num, ar } = window.dsHelpers;
+  const list = () => { if (!Array.isArray(data.mistakes)) data.mistakes = []; return data.mistakes; };
+
+  const openSheet = () => {
+    const { body } = window.dsSheet('مفكرة الأخطاء');
+    const paint = () => {
+      const items = list();
+      body.innerHTML =
+        '<p class="ds-note">كل سؤال تغلط فيه في الامتحان التجريبي بيتسجل هنا تلقائي، وتقدر تضيف غلطة من أي حاجة بنفسك.</p>' +
+        '<div class="ds-row"><span class="ds-chip">' + num(items.length) + ' غلطة مسجلة</span><button class="ds-btn" type="button" id="dsMistakeAdd">ضيف غلطة</button>' + (items.length ? '<button class="ds-btn ghost" type="button" id="dsMistakeClear">امسح الكل</button>' : '') + '</div>' +
+        '<div id="dsMistakeAddBox"></div>' +
+        '<div class="ds-list">' + (items.length
+          ? items.slice(0, 60).map(item => '<div class="ds-item"><strong>' + esc(item.q) + '</strong>' +
+              '<small>الصح: ' + esc((item.options && item.options[item.a]) || '—') + (item.picked != null && item.options ? ' · إجابتك: ' + esc(item.options[item.picked]) : '') + '</small>' +
+              (item.why ? '<small>' + esc(item.why) + '</small>' : '') +
+              '<small>' + esc(item.source || '') + ' · ' + esc(new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short' }).format(new Date(item.at))) + '</small>' +
+              '<div class="ds-row" style="margin:6px 0 0"><button class="ds-btn ghost" type="button" data-rm="' + esc(item.id) + '">شيلها</button></div></div>').join('')
+          : '<p class="ds-note">مفيش أخطاء مسجلة. اعمل امتحان تجريبي، أو ضيف غلطة بنفسك.</p>') + '</div>';
+
+      const box = body.querySelector('#dsMistakeAddBox');
+      body.querySelector('#dsMistakeAdd').addEventListener('click', () => {
+        box.innerHTML = '<div class="ds-item"><label class="ds-label">السؤال أو الحاجة اللي غلطت فيها<textarea class="ds-textarea" id="dsMistakeQ" placeholder="مثال: نسيت قانون مساحة الدايرة"></textarea></label>' +
+          '<label class="ds-label">الصح إيه<textarea class="ds-textarea" id="dsMistakeA" placeholder="اكتب الإجابة الصح"></textarea></label>' +
+          '<div class="ds-row"><button class="ds-btn" type="button" id="dsMistakeSave">احفظ</button></div></div>';
+        box.querySelector('#dsMistakeSave').addEventListener('click', () => {
+          const question = box.querySelector('#dsMistakeQ').value.trim();
+          if (!question) { alert('اكتب الغلطة الأول.'); return; }
+          list().unshift({ id: 'mk-' + Date.now(), q: question, options: [], a: 0, why: box.querySelector('#dsMistakeA').value.trim(), picked: null, at: new Date().toISOString(), source: 'مضاف بنفسك' });
+          if (typeof window.save === 'function') window.save();
+          paint();
+        });
+      });
+      body.querySelectorAll('[data-rm]').forEach(button => button.addEventListener('click', () => {
+        data.mistakes = list().filter(item => item.id !== button.dataset.rm);
+        if (typeof window.save === 'function') window.save(); else paint();
+        paint();
+      }));
+      const clear = body.querySelector('#dsMistakeClear');
+      if (clear) clear.addEventListener('click', () => {
+        if (!confirm('هتمسح كل الأخطاء المسجلة. متأكد؟')) return;
+        data.mistakes = [];
+        if (typeof window.save === 'function') window.save(); else paint();
+        paint();
+      });
+    };
+    paint();
+  };
+
+  window.dsAddTool({ id: 'mistakes', label: 'مفكرة الأخطاء', icon: '❗', open: openSheet });
+})();
+
+/* دراستي — خريطة المنهج: رسمة توصّل دروس المادة ببعضها */
+(() => {
+  if (window.__dsMap || typeof window.dsSheet !== 'function') return;
+  window.__dsMap = true;
+  const { esc, num } = window.dsHelpers;
+
+  const style = document.createElement('style');
+  style.textContent = `
+  .ds-map{width:100%;overflow-x:auto;padding:6px 0}
+  .ds-map svg{display:block;min-width:100%}
+  .ds-map-node text{font-family:Cairo,Tahoma,sans-serif;font-size:11px;font-weight:700}
+  `;
+  document.head.append(style);
+
+  const openSheet = () => {
+    const { body } = window.dsSheet('خريطة المنهج');
+    const subjects = (data.subjects || []).filter(subject => (subject.lessons || []).length);
+    if (!subjects.length) { body.innerHTML = '<p class="ds-note">ضيف دروس لمادة من «المواد» الأول، وبعدها هتظهر الخريطة.</p>'; return; }
+    body.innerHTML = '<label class="ds-label">المادة<select class="ds-select" id="dsMapSubject">' +
+      subjects.map(subject => '<option value="' + esc(subject.id) + '">' + esc(subject.name) + ' · ' + num((subject.lessons || []).length) + ' درس</option>').join('') +
+      '</select></label><div class="ds-map" id="dsMapHost"></div><p class="ds-note">الدروس المخلّصة باللون الأخضر، واللي لسه فاضلة رمادي. الخط بيوصّل الدرس اللي قبله باللي بعده.</p>';
+
+    const host = body.querySelector('#dsMapHost');
+    const paint = subjectId => {
+      const subject = subjects.find(item => item.id === subjectId) || subjects[0];
+      const lessons = subject.lessons || [];
+      const perRow = 3;
+      const nodeW = 150, nodeH = 54, gapX = 26, gapY = 30;
+      const rows = Math.ceil(lessons.length / perRow);
+      const width = perRow * nodeW + (perRow - 1) * gapX + 20;
+      const height = rows * nodeH + (rows - 1) * gapY + 20;
+      let shapes = '';
+      lessons.forEach((lesson, index) => {
+        const row = Math.floor(index / perRow);
+        const col = index % perRow;
+        const rtlCol = perRow - 1 - col;
+        const x = 10 + rtlCol * (nodeW + gapX);
+        const y = 10 + row * (nodeH + gapY);
+        const done = Boolean(lesson.done);
+        shapes += '<g class="ds-map-node">' +
+          '<rect x="' + x + '" y="' + y + '" width="' + nodeW + '" height="' + nodeH + '" rx="14" fill="' + (done ? '#eaf2ee' : '#f6f2ea') + '" stroke="' + (done ? '#2f6f5e' : '#ded6c7') + '" stroke-width="1.5"></rect>' +
+          '<text x="' + (x + nodeW / 2) + '" y="' + (y + nodeH / 2 + 4) + '" text-anchor="middle" fill="' + (done ? '#2f6f5e' : '#87918a') + '">' + esc(lesson.name.slice(0, 18)) + '</text>' +
+          (done ? '<text x="' + (x + 12) + '" y="' + (y + 16) + '" font-size="10" fill="#2f6f5e">✓</text>' : '') +
+          '</g>';
+        if (index < lessons.length - 1) {
+          const nextRow = Math.floor((index + 1) / perRow);
+          const nextCol = perRow - 1 - ((index + 1) % perRow);
+          const nx = 10 + nextCol * (nodeW + gapX);
+          const ny = 10 + nextRow * (nodeH + gapY);
+          if (nextRow === row) {
+            const x1 = x + (nextCol > col ? nodeW : 0);
+            const x2 = nextCol > col ? nx : nx + nodeW;
+            shapes += '<line x1="' + x1 + '" y1="' + (y + nodeH / 2) + '" x2="' + x2 + '" y2="' + (ny + nodeH / 2) + '" stroke="#c9c0b0" stroke-width="1.5" stroke-dasharray="4 4"></line>';
+          } else {
+            shapes += '<path d="M ' + (x + nodeW / 2) + ' ' + (y + nodeH) + ' L ' + (x + nodeW / 2) + ' ' + (y + nodeH + gapY / 2) + ' L ' + (nx + nodeW / 2) + ' ' + (y + nodeH + gapY / 2) + ' L ' + (nx + nodeW / 2) + ' ' + ny + '" fill="none" stroke="#c9c0b0" stroke-width="1.5" stroke-dasharray="4 4"></path>';
+          }
+        }
+      });
+      host.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '" role="img" aria-label="خريطة منهج ' + esc(subject.name) + '">' + shapes + '</svg>' +
+        '<div class="ds-row" style="margin-top:8px"><span class="ds-chip">' + num(lessons.filter(l => l.done).length) + ' من ' + num(lessons.length) + ' خلصوا</span></div>';
+    };
+    const select = body.querySelector('#dsMapSubject');
+    select.addEventListener('change', () => paint(select.value));
+    paint(select.value);
+  };
+
+  window.dsAddTool({ id: 'curriculum-map', label: 'خريطة المنهج', icon: '🗺️', open: openSheet });
+})();
+
+/* دراستي — تحويل الملاحظات لأسئلة أوتوماتيك (بقواعد، من غير ذكاء اصطناعي) */
+(() => {
+  if (window.__dsNotes2Cards || typeof window.dsSheet !== 'function') return;
+  window.__dsNotes2Cards = true;
+  const { esc, num } = window.dsHelpers;
+
+  const STOP = ['في', 'من', 'على', 'عن', 'إلى', 'الى', 'هو', 'هي', 'اللي', 'التي', 'الذي', 'أن', 'إن', 'ما', 'لا', 'مع', 'كل', 'بعد', 'قبل', 'بين', 'عشان', 'لأن', 'كان', 'كانت', 'يكون', 'دي', 'ده', 'هذا', 'هذه', 'ثم', 'أو', 'و'];
+
+  const splitSentences = text => String(text || '')
+    .split(/[\n\.\!\؟\?]+/)
+    .map(part => part.replace(/\s+/g, ' ').trim())
+    .filter(part => part.length >= 12);
+
+  const pickKey = sentence => {
+    const words = sentence.split(' ').map(word => word.replace(/[«»"'،؛:()]/g, '')).filter(Boolean);
+    const candidates = words.filter(word => word.length >= 4 && !STOP.includes(word));
+    if (!candidates.length) return '';
+    return candidates.sort((a, b) => b.length - a.length)[0];
+  };
+
+  const buildQuestions = text => {
+    const out = [];
+    splitSentences(text).forEach(sentence => {
+      const colon = sentence.match(/^(.{3,40})[:：]\s*(.+)$/);
+      if (colon) {
+        out.push({ question: 'إيه المقصود بـ ' + colon[1].trim() + '؟', answer: colon[2].trim() });
+        return;
+      }
+      const key = pickKey(sentence);
+      if (!key) return;
+      const blanked = sentence.replace(key, '______');
+      if (!blanked.includes('______')) return;
+      out.push({ question: 'كمّل: ' + blanked, answer: key });
+    });
+    return out.slice(0, 40);
+  };
+
+  const openSheet = () => {
+    const { body } = window.dsSheet('حوّل ملاحظاتك لأسئلة');
+    const subjects = data.subjects || [];
+    body.innerHTML =
+      '<p class="ds-note">الزق ملاحظاتك أو الكلام اللي عايز تحفظه، والأداة هتعمل منه أسئلة (كمّل الفراغ + إيه المقصود بـ) وتضيفها لبطاقات المراجعة بتاعة المادة.</p>' +
+      '<label class="ds-label">المادة<select class="ds-select" id="dsQSubject">' + (subjects.length ? subjects.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join('') : '<option value="">مفيش مواد</option>') + '</select></label>' +
+      '<label class="ds-label">ملاحظاتك<textarea class="ds-textarea" id="dsQNotes" placeholder="مثال: الدالة هي كود ليه اسم بينفذ لما تناديه. return بترجع النتيجة."></textarea></label>' +
+      '<div class="ds-row"><button class="ds-btn" type="button" id="dsQMake">اعمل الأسئلة</button><span class="ds-chip" id="dsQCount"></span></div>' +
+      '<div id="dsQOut"></div>';
+    const out = body.querySelector('#dsQOut');
+    const count = body.querySelector('#dsQCount');
+    body.querySelector('#dsQMake').addEventListener('click', () => {
+      const notes = body.querySelector('#dsQNotes').value;
+      const subjectId = body.querySelector('#dsQSubject').value;
+      const subject = subjects.find(item => item.id === subjectId);
+      if (!subject) { alert('ضيف مادة الأول.'); return; }
+      const questions = buildQuestions(notes);
+      if (!questions.length) { out.innerHTML = '<p class="ds-note">مفيش جمل كفاية. اكتب جمل كاملة (٦ كلمات أو أكتر) وكل جملة في سطر أو بعد نقطة.</p>'; return; }
+      out.innerHTML = '<div class="ds-list">' + questions.map((item, index) =>
+        '<div class="ds-item"><strong>' + num(index + 1) + '. ' + esc(item.question) + '</strong><small>الجواب: ' + esc(item.answer) + '</small></div>').join('') + '</div>' +
+        '<div class="ds-row" style="margin-top:12px"><button class="ds-btn" type="button" id="dsQSave">ضيفهم لبطاقات ' + esc(subject.name) + '</button></div>';
+      out.querySelector('#dsQSave').addEventListener('click', () => {
+        subject.flashcards = Array.isArray(subject.flashcards) ? subject.flashcards : [];
+        questions.forEach(item => subject.flashcards.push({ id: 'fc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), question: item.question, answer: item.answer }));
+        if (typeof window.save === 'function') window.save();
+        if (typeof window.showToast === 'function') window.dsToast('اتضافوا لبطاقات ' + subject.name);
+        out.innerHTML = '<p class="ds-note">تم ✅ اتضافوا لبطاقات ' + esc(subject.name) + ' (' + num(questions.length) + ' بطاقة). افتحهم من «المواد» → بطاقات.</p>';
+      });
+      count.textContent = num(questions.length) + ' سؤال';
+    });
+  };
+
+  window.dsAddTool({ id: 'notes-to-questions', label: 'ملاحظات → أسئلة', icon: '❓', open: openSheet });
+})();
+
+/* دراستي — صوّر صفحة من الكتاب وتتحوّل نص في الدرس (OCR مجاني على الجهاز) */
+(() => {
+  if (window.__dsOcr || typeof window.dsSheet !== 'function') return;
+  window.__dsOcr = true;
+  const { esc, num } = window.dsHelpers;
+  const CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
+
+  const loadTesseract = () => new Promise((resolve, reject) => {
+    if (window.Tesseract) { resolve(window.Tesseract); return; }
+    const script = document.createElement('script');
+    script.src = CDN;
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('no-tesseract'));
+    script.onerror = () => reject(new Error('cdn'));
+    document.head.append(script);
+  });
+
+  const openSheet = () => {
+    const { body } = window.dsSheet('صوّر صفحة وحوّلها نص');
+    const subjects = data.subjects || [];
+    body.innerHTML =
+      '<p class="ds-note">صوّر صفحة من الكتاب، والتطبيق هيحوّلها نص عربي تقدر تلزقه في ملاحظات الدرس. التحويل بيشتغل على جهازك بمكتبة مجانية مفتوحة المصدر (محتاج إنترنت أول مرة بس).</p>' +
+      '<label class="ds-label">المادة<select class="ds-select" id="dsOcrSubject">' + (subjects.length ? subjects.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join('') : '<option value="">مفيش مواد</option>') + '</select></label>' +
+      '<label class="ds-label">الدرس<select class="ds-select" id="dsOcrLesson"></select></label>' +
+      '<div class="ds-row"><label class="ds-btn" style="cursor:pointer">📷 اختار صورة<input type="file" id="dsOcrFile" accept="image/*" hidden></label><span class="ds-chip" id="dsOcrState">جاهز</span></div>' +
+      '<div id="dsOcrOut"></div>';
+    const subjectSelect = body.querySelector('#dsOcrSubject');
+    const lessonSelect = body.querySelector('#dsOcrLesson');
+    const state = body.querySelector('#dsOcrState');
+    const out = body.querySelector('#dsOcrOut');
+    const lessonsOf = id => ((subjects.find(s => s.id === id) || {}).lessons || []);
+    const paintLessons = () => {
+      const lessons = lessonsOf(subjectSelect.value);
+      lessonSelect.innerHTML = lessons.length ? lessons.map(l => '<option value="' + esc(l.id) + '">' + esc(l.name) + '</option>').join('') : '<option value="">مفيش دروس</option>';
+    };
+    subjectSelect.addEventListener('change', paintLessons);
+    paintLessons();
+
+    body.querySelector('#dsOcrFile').addEventListener('change', async event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      out.innerHTML = '<p class="ds-note">بقرا الصورة… أول مرة بياخد وقت أطول عشان ينزّل ملفات التحويل.</p>';
+      state.textContent = 'شغال…';
+      try {
+        const Tesseract = await loadTesseract();
+        const worker = await Tesseract.createWorker('ara', 1, {
+          logger: message => {
+            if (message && typeof message.progress === 'number') state.textContent = 'شغال ' + num(Math.round(message.progress * 100)) + '%';
+          }
+        });
+        const result = await worker.recognize(file);
+        await worker.terminate();
+        const text = String((result && result.data && result.data.text) || '').trim();
+        state.textContent = 'خلص';
+        if (!text) { out.innerHTML = '<p class="ds-note">مقدرتش أطلع نص واضح. جرّب صورة أوضح وإضاءة أحسن.</p>'; return; }
+        out.innerHTML = '<label class="ds-label">النص اللي طلع<textarea class="ds-textarea" id="dsOcrText" style="min-height:160px">' + esc(text) + '</textarea></label>' +
+          '<div class="ds-row"><button class="ds-btn" type="button" id="dsOcrSave">ضيفه لملاحظات الدرس</button><button class="ds-btn ghost" type="button" id="dsOcrCopy">انسخ النص</button></div>';
+        out.querySelector('#dsOcrCopy').addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(out.querySelector('#dsOcrText').value); state.textContent = 'اتنسخ ✅'; } catch { /* ignore */ }
+        });
+        out.querySelector('#dsOcrSave').addEventListener('click', () => {
+          const lessonId = lessonSelect.value;
+          const subject = subjects.find(s => s.id === subjectSelect.value);
+          const lesson = subject && (subject.lessons || []).find(item => item.id === lessonId);
+          if (!lesson) { alert('اختار درس الأول.'); return; }
+          const text2 = out.querySelector('#dsOcrText').value.trim();
+          lesson.notes = ((lesson.notes || '').trim() ? lesson.notes.trim() + '\n\n' : '') + text2;
+          if (typeof window.save === 'function') window.save();
+          state.textContent = 'اتحفظ في الدرس ✅';
+        });
+      } catch (error) {
+        state.textContent = 'مش متاح';
+        out.innerHTML = '<p class="ds-note">التحويل التلقائي مش متاح دلوقتي (محتاج إنترنت أول مرة). تقدر تحفظ الصورة نفسها مع الدرس من أداة «ملخصاتي»، أو تكتب النص بإيدك.</p>';
+      }
+    });
+  };
+
+  window.dsAddTool({ id: 'ocr-page', label: 'صوّر صفحة', icon: '📷', open: openSheet });
+})();
+
+/* دراستي — مواعيد التسليم بألوان، وإضافة المهمة لجوجل كالندر */
+(() => {
+  if (window.__dsDue || typeof window.dsSheet !== 'function') return;
+  window.__dsDue = true;
+  const { esc, num, ar } = window.dsHelpers;
+
+  const dayKeyOf = value => { const d = new Date(value); d.setHours(0, 0, 0, 0); return d.toISOString().slice(0, 10); };
+  const daysLeft = task => {
+    if (!task.due) return null;
+    const due = new Date(task.due + 'T23:59:59');
+    return Math.ceil((due - new Date()) / 864e5);
+  };
+  const tone = task => {
+    const left = daysLeft(task);
+    if (left == null) return { color: '#87918a', bg: '#f2efe8', label: 'من غير موعد' };
+    if (left < 0) return { color: '#a33', bg: '#fbe9e7', label: 'فات موعده' };
+    if (left <= 1) return { color: '#c0392b', bg: '#fbe9e7', label: left === 0 ? 'النهاردة' : 'بكرة' };
+    if (left <= 3) return { color: '#b7791f', bg: '#fdf3e0', label: 'فاضل ' + num(left) + ' أيام' };
+    return { color: '#2f6f5e', bg: '#eaf2ee', label: 'فاضل ' + num(left) + ' يوم' };
+  };
+
+  const style = document.createElement('style');
+  style.textContent = `
+  .ds-due-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font:700 10px Cairo,Tahoma,sans-serif;margin-inline-start:6px}
+  `;
+  document.head.append(style);
+
+  /* ١) ألوان مواعيد التسليم */
+  const openDue = () => {
+    const { body } = window.dsSheet('مواعيد التسليم بالألوان');
+    const paint = () => {
+      const tasks = (data.tasks || []).filter(task => !task.done);
+      body.innerHTML = '<p class="ds-note">حدّد تاريخ التسليم لكل مهمة، واللون بيقولك إيه اللي قرب: أحمر (بكرة أو أقل)، أصفر (٣ أيام)، أخضر (لسه).</p>' +
+        (tasks.length ? '<div class="ds-list">' + tasks.map(task => {
+          const t = tone(task);
+          return '<div class="ds-item"><strong>' + esc(task.name) + '<span class="ds-due-chip" style="color:' + t.color + ';background:' + t.bg + '">' + esc(t.label) + '</span></strong>' +
+            '<div class="ds-row" style="margin:6px 0 0"><input class="ds-input" style="width:150px" type="date" data-due="' + esc(task.id) + '" value="' + esc(task.due || '') + '"></div></div>';
+        }).join('') + '</div>' : '<p class="ds-note">مفيش مهام مفتوحة.</p>');
+      body.querySelectorAll('[data-due]').forEach(input => input.addEventListener('change', () => {
+        const task = (data.tasks || []).find(item => item.id === input.dataset.due);
+        if (!task) return;
+        task.due = input.value || '';
+        if (typeof window.save === 'function') window.save(); else paint();
+        paint();
+      }));
+    };
+    paint();
+  };
+
+  /* ٢) إضافة المهمة لجوجل كالندر */
+  const gcalLink = (task, date, time) => {
+    const start = new Date(date + 'T' + (time || '09:00') + ':00');
+    const end = new Date(start.getTime() + 60 * 60000);
+    const fmt = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '00';
+    const subject = (data.subjects || []).find(item => item.id === task.subject);
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: task.name,
+      dates: fmt(start) + '/' + fmt(end),
+      details: 'من تطبيق دراستي' + (subject ? ' · ' + subject.name : '')
+    });
+    return 'https://calendar.google.com/calendar/render?' + params.toString();
+  };
+
+  const openGcal = () => {
+    const { body } = window.dsSheet('ضيف المهمة لجوجل كالندر');
+    const tasks = (data.tasks || []).filter(task => !task.done);
+    if (!tasks.length) { body.innerHTML = '<p class="ds-note">مفيش مهام مفتوحة. ضيف مهمة الأول.</p>'; return; }
+    const today = dayKeyOf(new Date());
+    body.innerHTML = '<p class="ds-note">اختار المهمة والتاريخ، ودوس «افتح في جوجل كالندر» — هيفتح صفحة الحدث جاهزة وتدوس حفظ.</p>' +
+      '<label class="ds-label">المهمة<select class="ds-select" id="dsGcalTask">' + tasks.map(task => '<option value="' + esc(task.id) + '">' + esc(task.name) + '</option>').join('') + '</select></label>' +
+      '<label class="ds-label">اليوم<input class="ds-input" type="date" id="dsGcalDate" value="' + esc(tasks[0].due || today) + '"></label>' +
+      '<label class="ds-label">الساعة<input class="ds-input" type="time" id="dsGcalTime" value="' + esc(tasks[0].time || '17:00') + '"></label>' +
+      '<div class="ds-row" style="margin-top:12px"><button class="ds-btn" type="button" id="dsGcalGo">افتح في جوجل كالندر</button></div>' +
+      '<p class="ds-note">لو التطبيق على الموبايل، جوجل كالندر بيفتح في تاب جديد وبعدها دوس حفظ.</p>';
+    const taskSelect = body.querySelector('#dsGcalTask');
+    taskSelect.addEventListener('change', () => {
+      const task = tasks.find(item => item.id === taskSelect.value);
+      if (task && task.time) body.querySelector('#dsGcalTime').value = task.time;
+      if (task && task.due) body.querySelector('#dsGcalDate').value = task.due;
+    });
+    body.querySelector('#dsGcalGo').addEventListener('click', () => {
+      const task = tasks.find(item => item.id === taskSelect.value);
+      if (!task) return;
+      const date = body.querySelector('#dsGcalDate').value || today;
+      const time = body.querySelector('#dsGcalTime').value || '09:00';
+      task.due = date;
+      task.time = time;
+      if (typeof window.save === 'function') window.save();
+      window.open(gcalLink(task, date, time), '_blank', 'noopener');
+    });
+  };
+
+  /* لون صغير جنب كل مهمة في القائمة */
+  const decorate = () => {
+    document.querySelectorAll('#taskList .task-row').forEach(row => {
+      if (row.querySelector('.ds-due-chip')) return;
+      const nameEl = row.querySelector('.task-copy strong');
+      if (!nameEl) return;
+      const name = nameEl.textContent.trim();
+      const task = (data.tasks || []).find(item => item.name === name && !item.done);
+      if (!task || !task.due) return;
+      const t = tone(task);
+      const chip = document.createElement('span');
+      chip.className = 'ds-due-chip';
+      chip.style.color = t.color;
+      chip.style.background = t.bg;
+      chip.textContent = t.label;
+      nameEl.after(chip);
+    });
+  };
+  const base = window.render;
+  if (typeof base === 'function') {
+    window.render = function dsDueRender() { const out = base.apply(this, arguments); decorate(); return out; };
+  }
+  setTimeout(decorate, 1200);
+
+  window.dsAddTool({ id: 'due-colors', label: 'مواعيد التسليم', icon: '🟢', open: openDue });
+  window.dsAddTool({ id: 'gcal', label: 'جوجل كالندر', icon: '📅', open: openGcal });
+})();
+
+/* دراستي — مشاركة الإنجاز كصورة */
+(() => {
+  if (window.__dsShare || typeof window.dsSheet !== 'function') return;
+  window.__dsShare = true;
+  const { esc, num, ar } = window.dsHelpers;
+
+  const stats = () => {
+    const weekStart = new Date(); weekStart.setHours(0, 0, 0, 0); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    const minutes = (data.focusLog || []).filter(entry => entry.finishedAt && new Date(entry.finishedAt) >= weekStart)
+      .reduce((sum, entry) => sum + Number(entry.minutes || 25), 0) +
+      (data.studyLog || []).filter(entry => new Date(entry.date + 'T12:00:00') >= weekStart).reduce((sum, entry) => sum + Number(entry.minutes || 0), 0);
+    const tasksDone = Object.values(data.week || {}).reduce((sum, value) => sum + Number(value || 0), 0);
+    const lessonsDone = (data.subjects || []).reduce((sum, subject) => sum + (subject.lessons || []).filter(lesson => lesson.done).length, 0);
+    const lessonsTotal = (data.subjects || []).reduce((sum, subject) => sum + (subject.lessons || []).length, 0);
+    let streak = 0;
+    const days = new Set(Object.keys(data.week || {}).filter(key => Number(data.week[key]) > 0));
+    const cursor = new Date(); cursor.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 400; i += 1) {
+      const key = cursor.toISOString().slice(0, 10);
+      if (days.has(key)) { streak += 1; cursor.setDate(cursor.getDate() - 1); } else break;
+    }
+    return { minutes, tasksDone, lessonsDone, lessonsTotal, streak, name: (data.profile && data.profile.name) || 'طالب' };
+  };
+
+  const draw = async () => {
+    const info = stats();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
+    gradient.addColorStop(0, '#1f4b40'); gradient.addColorStop(1, '#2f6f5e');
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath(); ctx.arc(930, 180, 220, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(120, 1180, 180, 0, Math.PI * 2); ctx.fill();
+    ctx.direction = 'rtl'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#eaf2ee'; ctx.font = '700 44px Cairo, Tahoma, sans-serif';
+    ctx.fillText('إنجازي في دراستي', 980, 150);
+    ctx.fillStyle = 'rgba(234,242,238,.75)'; ctx.font = '600 30px Cairo, Tahoma, sans-serif';
+    ctx.fillText('الأسبوع ده', 980, 210);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 96px Cairo, Tahoma, sans-serif';
+    ctx.fillText(num(info.minutes) + ' دقيقة', 980, 360);
+    const rows = [
+      ['مهام خلّصتها', num(info.tasksDone)],
+      ['دروس خلّصتها', num(info.lessonsDone) + ' من ' + num(info.lessonsTotal)],
+      ['أيام ورا بعض', num(info.streak) + ' يوم']
+    ];
+    rows.forEach((row, index) => {
+      const y = 520 + index * 170;
+      ctx.fillStyle = 'rgba(255,255,255,.10)';
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(80, y - 70, 920, 130, 28) : ctx.rect(80, y - 70, 920, 130); ctx.fill();
+      ctx.fillStyle = 'rgba(234,242,238,.8)'; ctx.font = '600 34px Cairo, Tahoma, sans-serif';
+      ctx.fillText(row[0], 950, y - 10);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 54px Cairo, Tahoma, sans-serif';
+      ctx.fillText(row[1], 950, y + 50);
+    });
+    ctx.fillStyle = 'rgba(234,242,238,.85)'; ctx.font = '700 32px Cairo, Tahoma, sans-serif';
+    ctx.fillText(info.name + ' · تطبيق دراستي', 980, 1270);
+    return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'));
+  };
+
+  const openSheet = async () => {
+    const { body } = window.dsSheet('شارك إنجازك صورة');
+    body.innerHTML = '<p class="ds-note">هعملك صورة فيها دقايق مذاكرتك ومهامك وسلسلتك، تقدر تبعتها على واتساب أو تحفظها.</p><div class="ds-row"><button class="ds-btn" type="button" id="dsShareMake">اعمل الصورة</button></div><div id="dsShareOut"></div>';
+    body.querySelector('#dsShareMake').addEventListener('click', async () => {
+      const out = body.querySelector('#dsShareOut');
+      out.innerHTML = '<p class="ds-note">بجهّز الصورة…</p>';
+      const blob = await draw();
+      if (!blob) { out.innerHTML = '<p class="ds-note">مقدرتش أعمل الصورة.</p>'; return; }
+      const url = URL.createObjectURL(blob);
+      out.innerHTML = '<img src="' + url + '" alt="إنجازي" style="width:100%;border-radius:16px;border:1px solid var(--line,#e9e2d6)">' +
+        '<div class="ds-row" style="margin-top:10px"><a class="ds-btn" href="' + url + '" download="derasaty-achievement.png">حمّل الصورة</a><button class="ds-btn ghost" type="button" id="dsShareSend">ابعتها</button></div>';
+      const send = out.querySelector('#dsShareSend');
+      send.addEventListener('click', async () => {
+        const file = new File([blob], 'derasaty-achievement.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'إنجازي في دراستي' }); } catch { /* cancelled */ }
+        } else {
+          send.textContent = 'المشاركة مش متاحة — حمّل الصورة وابعتها';
+        }
+      });
+    });
+  };
+
+  window.dsAddTool({ id: 'share-achievement', label: 'شارك إنجازك', icon: '🏅', open: openSheet });
+})();
+
+/* دراستي — ملخص صوتي للدرس، وتلخيص الدرس في ٥ نقاط */
+(() => {
+  if (window.__dsVoice || typeof window.dsSheet !== 'function') return;
+  window.__dsVoice = true;
+  const { esc, num } = window.dsHelpers;
+
+  const lessonsFlat = () => {
+    const out = [];
+    (data.subjects || []).forEach(subject => (subject.lessons || []).forEach(lesson => out.push({ subject, lesson })));
+    return out;
+  };
+  const sentences = text => String(text || '').split(/[\n\.\!\؟\?]+/).map(part => part.replace(/\s+/g, ' ').trim()).filter(part => part.length > 8);
+
+  const summaryPoints = lesson => {
+    const points = [];
+    sentences(lesson.notes || '').forEach(sentence => { if (points.length < 5) points.push(sentence); });
+    return points;
+  };
+
+  const speak = text => {
+    if (!('speechSynthesis' in window)) return false;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ar-EG';
+    utterance.rate = 0.95;
+    const voices = window.speechSynthesis.getVoices();
+    const arabic = voices.find(voice => /ar/i.test(voice.lang));
+    if (arabic) utterance.voice = arabic;
+    window.speechSynthesis.speak(utterance);
+    return true;
+  };
+
+  const pickLesson = (title, onPick) => {
+    const { body } = window.dsSheet(title);
+    const items = lessonsFlat();
+    if (!items.length) { body.innerHTML = '<p class="ds-note">ضيف مادة ودروس الأول.</p>'; return; }
+    body.innerHTML = '<div class="ds-list">' + items.map((item, index) =>
+      '<div class="ds-item"><strong>' + esc(item.lesson.name) + '</strong><small>' + esc(item.subject.name) + (item.lesson.notes ? ' · فيه ملاحظات' : ' · من غير ملاحظات') + '</small>' +
+      '<div class="ds-row" style="margin:6px 0 0"><button class="ds-btn ghost" type="button" data-pick="' + index + '">اختار</button></div></div>').join('') + '</div>';
+    body.querySelectorAll('[data-pick]').forEach(button => button.addEventListener('click', () => {
+      const item = items[Number(button.dataset.pick)];
+      body.closest('dialog').close();
+      setTimeout(() => onPick(item), 120);
+    }));
+  };
+
+  const openAudio = () => {
+    pickLesson('ملخص صوتي للدرس', ({ subject, lesson }) => {
+      const points = summaryPoints(lesson);
+      const text = points.length
+        ? 'ملخص درس ' + lesson.name + ' في مادة ' + subject.name + '. ' + points.join('. ')
+        : 'ملخص درس ' + lesson.name + ' في مادة ' + subject.name + '. لسه مفيش ملاحظات على الدرس ده، اكتب ملاحظاتك الأول وأنا أقراها لك.';
+      const { body } = window.dsSheet('ملخص صوتي · ' + lesson.name);
+      body.innerHTML = '<p class="ds-note">' + (points.length ? 'هقرا لك ملخص الدرس من ملاحظاتك — تقدر تسمعه وانت ماشي.' : 'الدرس مفيش عليه ملاحظات، فمفيش حاجة أقراها.') + '</p>' +
+        '<div class="ds-exp-body">' + esc(text) + '</div>' +
+        '<div class="ds-row"><button class="ds-btn" type="button" id="dsVoicePlay">▶ اسمع</button><button class="ds-btn ghost" type="button" id="dsVoiceStop">إيقاف</button></div>' +
+        '<p class="ds-note">الصوت من جهازك (مجاني وشغال أوفلاين)، وممكن يختلف من موبايل لموبايل.</p>';
+      body.querySelector('#dsVoicePlay').addEventListener('click', () => {
+        if (!speak(text)) body.querySelector('#dsVoicePlay').textContent = 'جهازك مش بيدعم النطق';
+      });
+      body.querySelector('#dsVoiceStop').addEventListener('click', () => { try { window.speechSynthesis.cancel(); } catch { /* ignore */ } });
+      const dlg = body.closest('dialog');
+      if (dlg) dlg.addEventListener('close', () => { try { window.speechSynthesis.cancel(); } catch { /* ignore */ } });
+    });
+  };
+
+  const openFive = () => {
+    pickLesson('تلخيص الدرس في ٥ نقاط', ({ subject, lesson }) => {
+      const points = summaryPoints(lesson);
+      const { body } = window.dsSheet('٥ نقاط · ' + lesson.name);
+      if (!points.length) {
+        body.innerHTML = '<p class="ds-note">الدرس ده مفيش عليه ملاحظات لسه. اكتب ملاحظاتك من «المواد» → الدرس → الملاحظات، وأنا هلخصهم لك في ٥ نقاط.</p>';
+        return;
+      }
+      body.innerHTML = '<p class="ds-note">' + esc(subject.name) + ' · أهم ' + num(points.length) + ' نقاط من ملاحظاتك:</p>' +
+        '<div class="ds-list">' + points.map((point, index) => '<div class="ds-item"><strong>' + num(index + 1) + '. ' + esc(point) + '</strong></div>').join('') + '</div>' +
+        '<div class="ds-row" style="margin-top:12px"><button class="ds-btn" type="button" id="dsFiveSpeak">▶ اسمعهم</button></div>';
+      body.querySelector('#dsFiveSpeak').addEventListener('click', () => speak('خمس نقاط من درس ' + lesson.name + '. ' + points.join('. ')));
+    });
+  };
+
+  window.dsAddTool({ id: 'audio-summary', label: 'ملخص صوتي', icon: '🔊', open: openAudio });
+  window.dsAddTool({ id: 'five-points', label: 'تلخيص ٥ نقاط', icon: '5️⃣', open: openFive });
+})();
+
+/* دراستي — مذاكرة سريعة ٥ دقايق: ٥ أسئلة على الطاير */
+(() => {
+  if (window.__dsQuick5 || typeof window.dsSheet !== 'function') return;
+  window.__dsQuick5 = true;
+  const { esc, num, ar } = window.dsHelpers;
+
+  const start = () => {
+    const years = window.__dsBankYears;
+    if (!years) { alert('بنك الأسئلة لسه ما اتحمّلش. حدّث الصفحة.'); return; }
+    const pool = [].concat(years.y2.questions || [], years.y1.questions || []);
+    const picked = [];
+    const copy = pool.slice();
+    while (picked.length < 5 && copy.length) picked.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+    const answers = new Array(picked.length).fill(null);
+    let index = 0, left = 300, done = false;
+    const { dialog, body } = window.dsSheet('مذاكرة ٥ دقايق');
+    const timer = setInterval(() => { left -= 1; const el = body.querySelector('#dsQ5Clock'); if (el) el.textContent = ar(String(Math.floor(Math.max(0, left) / 60)).padStart(2, '0') + ':' + String(Math.max(0, left) % 60).padStart(2, '0')); if (left <= 0 && !done) finish(); }, 1000);
+
+    const finish = () => {
+      if (done) return; done = true; clearInterval(timer);
+      const right = picked.reduce((sum, question, i) => sum + (answers[i] === question.a ? 1 : 0), 0);
+      picked.forEach((question, i) => {
+        if (answers[i] === question.a) return;
+        if (!Array.isArray(data.mistakes)) data.mistakes = [];
+        data.mistakes.unshift({ id: 'mk-' + Date.now() + '-' + i, q: question.q, options: question.options.slice(), a: question.a, why: question.why || '', picked: answers[i], at: new Date().toISOString(), source: 'مذاكرة ٥ دقايق' });
+      });
+      if (typeof window.save === 'function') window.save();
+      body.innerHTML = '<p class="ds-result-big">' + num(right) + ' / ٥</p><p class="ds-result-sub">' + (right >= 4 ? 'تمام! دماغك سخنة 👏' : right >= 3 ? 'كويس، كمّل كده.' : 'محتاج مراجعة سريعة، والأخطاء اتسجلت.') + '</p>' +
+        '<div class="ds-list">' + picked.map((question, i) => '<div class="ds-item"><strong>' + (answers[i] === question.a ? '✅ ' : '❌ ') + esc(question.q) + '</strong><small>الصح: ' + esc(question.options[question.a]) + '</small></div>').join('') + '</div>' +
+        '<div class="ds-row" style="margin-top:12px"><button class="ds-btn" type="button" id="dsQ5Again">٥ تانيين</button></div>';
+      body.querySelector('#dsQ5Again').addEventListener('click', () => { dialog.close(); setTimeout(start, 120); });
+    };
+
+    const paint = () => {
+      const question = picked[index];
+      body.innerHTML = '<div class="ds-exam-top"><span class="ds-exam-clock" id="dsQ5Clock">٠٥:٠٠</span><span class="ds-chip">' + num(index + 1) + ' من ٥</span><button class="ds-btn ghost" type="button" id="dsQ5Finish">خلّص</button></div>' +
+        '<p class="ds-q">' + esc(question.q) + '</p>' +
+        question.options.map((option, i) => '<label class="ds-opt"><input type="radio" name="dsQ5" value="' + i + '"><span>' + esc(option) + '</span></label>').join('') +
+        '<div class="ds-row" style="justify-content:space-between"><button class="ds-btn" type="button" id="dsQ5Next">' + (index === 4 ? 'خلّص' : 'التالي') + '</button></div>';
+      body.querySelectorAll('input[name="dsQ5"]').forEach(input => input.addEventListener('change', () => { answers[index] = Number(input.value); }));
+      body.querySelector('#dsQ5Next').addEventListener('click', () => { if (index === 4) finish(); else { index += 1; paint(); } });
+      body.querySelector('#dsQ5Finish').addEventListener('click', finish);
+    };
+    paint();
+  };
+
+  window.dsAddTool({ id: 'quick-5', label: 'مذاكرة ٥ دقايق', icon: '⚡', open: start });
+})();
+
+/* دراستي — تتبع الحضور والغياب */
+(() => {
+  if (window.__dsAttend || typeof window.dsSheet !== 'function') return;
+  window.__dsAttend = true;
+  const { esc, num, ar } = window.dsHelpers;
+  const key = date => { const d = new Date(date); d.setHours(0, 0, 0, 0); return d.toISOString().slice(0, 10); };
+  const bucket = () => { if (!data.attendance || typeof data.attendance !== 'object') data.attendance = {}; return data.attendance; };
+
+  const openSheet = () => {
+    const { body } = window.dsSheet('الحضور والغياب');
+    const paint = () => {
+      const subjects = data.subjects || [];
+      const today = key(new Date());
+      const store = bucket();
+      const todayMap = store[today] || {};
+      const totals = {};
+      Object.values(store).forEach(day => Object.entries(day).forEach(([subjectId, value]) => {
+        totals[subjectId] = totals[subjectId] || { present: 0, absent: 0 };
+        if (value === 'present') totals[subjectId].present += 1;
+        if (value === 'absent') totals[subjectId].absent += 1;
+      }));
+      body.innerHTML = '<p class="ds-note">علّم كل يوم: حضرت ولا غبت. التطبيق بيحسبلك نسبة الحضور لكل مادة.</p>' +
+        (subjects.length ? '<div class="ds-list">' + subjects.map(subject => {
+          const value = todayMap[subject.id];
+          const total = totals[subject.id] || { present: 0, absent: 0 };
+          const all = total.present + total.absent;
+          const pct = all ? Math.round(total.present / all * 100) : 0;
+          return '<div class="ds-item"><strong>' + esc(subject.name) + '</strong>' +
+            '<small>' + (all ? 'حضرت ' + num(total.present) + ' · غبت ' + num(total.absent) + ' · ' + num(pct) + '%' : 'مفيش تسجيل لسه') + '</small>' +
+            '<div class="ds-row" style="margin:6px 0 0">' +
+            '<button class="ds-btn' + (value === 'present' ? '' : ' ghost') + '" type="button" data-mark="present" data-subject="' + esc(subject.id) + '">حضرت</button>' +
+            '<button class="ds-btn' + (value === 'absent' ? '' : ' ghost') + '" type="button" data-mark="absent" data-subject="' + esc(subject.id) + '">غبت</button>' +
+            '</div></div>';
+        }).join('') + '</div>' : '<p class="ds-note">ضيف موادك الأول.</p>') +
+        '<p class="ds-note">التسجيل بيتحفظ على جهازك ومع بياناتك.</p>';
+      body.querySelectorAll('[data-mark]').forEach(button => button.addEventListener('click', () => {
+        const store2 = bucket();
+        store2[today] = store2[today] || {};
+        const subjectId = button.dataset.subject;
+        if (store2[today][subjectId] === button.dataset.mark) delete store2[today][subjectId];
+        else store2[today][subjectId] = button.dataset.mark;
+        if (typeof window.save === 'function') window.save(); else paint();
+        paint();
+      }));
+    };
+    paint();
+  };
+
+  window.dsAddTool({ id: 'attendance', label: 'الحضور والغياب', icon: '✅', open: openSheet });
+})();
+
+/* دراستي — لعبة ذاكرة للمصطلحات */
+(() => {
+  if (window.__dsMemory || typeof window.dsSheet !== 'function') return;
+  window.__dsMemory = true;
+  const { esc, num } = window.dsHelpers;
+
+  const style = document.createElement('style');
+  style.textContent = `
+  .ds-mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .ds-mem-card{aspect-ratio:1/1;border-radius:14px;border:1px solid var(--line,#e9e2d6);background:var(--card-2,#faf7f1);display:flex;align-items:center;justify-content:center;padding:6px;font:700 10.5px/1.5 Cairo,Tahoma,sans-serif;text-align:center;cursor:pointer;color:var(--ink,#263a39);overflow:hidden}
+  .ds-mem-card.hidden-face{background:var(--green,#2f6f5e);color:transparent;border-color:var(--green,#2f6f5e)}
+  .ds-mem-card.hidden-face::after{content:'؟';color:#fff;font-size:18px}
+  .ds-mem-card.matched{background:var(--green-soft,#eaf2ee);border-color:var(--green-line,#cfe0d8);color:var(--green,#2f6f5e);cursor:default}
+  `;
+  document.head.append(style);
+
+  const play = subject => {
+    const cards = [];
+    (subject.flashcards || []).slice(0, 6).forEach(card => {
+      cards.push({ pair: card.id, text: card.question });
+      cards.push({ pair: card.id, text: card.answer });
+    });
+    if (cards.length < 4) { alert('محتاج بطاقات مراجعة على المادة دي الأول (٤ على الأقل).'); return; }
+    for (let i = cards.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+    let first = null, lock = false, matched = 0, moves = 0;
+    const { body } = window.dsSheet('لعبة ذاكرة · ' + subject.name);
+    const paint = () => {
+      body.innerHTML = '<p class="ds-note">اقلّب كرتين: لو السؤال طلع مع جوابه خدهم. ' + num(matched / 2) + ' من ' + num(cards.length / 2) + ' أزواج · ' + num(moves) + ' محاولة</p>' +
+        '<div class="ds-mem-grid">' + cards.map((card, index) => '<div class="ds-mem-card' + (card.done ? ' matched' : card.face ? '' : ' hidden-face') + '" data-card="' + index + '">' + esc(card.done || card.face ? card.text : '') + '</div>').join('') + '</div>' +
+        (matched === cards.length ? '<div class="ds-row" style="margin-top:12px"><button class="ds-btn" type="button" id="dsMemAgain">العبة تاني</button></div>' : '');
+      body.querySelectorAll('[data-card]').forEach(element => element.addEventListener('click', () => {
+        const index = Number(element.dataset.card);
+        const card = cards[index];
+        if (lock || card.done || card.face) return;
+        card.face = true;
+        paint();
+        if (first == null) { first = index; return; }
+        const firstCard = cards[first];
+        moves += 1;
+        if (firstCard.pair === card.pair) {
+          firstCard.done = true; card.done = true; matched += 2; first = null; paint();
+          return;
+        }
+        lock = true;
+        setTimeout(() => {
+          firstCard.face = false; card.face = false; first = null; lock = false; paint();
+        }, 800);
+      }));
+      const again = body.querySelector('#dsMemAgain');
+      if (again) again.addEventListener('click', () => { const dlg = body.closest('dialog'); if (dlg) dlg.close(); setTimeout(() => play(subject), 120); });
+    };
+    paint();
+  };
+
+  const openSheet = () => {
+    const subjects = (data.subjects || []).filter(subject => (subject.flashcards || []).length >= 2);
+    if (!subjects.length) {
+      const { body } = window.dsSheet('لعبة ذاكرة');
+      body.innerHTML = '<p class="ds-note">محتاج بطاقات مراجعة الأول. ضيف بطاقات من «المواد» → «بطاقات»، أو حوّل ملاحظاتك لأسئلة من الأداة اللي اسمها «ملاحظات → أسئلة».</p>';
+      return;
+    }
+    const { body } = window.dsSheet('لعبة ذاكرة');
+    body.innerHTML = '<p class="ds-note">اختار المادة:</p><div class="ds-list">' + subjects.map((subject, index) =>
+      '<div class="ds-item"><strong>' + esc(subject.name) + '</strong><small>' + num((subject.flashcards || []).length) + ' بطاقة</small><div class="ds-row" style="margin:6px 0 0"><button class="ds-btn ghost" type="button" data-play="' + index + '">العب</button></div></div>').join('') + '</div>';
+    body.querySelectorAll('[data-play]').forEach(button => button.addEventListener('click', () => {
+      const subject = subjects[Number(button.dataset.play)];
+      const dlg = body.closest('dialog'); if (dlg) dlg.close();
+      setTimeout(() => play(subject), 120);
+    }));
+  };
+
+  window.dsAddTool({ id: 'memory-game', label: 'لعبة ذاكرة', icon: '🧠', open: openSheet });
+})();
+
+/* دراستي — جدول أسبوعي تسحب فيه المهمة على اليوم اللي تحبه */
+(() => {
+  if (window.__dsWeekBoard || typeof window.dsSheet !== 'function') return;
+  window.__dsWeekBoard = true;
+  const { esc, num, ar } = window.dsHelpers;
+
+  const style = document.createElement('style');
+  style.textContent = `
+  .ds-board{display:grid;grid-template-columns:repeat(7,minmax(84px,1fr));gap:6px;margin-top:12px;overflow-x:auto}
+  .ds-board-day{background:var(--card-2,#faf7f1);border:1px solid var(--line,#e9e2d6);border-radius:12px;padding:6px;min-height:120px}
+  .ds-board-day.over{border-color:var(--green,#2f6f5e);background:var(--green-soft,#eaf2ee)}
+  .ds-board-day h4{margin:0 0 6px;font:800 10.5px/1.4 Cairo,Tahoma,sans-serif;color:var(--muted,#87918a);text-align:center}
+  .ds-board-task{background:var(--card,#fffdf8);border:1px solid var(--line,#e9e2d6);border-radius:9px;padding:5px 6px;margin-bottom:5px;font:700 10px/1.5 Cairo,Tahoma,sans-serif;cursor:grab}
+  .ds-board-task.picked{border-color:var(--green,#2f6f5e);background:var(--green-soft,#eaf2ee)}
+  `;
+  document.head.append(style);
+
+  const dayKeyOf = date => { const d = new Date(date); d.setHours(0, 0, 0, 0); return d.toISOString().slice(0, 10); };
+
+  const openSheet = () => {
+    const { body } = window.dsSheet('جدول الأسبوع');
+    let picked = null;
+    const paint = () => {
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const days = [];
+      for (let i = 0; i < 7; i += 1) { const d = new Date(start); d.setDate(start.getDate() + i); days.push(d); }
+      const open = (data.tasks || []).filter(task => !task.done);
+      const unscheduled = open.filter(task => !task.due);
+      body.innerHTML = '<p class="ds-note">اسحب المهمة وحطها على اليوم، أو دوس عليها وبعدها دوس على اليوم. وده بيحدّد تاريخ التسليم بتاعها.</p>' +
+        '<div class="ds-board">' + days.map(day => {
+          const key = dayKeyOf(day);
+          const tasks = open.filter(task => task.due === key);
+          return '<div class="ds-board-day" data-day="' + key + '"><h4>' + esc(new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(day)) + '<br>' + num(day.getDate()) + '</h4>' +
+            tasks.map(task => '<div class="ds-board-task' + (picked === task.id ? ' picked' : '') + '" draggable="true" data-task="' + esc(task.id) + '">' + esc(task.name.slice(0, 22)) + '</div>').join('') + '</div>';
+        }).join('') + '</div>' +
+        (unscheduled.length ? '<p class="ds-label" style="margin-top:14px">من غير يوم</p><div class="ds-row">' + unscheduled.map(task => '<span class="ds-board-task' + (picked === task.id ? ' picked' : '') + '" draggable="true" data-task="' + esc(task.id) + '">' + esc(task.name.slice(0, 22)) + '</span>').join('') + '</div>' : '') +
+        '<div class="ds-row" style="margin-top:12px"><button class="ds-btn ghost" type="button" id="dsBoardClear">شيل اليوم من المهمة المختارة</button></div>';
+
+      const move = (taskId, key) => {
+        const task = (data.tasks || []).find(item => item.id === taskId);
+        if (!task) return;
+        task.due = key;
+        picked = null;
+        if (typeof window.save === 'function') window.save(); else paint();
+        paint();
+      };
+      body.querySelectorAll('[data-task]').forEach(element => {
+        element.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', element.dataset.task); });
+        element.addEventListener('click', () => { picked = picked === element.dataset.task ? null : element.dataset.task; paint(); });
+      });
+      body.querySelectorAll('[data-day]').forEach(day => {
+        day.addEventListener('dragover', event => { event.preventDefault(); day.classList.add('over'); });
+        day.addEventListener('dragleave', () => day.classList.remove('over'));
+        day.addEventListener('drop', event => {
+          event.preventDefault(); day.classList.remove('over');
+          move(event.dataTransfer.getData('text/plain'), day.dataset.day);
+        });
+        day.addEventListener('click', () => { if (picked) move(picked, day.dataset.day); });
+      });
+      body.querySelector('#dsBoardClear').addEventListener('click', () => { if (picked) move(picked, ''); });
+    };
+    paint();
+  };
+
+  window.dsAddTool({ id: 'week-board', label: 'جدول الأسبوع', icon: '🗓️', open: openSheet });
+})();
+
