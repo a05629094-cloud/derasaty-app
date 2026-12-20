@@ -1,4 +1,4 @@
-const CACHE_NAME='darasty-shell-v64';
+const CACHE_NAME='darasty-shell-v65';
 const V='20261219icon';
 const APP_FILES=['./','./index.html','./owner-cards.js?v=20261219card','./fonts.css?v='+V,'./cairo-arabic.woff2?v='+V,'./cairo-latin.woff2?v='+V,'./theme.css?v='+V,'./theme-parts.css?v='+V,'./themes.css?v='+V,'./features.css?v='+V,'./theme.js?v='+V,'./themes.js?v='+V,'./features.js?v='+V,'./features2.js?v='+V,'./features3.js?v='+V,'./features4.js?v=20261219avatar','./features5.js?v='+V,'./features6.js?v='+V,'./features7.js?v='+V,'./features8.js?v='+V,'./features9.js?v='+V,'./features11.js?v=20261220notes','./features5.css?v='+V,'./books.css?v=20261219cov','./books.js?v=20261219cov','./offline.js?v='+V,'./icons.js?v='+V,'./page-navigation.js?v='+V,'./mockup-pages.js?v='+V,'./app.js?v=20261219books','./supabase-config.js','./supabase-js.js?v='+V,'./manifest.json','./badge-exact.png','./darasty-192.png','./darasty-512.png','./apple-touch-icon.png','./favicon.ico','./favicon-48.png','./favicon-32.png','./study-scene-1.svg','./study-scene-2.svg','./study-scene-3.svg','./study-scene-4.svg'];
 
