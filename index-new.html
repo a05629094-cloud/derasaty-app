@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244f43">
+  <title>دراستي — خطتك تبدأ اليوم</title>
+  <meta name="description" content="تطبيق مذاكرة لتنظيم المذاكرة لطلاب الثانوية العامة والبكالوريا، تطبيق للطلاب المصريين للمواد والمهام والجدول ومؤقت التركيز، يعمل بدون إنترنت.">
+  <link rel="canonical" href="https://a05629094-cloud.github.io/derasaty-app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="دراستي">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="دراستي — خطتك تبدأ اليوم">
+  <meta property="og:description" content="تطبيق مذاكرة لتنظيم المذاكرة لطلاب الثانوية العامة والبكالوريا، تطبيق للطلاب المصريين للمواد والمهام والجدول ومؤقت التركيز، يعمل بدون إنترنت.">
+  <meta property="og:url" content="https://a05629094-cloud.github.io/derasaty-app/">
+  <meta property="og:image" content="https://a05629094-cloud.github.io/derasaty-app/darasty-512.png">
+  <meta property="og:image:alt" content="أيقونة دراستي: قبعة تخرج وكتاب مفتوح وقلم ومصباح على خلفية كحلية وخضراء">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="دراستي — خطتك تبدأ اليوم">
+  <meta name="twitter:description" content="تطبيق مذاكرة لتنظيم المذاكرة لطلاب الثانوية العامة والبكالوريا، تطبيق للطلاب المصريين للمواد والمهام والجدول ومؤقت التركيز، يعمل بدون إنترنت.">
+  <meta name="twitter:image" content="https://a05629094-cloud.github.io/derasaty-app/darasty-512.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "دراستي",
+    "alternateName": "Derasaty",
+    "description": "تطبيق مذاكرة لتنظيم المذاكرة للثانوية العامة والبكالوريا: المواد والدروس، المهام اليومية، جدول الحصص، مؤقت التركيز، وبطاقات المراجعة، تطبيق للطلاب المصريين.",
+    "url": "https://a05629094-cloud.github.io/derasaty-app/",
+    "inLanguage": "ar",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+    "browserRequirements": "Requires a modern browser with JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" },
+    "creator": { "@type": "Person", "name": "علي أحمد" },
+    "author": { "@type": "Person", "name": "علي أحمد" }
+  }
+  </script>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts.css?v=20261219icon">
+  <link rel="stylesheet" href="theme.css?v=20261219icon">
+  <link rel="stylesheet" href="theme-parts.css?v=20261220fix">
+  <link rel="stylesheet" href="themes.css?v=20261219icon">
+  <link rel="stylesheet" href="features.css?v=20261219icon">
+  <link rel="stylesheet" href="features5.css?v=20261219icon">
+  <link rel="stylesheet" href="books.css?v=20261219cov">
+  <style>
+    #heroPanel .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    #reviewButton{min-height:44px;gap:6px;padding:8px 14px;border:1px solid #ffffff78;border-radius:14px;background:#16382db8;color:#fff;font-size:12px;white-space:nowrap}
+    #reviewButton:hover{background:#14362b}
+    #reviewButton:focus-visible{outline-color:#fff}
+    #reviewButton span{color:#ffcd89;font-size:16px;line-height:1}
+    #reviewDialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:20px;overflow:auto}
+    #reviewDialog .dialog-header{align-items:flex-start;margin-bottom:16px}
+    #reviewDialog .dialog-header h2{font-size:23px;line-height:1.4}
+    .review-copy{color:var(--muted);font-size:12px;line-height:1.7;margin-top:4px}
+    #reviewForm label{font-size:12px;margin-bottom:13px}
+    #reviewForm textarea{min-height:112px}
+    .review-rating{min-width:0;border:1px solid var(--green-line);border-radius:17px;margin:0 0 15px;padding:10px 8px 11px;background:var(--green-soft)}
+    .review-rating legend{margin-inline-start:8px;padding:0 6px;color:var(--ink);font-weight:800;font-size:13px}
+    .review-stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,8px);max-width:315px;margin-inline:auto}
+    #reviewForm .review-star{position:relative;display:block;margin:0}
+    .review-star input{position:absolute;width:1px;height:1px;opacity:0;padding:0;margin:0}
+    .review-star span{display:grid;place-items:center;width:100%;height:46px;border:1px solid var(--green-line);border-radius:12px;background:var(--card);color:var(--muted);font:28px/1 system-ui,sans-serif;cursor:pointer}
+    .review-star input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
+    .review-star input:checked + span,.review-star:has(~.review-star input:checked) span{border-color:var(--peach-2);background:var(--peach-soft);color:var(--peach-ink-soft,#713e0a)}
+    html[data-theme="dark"] .review-star input:checked + span,html[data-theme="dark"] .review-star:has(~.review-star input:checked) span{color:var(--peach)}
+    .review-selected{text-align:center;color:var(--ink-2);font-size:11px;margin-top:6px;min-height:18px}
+    #reviewSubmit{width:100%;min-height:45px;background:var(--green);color:var(--on-green)}
+    #reviewSubmit:disabled{opacity:.6;cursor:wait}
+    #reviewStatus{font-size:12px;color:var(--danger);margin:8px 0;min-height:19px}
+    #reviewStatus:empty{display:none}
+    #reviewThanks{text-align:center;padding:14px 0 2px}
+    #reviewThanks[hidden]{display:none}
+    #reviewThanks .review-thanks-icon{display:grid;place-items:center;margin:0 auto 11px;width:56px;height:56px;border-radius:19px;background:var(--green-soft);color:var(--green);font-size:24px}
+    #reviewThanks p{margin:5px 0 15px;color:var(--ink-2)}
+    #reviewThanks .button{background:var(--green);color:var(--on-green)}
+    .review-privacy{text-align:center;color:var(--muted);font-size:10.5px;margin-top:8px}
+    .review-honeypot{position:absolute;inset-inline-start:-10000px;width:1px;height:1px;overflow:hidden}
+  </style>
+</head>
+<body>
+  <div id="seoIntro" class="seo-intro">
+    <h1>دراستي — تطبيق مذاكرة لتنظيم المذاكرة للثانوية العامة والبكالوريا</h1>
+    <p>دراستي تطبيق مذاكرة عربي مجاني لتنظيم المذاكرة: موادك ودروسك، مهامك اليومية، جدول حصصك، مؤقت تركيز، وبطاقات مراجعة. معمول لطلاب الثانوية العامة والبكالوريا، وتطبيق للطلاب المصريين على الموبايل والتابلت والكمبيوتر، وبياناتك محفوظة على جهازك. خطتك تبدأ اليوم.</p>
+  </div>
+  <noscript><p style="padding:16px;font:14px Tahoma,Arial,sans-serif;color:#14322B;background:#F6F1E7">دراستي يحتاج تشغيل JavaScript في المتصفح ليعمل. شغّل JavaScript ثم أعد تحميل الصفحة.</p></noscript>
+  <style>#explainFab{position:fixed;left:14px;bottom:96px;z-index:70;display:inline-flex;align-items:center;gap:6px;
+  padding:10px 14px;border-radius:999px;background:#244f43;color:#fff;font:700 13px/1 Tahoma,Arial,sans-serif;
+  text-decoration:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}@media(min-width:900px){#explainFab{bottom:18px}}</style>
+  <a id="explainFab" href="./explain.html">▶ شاهد الشرح</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home"><img class="brand-badge" src="badge-exact.png" alt="" width="30" height="30"><span>دراستي<small>خطتك تبدأ اليوم</small></span></a>
+      <nav aria-label="القائمة الرئيسية">
+        <a class="nav-link active" href="#home" data-view="home"><span>⌂</span> الرئيسية</a>
+        <a class="nav-link" href="#subjects" data-view="subjects"><span>▤</span> المواد</a>
+        <button class="nav-add" id="navQuickAdd" type="button" aria-label="إضافة مهمة"></button>
+        <a class="nav-link" href="#tasks" data-view="tasks"><span>☑</span> المهام</a>
+        <a class="nav-link" href="#schedule" data-view="schedule"><span>◷</span> جدول اليوم</a>
+        <a class="nav-link" href="#focus" data-view="focus"><span>◌</span> التركيز</a>
+        <a class="nav-link" href="#progress" data-view="progress"><span>↗</span> تقدمي</a>
+        <a class="nav-link" href="#analysis" data-view="analysis"><span>▥</span> التحليل</a>
+        <a class="nav-link" href="#plan" data-view="plan"><span>▦</span> خطة المراجعة</a>
+        <a class="nav-link" href="#bank" data-view="bank" title="بنك أسئلة البرمجة"><span>▤</span> الأسئلة</a>
+        <a class="nav-link" href="#books" data-view="books"><span>▭</span> كتبي</a>
+        <a class="nav-link" href="#calc" data-view="calc"><span>+</span> الحاسبة</a>
+        <a class="nav-link" href="#profile" data-view="profile"><span>♙</span> ملفي الشخصي</a>
+        <a class="nav-link" href="./explain.html"><span>▶</span> شاهد الشرح</a>
+      </nav>
+      <div class="sidebar-note"><span>🌱</span><strong>خطوة صغيرة كل يوم</strong><p>تذكّر: الاستمرار أهم من الكمال.</p></div>
+      <button class="about-trigger" id="aboutButton" type="button">عن التطبيق</button>
+      <button class="profile profile-trigger" id="profileButton" type="button"><span class="avatar" id="sidebarAvatar">ط</span><span class="profile-trigger-copy"><strong id="sidebarProfileName">ملفي الشخصي</strong><small id="sidebarProfileMeta">أضف بياناتك</small></span><span class="profile-arrow">‹</span></button>
+    </aside>
+
+    <main id="home" class="main-content">
+      <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1><img class="brand-badge topbar-badge" src="badge-exact.png" alt="" width="24" height="24">دراستي</h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button"><span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button"><span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة"></button></div></header>
+
+      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light" href="#tasks" data-view="tasks">ابدأ إنجازك <span>←</span></a><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
+
+      <nav class="quick-shortcuts" aria-label="اختصارات دراستي">
+        <a class="quick-shortcut" href="#subjects" data-view="subjects"><span class="shortcut-icon shortcut-green">▤</span><strong>المواد</strong></a>
+        <a class="quick-shortcut" href="#tasks" data-view="tasks"><span class="shortcut-icon shortcut-blue">☑</span><strong>المهام</strong></a>
+        <a class="quick-shortcut" href="#schedule" data-view="schedule"><span class="shortcut-icon shortcut-sand">▦</span><strong>التقويم</strong></a>
+        <a class="quick-shortcut" href="#bank" data-view="bank"><span class="shortcut-icon shortcut-green">▤</span><strong>الأسئلة</strong></a>
+        <a class="quick-shortcut" href="#books" data-view="books"><span class="shortcut-icon shortcut-sand">▭</span><strong>كتبي</strong></a>
+        <a class="quick-shortcut" href="#progress" data-view="progress"><span class="shortcut-icon shortcut-lilac">↗</span><strong>الإحصائيات</strong></a>
+      </nav>
+
+      <section class="stats-grid" aria-label="ملخص الدراسة">
+        <article class="stat-card card"><span class="stat-icon purple">▤</span><div><span>المواد</span><strong id="subjectCount">0</strong></div><small>مواد دراسية</small></article>
+        <article class="stat-card card"><span class="stat-icon orange">☑</span><div><span>مهام متبقية</span><strong id="remainingCount">0</strong></div><small>تنتظر إنجازك</small></article>
+        <article class="stat-card card"><span class="stat-icon green">◷</span><div><span>وقت الدراسة</span><strong id="studyTime">0 <em>د</em></strong></div><small>مخطط لهذا اليوم</small></article>
+        <article class="stat-card card"><span class="stat-icon blue">✦</span><div><span>إنجاز الأسبوع</span><strong id="weeklyProgress">0<em>%</em></strong></div><small>أنت تتقدم بشكل رائع</small></article>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel card" id="tasks"><div class="section-heading"><div><p class="eyebrow">خطواتك القادمة</p><h2>مهام اليوم</h2></div><button class="text-button" id="addTask">أضف مهمة</button></div><div id="taskList" class="task-list"></div><p id="emptyTasks" class="empty-state" hidden>لا توجد مهام بعد. أضف أول مهمة وابدأ!</p></section>
+        <section class="panel card" id="schedule"><div class="section-heading"><div><p class="eyebrow">نظّم وقتك</p><h2>جدول اليوم</h2></div><span class="soft-badge">اليوم</span></div><div id="scheduleList" class="schedule-list"></div><button class="outline-button" id="addSession"> أضف جلسة دراسة</button></section>
+      </div>
+
+      <div class="content-grid bottom-grid">
+        <section class="panel card" id="subjects"><div class="section-heading"><div><p class="eyebrow">تعرف على موادك</p><h2>المواد الدراسية</h2></div><button class="text-button" id="addSubject">أضف مادة</button><button class="text-button" id="addAllSubjects" type="button">ضيف كل المواد</button></div><div id="subjectList" class="subject-list"></div><div id="emptySubjects" class="empty-invite" hidden><strong>ابدأ بموادك</strong><p>ضيف أول مادة، وبعدها الدروس والمهام والبطاقات كلها هتترتب عليها.</p><button class="button button-light" type="button" id="emptyAddSubject">أضف مادة</button></div></section>
+        <section class="panel card progress-panel" id="progress"><div class="section-heading"><div><p class="eyebrow">إنجازاتك تستحق الاحتفال</p><h2>تقدم هذا الأسبوع</h2></div><span class="progress-emoji">🌟</span></div><div class="progress-number"><strong id="progressValue">0%</strong><span>من مهامك اكتملت</span></div><div class="progress-track"><div id="progressBar"></div></div><p class="progress-caption" id="progressCaption">كل مهمة تنجزها تقرّبك من هدفك.</p><div class="week-days" id="weekDays"></div></section>
+      </div>
+      <section class="profile-section card" id="profile">
+        <div class="section-heading"><div><p class="eyebrow">مساحتك الخاصة</p><h2>ملفي الشخصي</h2></div><button class="text-button" id="editProfileButton" type="button">✎ تعديل البيانات</button></div>
+        <div class="profile-overview"><div class="profile-avatar-large" id="profileAvatar">؟</div><div><p class="eyebrow">أهلًا بك في دراستي</p><h3 id="profileDisplayName">أضف اسمك من تعديل البيانات</h3><p id="profileIntro">خصص ملفك الدراسي لتتابع رحلتك التعليمية.</p></div></div>
+        <div class="profile-details"><div><span>المرحلة الدراسية</span><strong id="profileStageDisplay">لم تُحدد بعد</strong></div><div><span>المدرسة</span><strong id="profileSchoolDisplay">لم تُضف بعد</strong></div></div>
+        <p class="profile-sync-note" id="profileSyncNote">تُحفظ بيانات الملف مع حسابك وتظهر على أجهزتك بعد تسجيل الدخول.</p>
+      </section>
+      <footer>صُنع بحب لرحلتك الدراسية <span>♥</span><p style="margin:6px 0 0">جرّب كمان <a href="https://a05629094-cloud.github.io/wird/" style="color:#244f43;font-weight:700;text-decoration:underline">وِرد: مصحف وسبحة وأذكار ومواقيت الصلاة</a></p></footer>
+    </main>
+  </div>
+
+  <dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-header"><div><p class="eyebrow">دراستي</p><h2>تعديل الملف الشخصي</h2></div><button class="close-button" value="cancel" formnovalidate aria-label="إغلاق">×</button></div><div class="profile-image-picker"><div id="profileImagePreview" class="profile-image-preview">ط</div><div class="profile-image-controls"><label>اختار صورة للبروفايل<input id="profileImageInput" type="file" accept="image/*"></label><div class="avatar-actions"><span id="avatarFileHint">اختر صورة من جهازك</span><button class="text-button" type="button" id="removeProfileImage">إزالة الصورة</button></div></div></div><label>الاسم<input id="profileNameInput" type="text" maxlength="60" required placeholder="اكتب اسمك"></label><label>المرحلة الدراسية<input id="profileStageInput" type="text" maxlength="60" placeholder="مثال: الصف الثالث الثانوي"></label><label>المدرسة (اختياري)<input id="profileSchoolInput" type="text" maxlength="80" placeholder="اسم المدرسة"></label><div class="dialog-actions"><button class="button button-primary" id="saveProfileButton" value="default">حفظ الملف</button><button class="button button-plain" type="button" id="cancelProfileButton">إلغاء</button></div></form></dialog>
+  <dialog id="welcomeDialog" class="welcome-dialog" aria-labelledby="welcomeTitle"><button class="welcome-close" id="closeWelcome" type="button" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button><div class="welcome-decoration" aria-hidden="true">✦</div><p class="eyebrow">أهلًا وسهلًا</p><h2 id="welcomeTitle">مرحبًا بك في دراستي</h2><p class="welcome-author"><img class="credit-badge" src="badge-exact.png" alt="شعار دراستي" width="44" height="44"><strong id="appCredit">صانع التطبيق: علي أحمد</strong></p></dialog>
+  <dialog id="accountDialog"><form method="dialog" id="accountForm"><div class="dialog-header"><div><p class="eyebrow">حساب دراستي</p><h2>دخول ومزامنة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div><p class="account-copy">أنشئ حسابًا أو سجّل الدخول بنفس البريد على أجهزتك لمزامنة مهامك وموادك.</p><label>البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label><label>كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="6 أحرف على الأقل"></label><p id="authMessage" class="auth-message" role="status"></p><div class="dialog-actions"><button class="button button-primary" id="signInButton" type="button">تسجيل الدخول</button><button class="button button-plain" id="signUpButton" type="button">إنشاء حساب</button></div><button id="forgotAppPassword" class="text-button" type="button">نسيت كلمة السر؟</button><button class="text-button signout-button" id="signOutButton" type="button" hidden>تسجيل الخروج</button><p id="syncStatus" class="sync-status">الحفظ على هذا الجهاز فقط إلى أن يتم إعداد المزامنة.</p></form></dialog>
+  <dialog id="passwordRecoveryDialog" aria-labelledby="passwordRecoveryTitle">
+    <div class="dialog-header"><div><p class="eyebrow">حساب دراستي</p><h2 id="passwordRecoveryTitle">اختار كلمة سر جديدة</h2></div><form method="dialog"><button class="close-button" type="submit" aria-label="إغلاق">×</button></form></div>
+    <form id="passwordRecoveryForm">
+      <label>كلمة السر الجديدة<input name="newPassword" type="password" autocomplete="new-password" required></label>
+      <label>اكتب كلمة السر تاني<input name="confirmPassword" type="password" autocomplete="new-password" required></label>
+      <p id="passwordRecoveryStatus" class="auth-message" role="status"></p>
+      <div class="dialog-actions"><button id="saveRecoveryPassword" class="button" type="submit">احفظ كلمة السر</button></div>
+    </form>
+  </dialog>
+  <dialog id="formDialog"><form method="dialog" id="entryForm"><div class="dialog-header"><div><p class="eyebrow" id="formEyebrow">خطوة جديدة</p><h2 id="formTitle">أضف مهمة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div><label id="nameLabel">اسم المهمة<input id="entryName" required maxlength="60" placeholder="مثال: مراجعة درس الكسور"></label><label id="detailLabel">المادة<select id="entrySubject"></select></label><label id="timeLabel" hidden>الوقت<input id="entryTime" type="time" value="16:00"></label><label id="durationLabel" hidden>مدة الجلسة بالدقائق<input id="entryDuration" type="number" min="10" max="240" value="30"></label><div class="dialog-actions"><button class="button button-primary" id="saveEntry" value="default">حفظ</button><button class="button button-plain" value="cancel">إلغاء</button></div></form></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script async src="supabase-js.js?v=20261219icon" onload="window.dispatchEvent(new Event('derasaty-supabase-ready'))"></script>
+  <script src="supabase-config.js"></script>
+  <script src="offline.js?v=20261219icon"></script>
+  <script src="app.js?v=20261219books"></script>
+<script src="dialog-fix.js?v=20261220close"></script>
+<script src="page-navigation.js?v=20261219icon"></script>
+<script src="mockup-pages.js?v=20261219icon"></script>
+<script src="icons.js?v=20261219icon"></script>
+<script src="theme.js?v=20261219icon"></script>
+<script src="themes.js?v=20261219icon"></script>
+<script src="features.js?v=20261219icon"></script>
+<script src="features2.js?v=20261219icon"></script>
+<script src="features3.js?v=20261219icon"></script>
+<script src="features4.js?v=20261219avatar"></script>
+<script src="features5.js?v=20261219icon"></script>
+<script src="features6.js?v=20261219icon"></script>
+<script src="features7.js?v=20261219icon"></script>
+<script src="features8.js?v=20261219icon"></script>
+<script src="features9.js?v=20261219icon"></script>
+<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><button class="close-button" id="closeAbout" type="button" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button><h2 id="aboutTitle">دراستي</h2><p class="about-line">منظّم مذاكرة عربي: موادك ودروسك، مهامك، جدولك، مؤقت تركيز، وبطاقات مراجعة.</p><p class="credit-line"><img class="credit-badge" src="badge-exact.png" alt="" width="34" height="34"><strong id="aboutCredit">صانع التطبيق: علي أحمد</strong></p><p class="about-version">نسخة ٢ · يعمل بدون حساب، وبياناتك محفوظة على جهازك.</p></dialog>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <div class="dialog-header">
+      <div><p class="eyebrow">دراستي</p><h2 id="reviewTitle">رأيك يفرق معانا</h2><p class="review-copy">إيه اللي عجبك؟ وإيه اللي نقدر نحسّنه؟</p></div>
+      <form method="dialog"><button type="submit" class="close-button" aria-label="إغلاق التقييم" autofocus>×</button></form>
+    </div>
+    <form id="reviewForm" data-endpoint="https://script.google.com/macros/s/AKfycbxpx5boWmmTgP_7I-oIGKbFh8ObXKttAk-3zozNr-tniamvbGJN4qoeY6QxkguQk7Rqyg/exec" autocomplete="off">
+      <fieldset class="review-rating">
+        <legend>تدي دراستي كام نجمة؟</legend>
+        <div class="review-stars">
+            <label class="review-star"><input type="radio" name="rating" value="1" aria-label="نجمة واحدة" required><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="2" aria-label="نجمتين"><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="3" aria-label="٣ نجوم"><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="4" aria-label="٤ نجوم"><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="5" aria-label="٥ نجوم"><span aria-hidden="true">☆</span></label>
+        </div>
+        <p class="review-selected" id="reviewSelected">اختار من ١ لـ٥ نجوم</p>
+      </fieldset>
+      <label>اسمك (اختياري)<input type="text" name="name" maxlength="80" placeholder="اكتب اسمك لو حابب"></label>
+      <label>رأيك في التطبيق<textarea name="comment" maxlength="1200" required placeholder="اكتب رأيك أو اقتراحك هنا"></textarea></label>
+      <div class="review-honeypot" aria-hidden="true"><label>اتركه فاضي<input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+      <p id="reviewStatus" role="status"></p>
+      <button id="reviewSubmit" class="button" type="submit">إرسال التقييم</button>
+      <p class="review-privacy">تقييمك بيظهر لصاحب دراستي بس. بلاش تكتب بيانات شخصية.</p>
+    </form>
+    <section id="reviewThanks" aria-live="polite" hidden>
+      <div class="review-thanks-icon" aria-hidden="true">✓</div>
+      <h3 id="reviewThanksTitle" tabindex="-1">شكرًا على رأيك!</h3>
+      <p>تقييمك اتسجّل ووصل لصاحب دراستي.</p>
+      <form method="dialog"><button type="submit" class="button">تمام</button></form>
+    </section>
+  </dialog>
+  <script>
+    (()=>{
+      const dialog=document.getElementById('reviewDialog');
+      const form=document.getElementById('reviewForm');
+      const submit=document.getElementById('reviewSubmit');
+      const status=document.getElementById('reviewStatus');
+      const thanks=document.getElementById('reviewThanks');
+      const stars=[...form.querySelectorAll('.review-star')];
+      document.getElementById('reviewButton').addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+      form.addEventListener('change',event=>{
+        if(event.target.name!=='rating')return;
+        const selected=Number(event.target.value);
+        stars.forEach((star,index)=>{star.lastElementChild.textContent=index<selected?'★':'☆';});
+        document.getElementById('reviewSelected').textContent=event.target.getAttribute('aria-label');
+      });
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        if(submit.disabled)return;
+        status.textContent='';
+        if(!form.elements.comment.value.trim()){
+          status.textContent='اكتب رأيك قبل ما تبعت التقييم.';
+          form.elements.comment.focus();
+          return;
+        }
+        if(!navigator.onLine){status.textContent='مفيش إنترنت دلوقتي. تقييمك لسه هنا، جرّب تاني لما النت يرجع.';return;}
+        submit.disabled=true;
+        submit.textContent='جاري الإرسال…';
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),15000);
+        try{
+          const response=await fetch(form.dataset.endpoint,{
+            method:'POST',body:new URLSearchParams(new FormData(form)),credentials:'omit',signal:controller.signal
+          });
+          if(!response.ok)throw new Error('unconfirmed');
+          const receipt=await response.json();
+          if(receipt.ok!==true||receipt.status!=='received')throw new Error('unconfirmed');
+          form.reset();
+          form.hidden=true;
+          thanks.hidden=false;
+          if(dialog.open)document.getElementById('reviewThanksTitle').focus();
+        }catch(error){
+          status.textContent='مقدرناش نتأكد إن تقييمك وصل. كلامك لسه هنا، ممكن تجرّب تاني بعد شوية.';
+        }finally{
+          clearTimeout(timeout);
+          submit.disabled=false;
+          submit.textContent='إرسال التقييم';
+        }
+      });
+    })();
+  </script>
+  <style>
+    #ownerMessageSlot{grid-column:1/-1}
+    #ownerMessageSlot[hidden],#ownerSendButton[hidden]{display:none!important}
+    #ownerSendButton{min-height:44px;padding:8px 13px;background:var(--card);color:var(--green);font-size:12px;border:1px solid var(--green-line);border-radius:14px}
+    .owner-message{position:relative;margin:10px 0 14px;padding:13px 13px 14px;display:grid;grid-template-columns:42px minmax(0,1fr) 32px;align-items:start;gap:10px;border-radius:21px;border:1px solid var(--green-line);background:var(--card);box-shadow:var(--shadow-sm);color:var(--ink);text-align:start}
+    .owner-message-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--green-soft);color:var(--green)}
+    .owner-message-kicker{color:var(--green-2);font-size:10.5px;font-weight:800;line-height:1.5}
+    .owner-message h2{font-size:15px;margin:2px 0 3px;line-height:1.5;overflow-wrap:anywhere}
+    .owner-message p:last-child{font-size:11.5px;color:var(--ink-2);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    .owner-message .owner-message-close{padding:0;border:1px solid var(--line);border-radius:11px;width:32px;height:32px;display:grid;place-items:center;background:var(--card-2);color:var(--ink-2);font-size:18px;cursor:pointer}
+    #ownerSendDialog .owner-recipient-search{display:flex;gap:8px;align-items:end}
+    #ownerSendDialog .owner-recipient-search label{flex:1;min-width:0}
+    #ownerSendDialog .owner-recipient-search button{min-height:42px;margin-bottom:12px}
+    #ownerSendDialog .owner-broadcast{display:flex;gap:7px;align-items:center}
+    #ownerSendDialog .owner-broadcast input{width:auto}
+    #ownerSendStatus{font-size:12px;margin-top:8px;color:var(--ink-2)}
+    #ownerSubmitCard{background:var(--green);color:var(--on-green);width:100%;min-height:44px}
+  </style>
+  <div id="ownerMessageSlot" hidden></div>
+  <template id="ownerMessageTemplate">
+    <aside class="owner-message" dir="rtl" aria-labelledby="ownerMessageCardTitle">
+      <span class="owner-message-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+      <div><p class="owner-message-kicker">رسالة من صاحب دراستي</p><h2 id="ownerMessageCardTitle" data-card-title></h2><p data-card-body></p></div>
+      <button type="button" class="owner-message-close" data-card-close aria-label="إغلاق الرسالة">×</button>
+    </aside>
+  </template>
+  <dialog id="ownerSendDialog" aria-labelledby="ownerSendTitle">
+    <div class="dialog-header"><div><p class="eyebrow">لصاحب دراستي فقط</p><h2 id="ownerSendTitle">إرسال رسالة للمستخدمين</h2></div><form method="dialog"><button type="submit" class="close-button" aria-label="إغلاق">×</button></form></div>
+    <form id="ownerSendForm">
+      <div class="owner-recipient-search"><label>دوّر بالإيميل<input id="ownerRecipientSearch" type="search" maxlength="100" placeholder="جزء من بريد المستخدم" dir="auto"></label><button id="ownerFindRecipient" class="button" type="button">بحث</button></div>
+      <label>المستلم<select id="ownerRecipient"><option value="">اختار مستخدم</option></select></label>
+      <label class="owner-broadcast"><input id="ownerBroadcast" type="checkbox"> إرسال للكل بدل مستخدم واحد</label>
+      <label>عنوان الكارت<input name="cardTitle" required maxlength="100" placeholder="العنوان"></label>
+      <label>الرسالة<textarea name="cardBody" required maxlength="1000" placeholder="اكتب رسالتك"></textarea></label>
+      <label>آخر يوم لظهور الرسالة (اختياري)<input name="expires" type="date"></label>
+      <button id="ownerSubmitCard" class="button" type="submit">إرسال الكارت</button>
+      <p id="ownerSendStatus" role="status"></p>
+    </form>
+  </dialog>
+  <script src="owner-cards.js?v=20261219card"></script>
+  <script src="books.js?v=20261220reader"></script>
+  <script src="features11.js?v=20261220notes"></script>
+  <script src="auth-lamp.js?v=20261220lamp"></script>
+
+  <script id="dsWavesLoader">
+  /* دراستي — محمّل أدوات دراسي الجديدة */
+  (function () {
+    var waves = ["wave01", "wave02", "wave03", "wave04", "wave05", "wave06", "wave07", "wave08", "wave09", "wave10", "wave11", "wave12", "wave13", "wave14", "wave15", "wave16", "wave17", "wave18", "wave19"];
+    waves.forEach(function (name) {
+      var s = document.createElement('script');
+      s.src = './' + name + '.js?t=' + Date.now();
+      s.async = false;
+      s.onerror = function () { /* الموجة لسه ما اتنزلتش */ };
+      document.body.appendChild(s);
+    });
+  })();
+  </script>
+</body>
+</html>
