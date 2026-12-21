@@ -2,7 +2,7 @@
   "id": "./",
   "name": "دراستي",
   "short_name": "دراستي",
-  "description": "مساحتك لتنظيم الدراسة",
+  "description": "تطبيق مذاكرة لتنظيم المذاكرة للثانوية العامة والبكالوريا",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -15,4 +15,3 @@
     { "src": "./darasty-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
-
