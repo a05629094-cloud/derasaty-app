@@ -83,6 +83,28 @@
     .review-privacy{text-align:center;color:var(--muted);font-size:10.5px;margin-top:8px}
     .review-honeypot{position:absolute;inset-inline-start:-10000px;width:1px;height:1px;overflow:hidden}
   </style>
+<style id="startPlaneStyles">
+/* ===== دراستي — زرار «ابدأ الآن» بطيارة تتسحب ===== */
+#heroPanel #startPlaneBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:252px;max-width:100%;height:54px;padding:6px;border:0;border-radius:17px;overflow:hidden;background:var(--peach,#f3d9b5);color:var(--peach-ink,#244f43);text-decoration:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 26px #102c2342;isolation:isolate;cursor:pointer;transition:box-shadow .22s ease}
+#heroPanel #startPlaneBtn:hover{filter:none;transform:none;box-shadow:0 12px 30px #102c2352}
+#heroPanel #startPlaneBtn:focus-visible{outline:3px solid #ffd79b;outline-offset:3px}
+#heroPanel #startPlaneBtn .sp-track{position:absolute;inset:5px;border-radius:13px;background:#00000014;box-shadow:inset 0 1px 3px #0000001f;overflow:hidden;pointer-events:none}
+#heroPanel #startPlaneBtn .sp-fill{position:absolute;top:0;bottom:0;right:0;width:0;background:linear-gradient(90deg,#ffc477,#ffdca8);opacity:.9;pointer-events:none}
+#heroPanel #startPlaneBtn .sp-label{position:relative;z-index:1;padding:0 46px;font-weight:800;font-size:14.5px;letter-spacing:.2px;white-space:nowrap;color:var(--peach-ink,#244f43);transition:opacity .12s linear}
+#heroPanel #startPlaneBtn .sp-knob{position:absolute;top:50%;right:5px;z-index:2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#ffffff,#eef4f1);color:#1f4a3c;box-shadow:0 4px 12px #0a231c47,inset 0 -1px 0 #00000012;transform:translateY(-50%);cursor:grab;will-change:transform}
+#heroPanel #startPlaneBtn .sp-knob svg{width:23px;height:23px;display:block;transform:rotate(-90deg);pointer-events:none}
+#heroPanel #startPlaneBtn.is-dragging .sp-knob{cursor:grabbing;box-shadow:0 8px 20px #0a231c5c}
+@media (max-width:480px){#heroPanel #startPlaneBtn{width:100%;max-width:290px}}
+@media (prefers-reduced-motion:reduce){#heroPanel #startPlaneBtn{transition:none}}
+
+/* طبقة الطيران والدخان */
+#planeFlight{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;isolation:isolate}
+#planeFlight .pf-veil{position:absolute;inset:0;z-index:1;opacity:0;background:radial-gradient(circle at 40% 44%,#f6faf8 0%,#e2eae7 46%,#c4d1cd 100%)}
+#planeFlight .pf-puff{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(circle at 44% 42%,#ffffff 0%,#f2f6f4 32%,#d3ddd9 58%,#b9c7c2 78%,#b9c7c200 88%);transform:translate(-50%,-50%);will-change:transform,opacity;opacity:0;pointer-events:none}
+#planeFlight .pf-plane{position:absolute;z-index:3;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#ffd9ab,#efb377);color:#173a2e;box-shadow:0 0 0 2px #173a2e33,0 12px 28px #0a231c66;will-change:transform}
+#planeFlight .pf-plane svg{width:58%;height:58%;display:block;transform:rotate(-90deg)}
+
+</style>
 </head>
 <body>
   <div id="seoIntro" class="seo-intro">
@@ -116,7 +138,7 @@
     <main id="home" class="main-content">
       <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1><img class="brand-badge topbar-badge" src="badge-exact.png" alt="" width="24" height="24">دراستي</h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button"><span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button"><span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة"></button></div></header>
 
-      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light" href="#tasks" data-view="tasks">ابدأ إنجازك <span>←</span></a><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
+      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light start-plane" id="startPlaneBtn" href="#tasks" draggable="false" aria-label="ابدأ الآن — اسحب الطيارة لآخر الزرار أو دوس عليها"><span class="sp-track" aria-hidden="true"><span class="sp-fill" id="startPlaneFill"></span></span><span class="sp-label" id="startPlaneLabel">ابدأ الآن</span><span class="sp-knob" id="startPlaneKnob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></a><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
 
       <nav class="quick-shortcuts" aria-label="اختصارات دراستي">
         <a class="quick-shortcut" href="#subjects" data-view="subjects"><span class="shortcut-icon shortcut-green">▤</span><strong>المواد</strong></a>
@@ -328,5 +350,282 @@
   </script>
 <script src="./install-app.js?v=1" data-app="دراستي" data-accent="#244f43" data-accent-ink="#ffffff" data-mount=".topbar" data-where="after"></script>
 <script src="./migrate-banner.js?v=1" defer></script>
+<script id="startPlaneScript">
+/* ===== دراستي — زرار «ابدأ الآن»: اسحب الطيارة لآخر الزرار، تطير، الشاشة تتملي دخان، وبعدها صفحة المهام ===== */
+(function () {
+  'use strict';
+  var btn = document.getElementById('startPlaneBtn');
+  if (!btn) return;
+  var knob = document.getElementById('startPlaneKnob');
+  var label = document.getElementById('startPlaneLabel');
+  var fill = document.getElementById('startPlaneFill');
+  if (!knob || !label || !fill) return;
+
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(mq && mq.matches); }
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  var PLANE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+
+  /* صفحة المهام: نفس مسار التطبيق (زرار التنقل) ولو مش موجود نروح للهاش */
+  function goTasks() {
+    try {
+      var nav = document.querySelector('.nav-link[data-view="tasks"]') || document.querySelector('[data-view="tasks"]');
+      if (nav) { nav.click(); return; }
+    } catch (e) {}
+    try { location.hash = '#tasks'; } catch (e) {}
+    var target = document.getElementById('tasks');
+    if (target && target.scrollIntoView) { try { target.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  }
+
+  var layer = null;
+  function getLayer() {
+    if (layer && layer.parentNode) return layer;
+    layer = document.createElement('div');
+    layer.id = 'planeFlight';
+    var veil = document.createElement('div');
+    veil.className = 'pf-veil';
+    layer.appendChild(veil);
+    document.body.appendChild(layer);
+    return layer;
+  }
+  function dropLayer() {
+    if (layer && layer.parentNode) layer.remove();
+    layer = null;
+  }
+
+  /* جزيء دخان واحد: بيتولد صغير، بيكبر وبيخف */
+  function puff(host, x, y, size, o) {
+    o = o || {};
+    var el = document.createElement('div');
+    el.className = 'pf-puff';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    var alpha = o.alpha == null ? 0.55 : o.alpha;
+    var grow = o.grow == null ? 3 : o.grow;
+    var dur = o.dur == null ? 620 : o.dur;
+    var dx = o.dx || 0;
+    var dy = o.dy || 0;
+    host.appendChild(el);
+    if (!el.animate) { setTimeout(function () { if (el.parentNode) el.remove(); }, dur); return; }
+    var anim = el.animate([
+      { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(.85)', opacity: alpha, offset: 0.22 },
+      { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(' + grow + ')', opacity: 0 }
+    ], { duration: dur, easing: 'cubic-bezier(.16,.62,.28,1)' });
+    anim.onfinish = function () { if (el.parentNode) el.remove(); };
+  }
+
+  var flying = false, suppressClick = false, drag = null, rafId = 0;
+
+  function resetKnob() {
+    knob.style.transition = '';
+    knob.style.transform = 'translateY(-50%)';
+    fill.style.transition = '';
+    fill.style.width = '0%';
+    label.style.transition = '';
+    label.style.opacity = '1';
+  }
+
+  /* ===== الانطلاق ===== */
+  function launch() {
+    if (flying) return;
+    if (reduced()) { goTasks(); return; }
+    flying = true;
+    var rect = knob.getBoundingClientRect();
+    var navigated = false;
+    function nav() { if (navigated) return; navigated = true; goTasks(); }
+    var safety = setTimeout(nav, 2600);
+
+    var host = null;
+    try {
+      if (!window.Element || !Element.prototype.animate) { clearTimeout(safety); nav(); flying = false; return; }
+      host = getLayer();
+      var plane = document.createElement('div');
+      plane.className = 'pf-plane';
+      plane.style.left = rect.left + 'px';
+      plane.style.top = rect.top + 'px';
+      plane.style.width = rect.width + 'px';
+      plane.style.height = rect.height + 'px';
+      plane.innerHTML = PLANE;
+      host.appendChild(plane);
+      knob.style.visibility = 'hidden';
+      btn.classList.remove('is-dragging');
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+
+      var vw = window.innerWidth || document.documentElement.clientWidth;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var endX = -(rect.left + rect.width * 0.5 + 80);
+      var endY = -(rect.top + rect.height + 300);
+      var dur = 700;
+
+      /* الطيارة: شدّ صغير لورا (anticipation) وبعدها تسارع حقيقي وتطير على الشاشة كلها */
+      plane.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(.5,0,.75,.6)' },
+        { transform: 'translate(15px,4px) rotate(4deg) scale(.96)', offset: 0.1, easing: 'cubic-bezier(.3,.05,.4,1)' },
+        { transform: 'translate(' + (endX * 0.42) + 'px,' + (endY * 0.34) + 'px) rotate(-10deg) scale(1.85)', offset: 0.5, easing: 'cubic-bezier(.26,.62,.4,1)' },
+        { transform: 'translate(' + endX + 'px,' + endY + 'px) rotate(-18deg) scale(3.3)', offset: 1 }
+      ], { duration: dur, fill: 'forwards' });
+
+      var t0 = now(), lastPuff = 0, curtain = false, burst = 0;
+      (function frame() {
+        var t = now() - t0;
+        var r = plane.getBoundingClientRect();
+        /* دخان العوادم: بيطلع من ورا الطيارة طول الطيران */
+        if (t - lastPuff > 18 && r.right > -40 && t < dur) {
+          lastPuff = t;
+          puff(host, r.right - r.width * 0.14, r.top + r.height * 0.58 + (Math.random() * 14 - 7), 18 + Math.random() * 12, {
+            alpha: 0.72, grow: 3.2 + Math.random() * 1.4, dur: 780 + Math.random() * 240,
+            dx: 24 + Math.random() * 40, dy: -6 - Math.random() * 26
+          });
+        }
+        if (burst < 3 && t > 70 && t < 240) {
+          burst++;
+          puff(host, r.right - 2, r.top + r.height * 0.6, 26 + Math.random() * 10, {
+            alpha: 0.8, grow: 3.6, dur: 820, dx: 34 + Math.random() * 26, dy: 2 - Math.random() * 18
+          });
+        }
+        /* الدخان بيغطي الشاشة بعد ما الطيارة تكون قطعت نص الطريق */
+        if (!curtain && t > dur * 0.62) {
+          curtain = true;
+          var veil = host.querySelector('.pf-veil');
+          if (veil && veil.animate) veil.animate([{ opacity: 0 }, { opacity: 0.9 }], { duration: 880, easing: 'cubic-bezier(.32,.58,.22,1)', fill: 'forwards' });
+          var cols = 4, rows = 3, i;
+          for (i = 0; i < cols * rows; i++) {
+            var cx = ((i % cols) + 0.5) / cols * vw + (Math.random() * 100 - 50);
+            var cy = (0.45 + (Math.floor(i / cols) + 0.5) / rows * 0.62) * vh + (Math.random() * 90 - 45);
+            puff(host, cx, cy, 120 + Math.random() * 90, {
+              alpha: 0.88, grow: 2.9 + Math.random() * 0.8, dur: 1000 + Math.random() * 240,
+              dx: Math.random() * 40 - 20, dy: -(60 + Math.random() * 130)
+            });
+          }
+        }
+        if (t < dur + 420) requestAnimationFrame(frame);
+      })();
+
+      setTimeout(nav, dur + 620);
+      setTimeout(function () {
+        try {
+          if (host.animate) host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+        } catch (e) {}
+        setTimeout(function () {
+          dropLayer();
+          knob.style.visibility = '';
+          resetKnob();
+          flying = false;
+        }, 340);
+      }, dur + 690);
+    } catch (err) {
+      clearTimeout(safety);
+      dropLayer();
+      knob.style.visibility = '';
+      resetKnob();
+      flying = false;
+      setTimeout(nav, 60);
+    }
+  }
+
+  /* ===== السحب ===== */
+  function startLoop() {
+    if (rafId) return;
+    (function step() {
+      rafId = 0;
+      if (!drag) return;
+      drag.offset += (drag.target - drag.offset) * 0.32;
+      if (Math.abs(drag.target - drag.offset) < 0.3) drag.offset = drag.target;
+      var p = drag.travel > 0 ? drag.offset / drag.travel : 0;
+      knob.style.transform = 'translateY(-50%) translateX(' + (-drag.offset) + 'px)';
+      fill.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
+      label.style.opacity = String(Math.max(0.1, 1 - p * 1.75));
+      var t = now();
+      if (drag.offset > 10 && t - drag.lastPuff > 70) {
+        drag.lastPuff = t;
+        puff(getLayer(), drag.baseRight - 10 - drag.offset, drag.centerY + (Math.random() * 12 - 6), 12 + Math.random() * 10, {
+          alpha: 0.5, grow: 3, dur: 600, dx: 18 + Math.random() * 20, dy: -12
+        });
+      }
+      if (!drag.launched && drag.travel > 0 && drag.offset >= drag.travel - 0.6) {
+        drag.launched = true;
+        var d = drag;
+        drag = null;
+        knob.style.transform = 'translateY(-50%) translateX(' + (-d.travel) + 'px)';
+        fill.style.width = '100%';
+        label.style.opacity = '0.1';
+        launch();
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    })();
+  }
+
+  function onDown(e) {
+    if (flying || drag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (reduced()) return;
+    var br = btn.getBoundingClientRect();
+    var kr = knob.getBoundingClientRect();
+    drag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      baseRight: kr.right,
+      centerY: kr.top + kr.height / 2,
+      travel: Math.max(30, br.width - 10 - kr.width),
+      offset: 0, target: 0, moved: 0, launched: false, lastPuff: 0
+    };
+    btn.classList.add('is-dragging');
+    try { knob.setPointerCapture(e.pointerId); } catch (err) {}
+    if (e.cancelable) e.preventDefault();
+    startLoop();
+  }
+
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = drag.startX - e.clientX;
+    var dy = e.clientY - drag.startY;
+    drag.moved = Math.max(drag.moved, Math.abs(dx), Math.abs(dy));
+    drag.target = Math.max(0, Math.min(drag.travel, dx));
+  }
+
+  function endDrag(e, cancelled) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag;
+    drag = null;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    btn.classList.remove('is-dragging');
+    if (d.launched) return;
+    if (!cancelled && d.moved < 6) { resetKnob(); launch(); return; }
+    suppressClick = true;
+    var p = d.travel > 0 ? d.offset / d.travel : 0;
+    var rawP = d.travel > 0 ? d.target / d.travel : 0;
+    if (!cancelled && (p >= 0.9 || rawP >= 0.98)) { launch(); return; }
+    knob.style.transition = 'transform .36s cubic-bezier(.34,1.3,.64,1)';
+    fill.style.transition = 'width .36s cubic-bezier(.34,1.3,.64,1)';
+    label.style.transition = 'opacity .26s ease-out';
+    knob.style.transform = 'translateY(-50%)';
+    fill.style.width = '0%';
+    label.style.opacity = '1';
+    setTimeout(function () {
+      resetKnob();
+      if (!flying) dropLayer();
+    }, 400);
+  }
+
+  btn.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  window.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+  btn.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (suppressClick) { suppressClick = false; return; }
+    if (flying) return;
+    if (reduced()) { goTasks(); return; }
+    launch();
+  });
+})();
+
+</script>
 </body>
 </html>
