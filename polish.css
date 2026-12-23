@@ -103,7 +103,7 @@ dialog::backdrop{animation:ds-fade .18s ease-out}
 
 
 /* ---------- 8) شعار الصانع وسطر الإسناد ---------- */
-.creator-badge{border-radius:50%;box-shadow:0 3px 10px rgba(31,58,47,.18);background:#14222e;object-fit:cover}
+.credit-badge{border-radius:50%;box-shadow:0 3px 10px rgba(31,58,47,.18);background:#14222e;object-fit:cover}
 footer{display:flex;flex-direction:column;align-items:center;gap:6px}
 .footer-credit{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--ink-2)}
 .footer-emblem{border-radius:50%;display:block;object-fit:cover;background:#14222e;box-shadow:0 2px 8px rgba(31,58,47,.16)}
