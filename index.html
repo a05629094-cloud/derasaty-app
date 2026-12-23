@@ -123,7 +123,7 @@
 #planeFlight canvas.pf-smoke{position:fixed;inset:0;z-index:2;pointer-events:none}
 
 /* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
-#plane3dStage{position:fixed;left:0;top:0;width:108px;height:80px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
+#plane3dStage{position:fixed;left:0;top:0;width:132px;height:98px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
 #plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #plane3dStage .sp-shadow{position:absolute;left:20%;right:20%;bottom:16%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
 #heroPanel #startPlaneBtn .sp-knob svg{transform:none}
@@ -490,7 +490,7 @@
     return mesh(pos, idx, color, opt);
   }
 
-  var BODY = [0.905, 0.680, 0.235], WING = [0.955, 0.940, 0.900], ACCENT = [0.815, 0.575, 0.145],
+  var BODY = [0.925, 0.700, 0.225], WING = [1.0, 0.995, 0.975], ACCENT = [0.815, 0.575, 0.145],
     GLASS = [0.075, 0.105, 0.115], METAL = [0.760, 0.775, 0.760], DARK = [0.16, 0.185, 0.180];
 
   function buildPlane() {
@@ -501,17 +501,17 @@
     parts.push(lathe([[0.88, 0.0], [0.84, 0.066], [0.74, 0.108], [0.58, 0.124], [0.44, 0.120], [0.38, 0.0]], 26, GLASS, { spec: 2.0, shine: 120 }));
     /* أجنحة مكتسحة للخلف مع dihedral خفيف */
     var wingMap = function (x, z, w) { return [x, w + Math.abs(x) * 0.085, z]; };
-    var wing = [[0.05, 0.42], [1.12, -0.22], [1.12, -0.52], [0.05, -0.26]];
+    var wing = [[0.06, 0.34], [1.16, -0.42], [1.16, -0.66], [0.06, -0.26]];
     var wingL = wing.map(function (p) { return [-p[0], p[1]]; });
-    parts.push(slab(wing, 0.060, wingMap, WING, { spec: 0.9, shine: 60 }));
-    parts.push(slab(wingL, 0.060, wingMap, WING, { spec: 0.9, shine: 60 }));
+    parts.push(slab(wing, 0.058, wingMap, WING, { spec: 0.9, shine: 60 }));
+    parts.push(slab(wingL, 0.058, wingMap, WING, { spec: 0.9, shine: 60 }));
     /* ذيل رأسي ذهبي */
-    parts.push(slab([[-0.78, 0.06], [-1.02, 0.52], [-1.20, 0.52], [-1.16, 0.04]], 0.055, function (z, y, w) { return [w, y, z]; }, WING, { spec: 1.0, shine: 64 }));
+    parts.push(slab([[-0.92, 0.05], [-1.06, 0.34], [-1.24, 0.32], [-1.20, 0.03]], 0.046, function (z, y, w) { return [w, y, z]; }, WING, { spec: 1.4, shine: 80 }));
     /* موازنات أفقية */
-    var stab = [[0.0, -0.86], [0.40, -0.99], [0.40, -1.12], [0.0, -1.01]];
+    var stab = [[0.0, -0.88], [0.34, -1.00], [0.34, -1.10], [0.0, -1.02]];
     var stabL = stab.map(function (p) { return [-p[0], p[1]]; });
-    parts.push(slab(stab, 0.052, wingMap, WING, { spec: 0.8, shine: 50 }));
-    parts.push(slab(stabL, 0.052, wingMap, WING, { spec: 0.8, shine: 50 }));
+    parts.push(slab(stab, 0.044, wingMap, WING, { spec: 0.8, shine: 50 }));
+    parts.push(slab(stabL, 0.044, wingMap, WING, { spec: 0.8, shine: 50 }));
     /* عجلات صغيرة تحت البدن — الطيارة واقفة على الزرار بعجلها */
     [-0.40, 0.34].forEach(function (z) {
       parts.push(lathe([[z + 0.055, 0.0], [z + 0.050, 0.034], [z + 0.020, 0.046], [z - 0.020, 0.046], [z - 0.050, 0.034], [z - 0.055, 0.0]], 14, DARK, { spec: 0.7, shine: 40, offset: [0, -0.150] }));
@@ -523,7 +523,7 @@
 
   /* ================= الشيدر ================= */
   var VS = 'attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNM;varying vec3 vN;varying vec3 vP;void main(){vN=uNM*aNrm;vP=(uModel*vec4(aPos,1.0)).xyz;gl_Position=uMVP*vec4(aPos,1.0);}';
-  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uEye;uniform float uSpec;uniform float uShine;void main(){vec3 N=normalize(vN);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vP);float d=max(dot(N,L),0.0);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.0),uShine)*uSpec;float rim=pow(1.0-max(dot(N,V),0.0),2.6);vec3 sky=mix(vec3(0.42,0.47,0.46),vec3(0.99,1.0,0.99),clamp(N.y*0.5+0.5,0.0,1.0));vec3 col=uColor*(0.30+0.78*d)+sky*0.16*uColor+vec3(1.0)*s+uColor*rim*0.55;gl_FragColor=vec4(col,1.0);}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uEye;uniform float uSpec;uniform float uShine;void main(){vec3 N=normalize(vN);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vP);float d=max(dot(N,L),0.0);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.0),uShine)*uSpec;float rim=pow(1.0-max(dot(N,V),0.0),2.6);vec3 sky=mix(vec3(0.42,0.47,0.46),vec3(0.99,1.0,0.99),clamp(N.y*0.5+0.5,0.0,1.0));vec3 col=uColor*(0.40+0.70*d)+sky*0.16*uColor+vec3(1.0)*s+uColor*rim*0.55;gl_FragColor=vec4(col,1.0);}';
 
   function compile(gl, type, src) {
     var s = gl.createShader(type);
@@ -645,7 +645,7 @@
     if (!eng) { canvas.remove(); return null; }
 
     /* طيارة 3D صغيرة قاعدة في آخر التراك ناحية اليمين، بارزة لبرة الزرار */
-    var POSE = { rx: -0.18, ry: 1.39, rz: 0.03, x: 0, y: 0, z: 0, scale: 1.26, camY: 2.6, camZ: 5.2, fov: 40 };
+    var POSE = { rx: -0.10, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.42, camY: 1.6, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
     function fitStage() {
@@ -748,7 +748,7 @@
           var a = u / 0.14, e = smooth(a);
           return {
             rx: POSE.rx + (-0.40 - POSE.rx) * e,
-            ry: POSE.ry + ((-1.08 + Math.PI) - POSE.ry) * e,
+            ry: POSE.ry + ((-1.08) - POSE.ry) * e,
             rz: POSE.rz + (0.22 - POSE.rz) * e,
             x: x0 - 0.14 * e, y: y0 + 0.03 * e, z: 0,
             scale: s0 * (1 + 0.14 * e),
@@ -762,7 +762,7 @@
         var roll = clamp(-turn * 1.9, -1.15, 1.15);
         return {
           rx: -0.34 - 0.10 * d[1],
-          ry: 1.25 * d[0] - 0.05 + Math.PI,
+          ry: 1.25 * d[0] - 0.05,
           rz: Math.max(-0.45, Math.min(0.45, roll)) + 0.06,
           x: p[0], y: p[1], z: 0.40 * Math.pow(b, 1.6),
           scale: s0 * 1.06 * (1 + 0.85 * Math.pow(b, 1.30)),
@@ -1027,13 +1027,13 @@
   function placeStage() {
     if (!stage || !stage.parentNode) return;
     var r = knob.getBoundingClientRect();
-    var w = stage.offsetWidth || 108, h = stage.offsetHeight || 80;
+    var w = stage.offsetWidth || 132, h = stage.offsetHeight || 98;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
     if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
     /* الطيارة قاعدة على خط التراك في آخره من ناحية اليمين، ونصها الأمامي بارز لبرة الزرار */
-    var left = Math.round(r.left + r.width / 2 - w / 2 - 8);
-    var top = Math.round(r.top + r.height / 2 - h / 2);
+    var left = Math.round(r.left + r.width / 2 - w / 2 - 2);
+    var top = Math.round(r.top + r.height / 2 - h / 2 - 12);
     left = Math.max(2, Math.min(vw - w * 0.60, left));
     top = Math.max(2, Math.min(vh - h - 2, top));
     stage.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
