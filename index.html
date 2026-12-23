@@ -123,9 +123,9 @@
 #planeFlight canvas.pf-smoke{position:fixed;inset:0;z-index:2;pointer-events:none}
 
 /* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
-#plane3dStage{position:fixed;left:0;top:0;width:132px;height:98px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
+#plane3dStage{position:fixed;left:0;top:0;width:420px;height:360px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
 #plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#plane3dStage .sp-shadow{position:absolute;left:26%;right:26%;bottom:17%;height:12%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2244,#0d2a2200 74%)}
+#plane3dStage .sp-shadow{display:none}
 #heroPanel #startPlaneBtn .sp-knob svg{transform:none}
 
 </style>
@@ -500,13 +500,13 @@
     /* قمرة القيادة: نافذة غامقة لامعة قرب الأنف */
     parts.push(lathe([[0.90, 0.0], [0.86, 0.074], [0.76, 0.122], [0.58, 0.140], [0.44, 0.136], [0.38, 0.0]], 26, GLASS, { spec: 2.2, shine: 130 }));
     /* أجنحة مكتسحة للخلف مع dihedral خفيف */
-    var wingMap = function (x, z, w) { return [x, w + Math.abs(x) * 0.085, z]; };
+    var wingMap = function (x, z, w) { return [x, w + Math.abs(x) * 0.30, z]; };
     var wing = [[0.10, 0.44], [1.36, -0.50], [1.36, -0.82], [0.10, -0.31]];
     var wingL = wing.map(function (p) { return [-p[0], p[1]]; });
     parts.push(slab(wing, 0.058, wingMap, WING, { spec: 1.8, shine: 90 }));
     parts.push(slab(wingL, 0.058, wingMap, WING, { spec: 1.8, shine: 90 }));
     /* ذيل رأسي ذهبي */
-    parts.push(slab([[-0.90, 0.05], [-1.04, 0.42], [-1.26, 0.40], [-1.22, 0.03]], 0.046, function (z, y, w) { return [w, y, z]; }, WING, { spec: 1.4, shine: 80 }));
+    parts.push(slab([[-0.88, 0.06], [-1.02, 0.52], [-1.24, 0.50], [-1.20, 0.04]], 0.050, function (z, y, w) { return [w, y, z]; }, WING, { spec: 1.7, shine: 90 }));
     /* موازنات أفقية */
     var stab = [[0.0, -0.88], [0.34, -1.00], [0.34, -1.10], [0.0, -1.02]];
     var stabL = stab.map(function (p) { return [-p[0], p[1]]; });
@@ -561,7 +561,7 @@
     gl.disable(gl.CULL_FACE);
     gl.clearColor(0, 0, 0, 0);
 
-    var aspect = 1, W = 1, H = 1;
+    var aspect = 1, W = 1, H = 1, lastBox = null, lastMVP = null;
 
     function resize(w, h) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -581,7 +581,18 @@
       var eye = [0, st.camY == null ? 0.85 : st.camY, st.camZ == null ? 5.2 : st.camZ];
       var view = lookAt(eye, [0, 0, 0], [0, 1, 0]);
       var proj = persp((st.fov || 42) * Math.PI / 180, aspect, 0.08, 160);
-      var mvp = mul(proj, mul(view, model));
+      var mvp = mul(proj, mul(view, model)); lastMVP = mvp;
+      (function () {
+        var bx = [-1.52, -0.52, -1.40], bX = [1.52, 0.78, 1.34], mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+        for (var ci = 0; ci < 8; ci++) {
+          var px2 = (ci & 1) ? bX[0] : bx[0], py2 = (ci & 2) ? bX[1] : bx[1], pz2 = (ci & 4) ? bX[2] : bx[2];
+          var q = project(mvp, px2, py2, pz2);
+          if (!q) continue;
+          if (q.x < mnx) mnx = q.x; if (q.x > mxx) mxx = q.x;
+          if (q.y < mny) mny = q.y; if (q.y > mxy) mxy = q.y;
+        }
+        if (mxx > mnx) lastBox = { x0: mnx, y0: mny, x1: mxx, y1: mxy, w: mxx - mnx, h: mxy - mny };
+      })();
       var nm = new Float32Array([rot[0], rot[1], rot[2], rot[4], rot[5], rot[6], rot[8], rot[9], rot[10]]);
 
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -619,7 +630,7 @@
       return { x: (cx / cw * 0.5 + 0.5) * W, y: (1 - (cy / cw * 0.5 + 0.5)) * H, w: cw };
     }
 
-    return { gl: gl, resize: resize, frame: frame, project: project, projectModel: projectModel };
+    return { gl: gl, resize: resize, frame: frame, project: project, projectModel: projectModel, box: function () { return lastBox; }, axis: function () { if (!lastMVP) return 0; var a = project(lastMVP, 1.2, 0, 0), b = project(lastMVP, -1.2, 0, 0); if (!a || !b) return 0; return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; } };
   }
 
   /* ================= واجهة الاستخدام ================= */
@@ -645,7 +656,7 @@
     if (!eng) { canvas.remove(); return null; }
 
     /* طيارة 3D صغيرة قاعدة في آخر التراك ناحية اليمين، بارزة لبرة الزرار */
-    var POSE = { rx: -0.10, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.08, camY: 1.6, camZ: 5.2, fov: 40 };
+    var POSE = { rx: -0.04, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.02, camY: 3.6, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
     function fitStage() {
@@ -795,7 +806,7 @@
       };
     }
 
-    return { canvas: canvas, setDrag: setDrag, endDrag: endDrag, fly: fly, refit: refit, engine: eng };
+    return { canvas: canvas, setDrag: setDrag, endDrag: endDrag, fly: fly, refit: refit, engine: eng, box: function () { return eng.box(); }, getScale: function () { return POSE.scale; }, axis: function () { return eng.axis(); }, setScale: function (v) { POSE.scale = v; eng.frame(POSE); } };
   };
 
   window.__Plane3D = api;
@@ -1026,19 +1037,31 @@
   }
   function placeStage() {
     if (!stage || !stage.parentNode) return;
-    var r = knob.getBoundingClientRect();
-    var w = stage.offsetWidth || 132, h = stage.offsetHeight || 98;
+    var r = btn.getBoundingClientRect();
+    var w = stage.offsetWidth || 420, h = stage.offsetHeight || 360;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
     if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
     /* الطيارة قاعدة على خط التراك في آخره من ناحية اليمين، ونصها الأمامي بارز لبرة الزرار */
-    var left = Math.round(r.left + r.width / 2 - w / 2 - 22);
-    var top = Math.round(r.top + r.height / 2 - h / 2 - 12);
+    var left = Math.round(r.left + r.width * 0.885 - w / 2);
+    var top = Math.round(r.top + r.height / 2 - h / 2);
+    if (p3d && p3d.box) {
+      var k = (p3d.canvas && p3d.canvas.width) ? (w / p3d.canvas.width) : 1;
+      var b = p3d.box();
+      if (b && b.h > 1) {
+        if (!stageFitted) { p3d.setScale(p3d.getScale() * (r.height * 1.62 / (b.h * k * 1.06))); stageFitted = true; b = p3d.box(); }
+        if (b && b.h > 1) {
+          left = Math.round(r.left + r.width * 0.885 - (b.x0 + b.x1) / 2 * k);
+          top = Math.round(r.top + r.height * 0.50 - (b.y0 + b.y1) / 2 * k);
+          window.__planeDebug = { left: left, top: top, w: w, h: h, k: k, box: b, cw: p3d.canvas ? p3d.canvas.width : 0, ch: p3d.canvas ? p3d.canvas.height : 0, axis: (p3d.axis ? p3d.axis() : null), r: { left: r.left, top: r.top, width: r.width, height: r.height } };
+        }
+      }
+    }
     left = Math.max(2, Math.min(vw - w * 0.60, left));
     top = Math.max(2, Math.min(vh - h - 2, top));
     stage.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
   }
-  var followUntil = 0;
+  var followUntil = 0, stageFitted = false;
   function followKnob(ms) {
     var end = now() + (ms || 0);
     if (end <= followUntil) return;
