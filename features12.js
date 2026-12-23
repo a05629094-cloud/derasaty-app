@@ -1223,9 +1223,9 @@
     { id: 'ds2-hisaty', icon: '🎙️', label: 'حصتي', hint: 'كلام المدرس نص', open: openHisaty }
   ];
 
+  /* الأدوات السبعة دي ليها كارت مخصص في الرئيسية، فمابنكرّرهاش في جريد «أدوات إضافية» */
   const registerTools = () => {
     if (typeof window.dsAddTool !== 'function') return false;
-    features.forEach(item => { try { window.dsAddTool({ id: item.id, icon: item.icon, label: item.label, open: item.open }); } catch (e) { console.warn('tool register failed', item.id, e); } });
     return true;
   };
 

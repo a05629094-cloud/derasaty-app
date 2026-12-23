@@ -1,0 +1,102 @@
+/* ==========================================================================
+   دراستي — طبقة التلميع (Polish layer)
+   بتتحمّل بعد كل ملفات الستايل، وبتظبط الإيقاع والتيبوغرافي والحالات والحركة
+   من غير ما تغيّر هوية الكحلي/الدهبي ولا أماكن الشعار.
+   ========================================================================== */
+
+/* ---------- 0) أساسيات ---------- */
+[hidden]{display:none!important}
+
+/* ---------- 1) الإيقاع والتايپوغرافي ---------- */
+:root{--polish-gap:14px}
+body{line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{line-height:1.38;letter-spacing:-.15px;text-wrap:balance}
+p,li,small,label,figcaption{text-wrap:pretty}
+.section-heading h2{font-size:16px;letter-spacing:-.2px}
+.eyebrow{letter-spacing:.2px}
+.app-page > .card,
+.app-page > section.card,
+.app-page > .profile-section,
+.app-page > .home-today,
+.app-page > .home-week{margin:0 0 var(--polish-gap)}
+.app-page > *:last-child{margin-bottom:0}
+.ds-note,.palette-note,.notes-hint,.empty-state{font-size:12px;line-height:1.85}
+
+/* ---------- 2) توحيد الكروت والحدود ---------- */
+.card,.profile-section,.home-today,.home-week{border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.ds-item,.task-row,.subject-card,.schedule-row,.stat-card,.goal-card{border-radius:var(--radius-sm)}
+.ds-item{border:1px solid var(--line);background:var(--card-2);padding:12px 14px}
+.ds-item + .ds-item{margin-top:8px}
+
+/* ---------- 3) الحالات: فوكس/هوفر/ضغط ---------- */
+:where(button,a,[role="button"],summary,select,input[type="checkbox"],input[type="radio"]):focus-visible{
+  outline:2px solid var(--green-2);outline-offset:2px;border-radius:10px;
+}
+.button,.ds-btn,.ds-tile,.text-button,.task-row,.subject-card,.stat-card,.theme-open{
+  transition:transform .16s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+.button:active,.ds-btn:active,.ds-tile:active,.theme-open:active{transform:scale(.985)}
+.task-row:hover{border-color:var(--green-line)}
+@media (hover:hover) and (pointer:fine){
+  .ds-tile:hover,.stat-card:hover,.subject-card:hover,.ds-item:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .button:hover{filter:brightness(1.03)}
+}
+
+/* ---------- 4) الحركة: الصفحات والنوافذ ---------- */
+.app-page{animation:ds-page .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes ds-page{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+dialog[open]{animation:ds-pop .2s cubic-bezier(.2,.8,.3,1)}
+dialog::backdrop{animation:ds-fade .18s ease-out}
+@keyframes ds-pop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes ds-fade{from{opacity:0}to{opacity:1}}
+#toast{transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.3,1)}
+.task-row input[type="checkbox"]:checked{animation:ds-check .22s ease-out}
+@keyframes ds-check{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .app-page,dialog[open],dialog::backdrop,.task-row input[type="checkbox"]:checked{animation:none}
+  .button,.ds-btn,.ds-tile,.text-button,.task-row,.subject-card,.stat-card,.theme-open{transition:none}
+}
+
+/* ---------- 5) الحالات الفاضية والتحميل ---------- */
+.empty-state,.ds-empty{
+  display:grid;place-items:center;gap:6px;padding:24px 18px;text-align:center;
+  border:1px dashed var(--line);border-radius:var(--radius-sm);
+  background:var(--card-2);color:var(--muted);font-size:12px;line-height:1.85;
+}
+.ds-sheet-loading,.bk-loading{position:relative;min-height:96px}
+.ds-sheet-loading:after,.bk-loading:after{
+  content:"";position:absolute;inset:0;border-radius:var(--radius-sm);
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+  background-size:220% 100%;animation:ds-shimmer 1.15s linear infinite;pointer-events:none;
+}
+@keyframes ds-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* ---------- 6) الموبايل: الهيدر والهيرو ---------- */
+@media (max-width:620px){
+  .topbar{flex-wrap:wrap;row-gap:8px;align-items:center}
+  .topbar > div:first-child{min-width:0;flex:1 1 auto}
+  .topbar h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-actions{flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:0 1 auto}
+  .header-action{font-size:10.5px;padding:7px 10px;min-height:36px;white-space:nowrap;flex:0 0 auto}
+  #reminderButton span{font-size:0}
+  #reminderButton span::before{content:"تنبيهات";font-size:10.5px}
+  #accountButtonText{font-size:0}
+  #accountButtonText::before{content:"حسابي";font-size:10.5px}
+
+  #heroPanel.hero{min-height:0;padding:22px 18px 20px;border-radius:24px;align-items:flex-start}
+  #heroPanel.hero h2{font-size:23px;line-height:1.5;margin:8px 0 6px;max-width:16ch}
+  #heroPanel.hero p{font-size:12px;line-height:1.9;margin-bottom:14px;max-width:34ch}
+  #heroPanel .hero-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #heroPanel.hero:before{
+    content:'';position:absolute;inset:auto -40% -60% auto;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,196,149,.22),transparent 68%);pointer-events:none;z-index:0;
+  }
+}
+
+/* ---------- 7) الديسكتوب: مساحة أوسع وتنفّس أحسن ---------- */
+@media (min-width:1000px){
+  .main-content{padding:34px clamp(22px,3vw,48px) 44px}
+  .app-page{max-width:1180px;margin:0 auto}
+  .section-heading{margin-bottom:15px}
+}
