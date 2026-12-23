@@ -43,7 +43,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="https://a05629094-cloud.github.io/derasaty-app/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.json?v=icon2">
   <link rel="stylesheet" href="fonts.css?v=20261219icon">
-  <link rel="stylesheet" href="theme.css?v=20261219icon">
+  <link rel="stylesheet" href="theme.css?v=20261223bugs2">
   <link rel="stylesheet" href="theme-parts.css?v=20261220fix">
   <link rel="stylesheet" href="themes.css?v=20261219icon">
   <link rel="stylesheet" href="features.css?v=20261219icon">
@@ -220,7 +220,7 @@
   <script async src="supabase-js.js?v=20261219icon" onload="window.dispatchEvent(new Event('derasaty-supabase-ready'))"></script>
   <script src="supabase-config.js"></script>
   <script src="offline.js?v=20261219icon"></script>
-  <script src="app.js?v=20261219books"></script>
+  <script src="app.js?v=20261223bugs"></script>
 <script src="dialog-fix.js?v=20261220close"></script>
 <script src="page-navigation.js?v=20261219icon"></script>
 <script src="mockup-pages.js?v=20261219icon"></script>
@@ -360,7 +360,7 @@
   <script src="owner-cards.js?v=20261219card"></script>
   <script src="books.js?v=20261220reader"></script>
   <script src="features11.js?v=20261220notes"></script>
-  <script src="features12.js?v=20261223study"></script>
+  <script src="features12.js?v=20261223bugs3"></script>
   <script src="auth-lamp.js?v=20261220lamp"></script>
 
   <script id="dsWavesLoader">
@@ -1042,24 +1042,10 @@
   }
   function placeStage() {
     if (!stage || !stage.parentNode) return;
-    var lb = liveBtn();
-    if (lb) btn = lb;
-    if (!btn || !btn.isConnected) return;
     var r = btn.getBoundingClientRect();
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
-    if (!r.width || !r.height) { stage.style.display = 'none'; stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
-    /* الزرار مش ظاهر على الشاشة (صفحة تانية أو متبرشم بعيد) => اخفي المسرح تماماً */
-    var onScreen = btn.offsetParent !== null && btn.getClientRects().length > 0 &&
-                   r.bottom > 4 && r.top < vh - 4 && r.right > 4 && r.left < vw - 4;
-    if (onScreen) {
-      /* لازم الزرار يكون هو اللي ظاهر فعلاً في مكانه، مش صفحة تانية مغطّياه */
-      var hit = null;
-      try { hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); } catch (e) {}
-      onScreen = !!(hit && (hit === btn || (btn.contains && btn.contains(hit)) || (hit.closest && hit.closest('#startPlaneBtn'))));
-    }
-    if (!onScreen) { stage.style.display = 'none'; stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
-    if (stage.style.display === 'none') stage.style.display = '';
+    if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
     var img = sprite || stage.querySelector('.sp-sprite');
     if (!img) {
       img = document.createElement('img');
@@ -1082,6 +1068,8 @@
     var p = drag && drag.travel > 0 ? Math.max(0, Math.min(1, off / drag.travel)) : 0;
     var left = Math.round(r.right - w * 0.86 - off);
     var top = Math.round(r.top + r.height * 0.395 - h / 2 - (off > 0 ? Math.min(6, off * 0.07) : 0));
+    left = Math.max(2 - w * 0.2, Math.min(vw - w * 0.8, left));
+    top = Math.max(2, Math.min(vh - h * 0.8, top));
     stage.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
     if (img) {
       var tilt = off > 0 ? (-3.5 - p * 5.5) : 0;
@@ -1130,10 +1118,6 @@
       window.addEventListener('scroll', placeStage, { passive: true });
       window.addEventListener('resize', placeStage);
       window.addEventListener('orientationchange', function () { setTimeout(placeStage, 250); });
-      window.addEventListener('hashchange', function () { setTimeout(placeStage, 60); });
-      window.addEventListener('popstate', function () { setTimeout(placeStage, 60); });
-      document.addEventListener('click', function () { setTimeout(placeStage, 80); }, true);
-      setInterval(placeStage, 400);
     } catch (e) { sprite = null; }
     return null;
   }
@@ -1451,51 +1435,18 @@
     }, 400);
   }
 
-  function bindBtn(b) {
-    if (!b || b.__planeBound) return b;
-    b.__planeBound = true;
-    b.addEventListener('pointerdown', onDown);
-    b.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      if (suppressClick) { suppressClick = false; return; }
-      if (flying) return;
-      if (reduced()) { goTasks(); return; }
-      launch();
-    });
-    return b;
-  }
+  btn.addEventListener('pointerdown', onDown);
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerup', function (e) { endDrag(e, false); });
   window.addEventListener('pointercancel', function (e) { endDrag(e, true); });
-  bindBtn(btn);
-
-  /* التطبيق بيعيد رسم الصفحة عند التنقّل: نمسك الزرار الحيّ ونرجّع المسرح مكانه */
-  function liveBtn() {
-    var list = document.querySelectorAll('#startPlaneBtn');
-    var fallback = null;
-    for (var i = 0; i < list.length; i++) {
-      var b = list[i];
-      if (!b.isConnected) continue;
-      var r = b.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) return b;
-      if (!fallback) fallback = b;
-    }
-    return fallback || (btn && btn.isConnected ? btn : null);
-  }
-  function resync() {
-    var b = liveBtn();
-    if (b && b !== btn) { btn = b; knob = document.getElementById('startPlaneKnob') || knob; bindBtn(b); }
-    if (!stage || !stage.parentNode) { stage = null; sprite = null; ensureStage(); }
-    placeStage();
-  }
-  if (window.MutationObserver && document.body) {
-    try {
-      var mo = new MutationObserver(function () { resync(); });
-      mo.observe(document.body, { childList: true, subtree: true });
-    } catch (e) {}
-  }
-  window.__planeResync = resync;
+  btn.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (suppressClick) { suppressClick = false; return; }
+    if (flying) return;
+    if (reduced()) { goTasks(); return; }
+    launch();
+  });
 })();
 
 </script>

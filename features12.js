@@ -8,6 +8,7 @@
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = v => new Intl.NumberFormat('ar-EG').format(Number(v) || 0);
   const ar = v => String(v == null ? '' : v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const arDate = v => { const raw = String(v == null ? '' : v); if (!raw) return ''; const d = new Date(raw.length === 10 ? raw + 'T00:00:00' : raw); if (Number.isNaN(d.getTime())) return ar(raw); try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { return ar(raw); } };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad2 = v => String(v).padStart(2, '0');
   const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
@@ -1022,7 +1023,7 @@
     const subject = subjectById(lesson.subject);
     const segments = Array.isArray(lesson.segments) ? lesson.segments : [];
     body.innerHTML =
-      '<div class="ds-row" style="justify-content:space-between;margin:0 0 8px"><span class="ds-chip">' + esc(subject ? subject.name : 'بدون مادة') + '</span><span class="ds-chip">' + ar(lesson.date || '') + ' · ' + fmtShort(lesson.minutes || 0) + '</span></div>' +
+      '<div class="ds-row" style="justify-content:space-between;margin:0 0 8px"><span class="ds-chip">' + esc(subject ? subject.name : 'بدون مادة') + '</span><span class="ds-chip">' + arDate(lesson.date) + ' · ' + fmtShort(lesson.minutes || 0) + '</span></div>' +
       '<label class="ds-label">دوّر في كلام الحصة<input class="ds-input" id="ds2LessonSearch" type="search" placeholder="اكتب أي كلمة قلتها الحصة"></label>' +
       '<div id="ds2AudioSlot"></div>' +
       '<div class="ds2-list" id="ds2Segments"></div>' +
@@ -1201,7 +1202,7 @@
       host.innerHTML = list.map(lesson => {
         const subject = subjectById(lesson.subject);
         const important = (lesson.segments || []).filter(segment => segment.important).length;
-        return '<div class="ds-item"><strong>' + esc(lesson.title) + '</strong><small>' + ar(lesson.date) + ' · ' + esc(subject ? subject.name : 'بدون مادة') + ' · ' + fmtShort(lesson.minutes) + (lesson.hasAudio ? ' · 🎧 صوت' : '') + (important ? ' · ⭐ ' + num(important) + ' مهم' : '') + '</small>' +
+        return '<div class="ds-item"><strong>' + esc(lesson.title) + '</strong><small>' + arDate(lesson.date) + ' · ' + esc(subject ? subject.name : 'بدون مادة') + ' · ' + fmtShort(lesson.minutes) + (lesson.hasAudio ? ' · 🎧 صوت' : '') + (important ? ' · ⭐ ' + num(important) + ' مهم' : '') + '</small>' +
           '<div class="ds-row" style="margin:6px 0 0"><button class="ds-btn ghost" type="button" data-lesson="' + esc(lesson.id) + '">افتح</button></div></div>';
       }).join('');
       host.querySelectorAll('[data-lesson]').forEach(button => button.addEventListener('click', () => { dialog.close(); openLessonDetail(button.dataset.lesson); }));
