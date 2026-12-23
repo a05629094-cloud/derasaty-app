@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://a05629094-cloud.github.io/derasaty-app/sitemap.xml
+Sitemap: https://derasaty.pages.dev/sitemap.xml
