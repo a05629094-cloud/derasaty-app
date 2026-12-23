@@ -125,7 +125,7 @@
 /* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
 #plane3dStage{position:fixed;left:0;top:0;width:132px;height:98px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
 #plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#plane3dStage .sp-shadow{position:absolute;left:20%;right:20%;bottom:16%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
+#plane3dStage .sp-shadow{position:absolute;left:26%;right:26%;bottom:17%;height:12%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2244,#0d2a2200 74%)}
 #heroPanel #startPlaneBtn .sp-knob svg{transform:none}
 
 </style>
@@ -645,7 +645,7 @@
     if (!eng) { canvas.remove(); return null; }
 
     /* طيارة 3D صغيرة قاعدة في آخر التراك ناحية اليمين، بارزة لبرة الزرار */
-    var POSE = { rx: -0.10, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.42, camY: 1.6, camZ: 5.2, fov: 40 };
+    var POSE = { rx: -0.10, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.02, camY: 1.6, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
     function fitStage() {
@@ -1032,7 +1032,7 @@
     var vh = window.innerHeight || document.documentElement.clientHeight;
     if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
     /* الطيارة قاعدة على خط التراك في آخره من ناحية اليمين، ونصها الأمامي بارز لبرة الزرار */
-    var left = Math.round(r.left + r.width / 2 - w / 2 - 2);
+    var left = Math.round(r.left + r.width / 2 - w / 2 - 14);
     var top = Math.round(r.top + r.height / 2 - h / 2 - 12);
     left = Math.max(2, Math.min(vw - w * 0.60, left));
     top = Math.max(2, Math.min(vh - h - 2, top));
