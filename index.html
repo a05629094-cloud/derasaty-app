@@ -1259,10 +1259,23 @@
         { transform: 'translate(0,0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(.5,0,.75,.6)' },
         { transform: 'translate(16px,3px) rotate(3deg) scale(.96)', offset: 0.06, easing: 'cubic-bezier(.3,.05,.4,1)' },
         { transform: 'translate(' + dxLeft + 'px,' + dyUp + 'px) rotate(-15deg) scale(2.35)', offset: 0.34, easing: 'cubic-bezier(.25,.5,.4,1)' },
-        { transform: 'translate(' + dxMid + 'px,' + dyMid + 'px) rotate(7deg) scale(1.95)', offset: 0.62, easing: 'cubic-bezier(.45,.05,.55,.95)' },
-        { transform: 'translate(' + (dxMid + (dxOut - dxMid) * 0.5) + 'px,' + (dyMid * 0.72) + 'px) rotate(9deg) scale(1.8)', offset: 0.82, easing: 'cubic-bezier(.4,.1,.6,.9)' },
-        { transform: 'translate(' + dxOut + 'px,' + (dyMid * 0.5) + 'px) rotate(10deg) scale(1.7)', offset: 1 }
+        { transform: 'translate(' + (dxLeft + (dxMid - dxLeft) * 0.55) + 'px,' + (dyUp + (dyMid - dyUp) * 0.55) + 'px) rotate(-4deg) scale(2.55)', offset: 0.52, easing: 'cubic-bezier(.4,.1,.6,.9)' },
+        { transform: 'translate(' + dxMid + 'px,' + dyMid + 'px) rotate(7deg) scale(3.45)', offset: 0.62, easing: 'cubic-bezier(.45,.05,.55,.95)' },
+        { transform: 'translate(' + (dxMid + (dxOut - dxMid) * 0.5) + 'px,' + (dyMid * 0.72) + 'px) rotate(9deg) scale(3.1)', offset: 0.82, easing: 'cubic-bezier(.4,.1,.6,.9)' },
+        { transform: 'translate(' + dxOut + 'px,' + (dyMid * 0.5) + 'px) rotate(10deg) scale(2.95)', offset: 1 }
       ], { duration: dur2, fill: 'forwards' });
+
+      /* على الرجعة الصورة بتتقلب أفقياً: الأنف يمين في اتجاه الحركة */
+      try {
+        var fimg = plane.querySelector('img');
+        if (fimg) fimg.animate([
+          { transform: 'scaleX(1)', offset: 0 },
+          { transform: 'scaleX(1)', offset: 0.30 },
+          { transform: 'scaleX(0.18)', offset: 0.325 },
+          { transform: 'scaleX(-1)', offset: 0.35 },
+          { transform: 'scaleX(-1)', offset: 1 }
+        ], { duration: dur2, fill: 'forwards' });
+      } catch (e) {}
 
       var t0 = now(), lastPuff2 = 0, curtain2 = false, burst = 0, frames2 = 0, prevL = null, prevDir = -1;
       setTimeout(function () {
