@@ -104,6 +104,24 @@
 #planeFlight .pf-plane{position:absolute;z-index:3;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#ffd9ab,#efb377);color:#173a2e;box-shadow:0 0 0 2px #173a2e33,0 12px 28px #0a231c66;will-change:transform}
 #planeFlight .pf-plane svg{width:58%;height:58%;display:block;transform:rotate(-90deg)}
 
+/* ===== نسخة 3D (WebGL) ===== */
+#heroPanel #startPlaneBtn .sp-knob{overflow:hidden}
+#heroPanel #startPlaneBtn .sp-knob::after{content:"";position:absolute;left:16%;right:16%;bottom:7%;height:13%;border-radius:50%;background:radial-gradient(ellipse at center,#0a231c40,#0a231c00 72%);z-index:0;pointer-events:none}
+#heroPanel #startPlaneBtn .sp-knob canvas.sp-gl{position:relative;z-index:1;display:block;width:100%;height:100%;pointer-events:none}
+#planeFlight canvas.sp-gl{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:3;pointer-events:none}
+
+/* ===== زرار الصوت ===== */
+#heroPanel .sp-sound{display:inline-grid;place-items:center;vertical-align:middle;width:34px;height:34px;margin-inline-start:8px;padding:0;border-radius:50%;border:1px solid #244f4333;background:#ffffff59;color:#244f43;cursor:pointer;transition:background .2s ease,opacity .2s ease}
+#heroPanel .sp-sound:hover{background:#ffffffcc}
+#heroPanel .sp-sound:focus-visible{outline:2px solid #ffd79b;outline-offset:2px}
+#heroPanel .sp-sound svg{width:17px;height:17px;display:block;pointer-events:none}
+#heroPanel .sp-sound .slash{display:none}
+#heroPanel .sp-sound.is-muted{opacity:.62}
+#heroPanel .sp-sound.is-muted .w1,#heroPanel .sp-sound.is-muted .w2{display:none}
+#heroPanel .sp-sound.is-muted .slash{display:block}
+/* كانفس الدخان */
+#planeFlight canvas.pf-smoke{position:fixed;inset:0;z-index:2;pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -138,7 +156,7 @@
     <main id="home" class="main-content">
       <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1><img class="brand-badge topbar-badge" src="badge-exact.png" alt="" width="24" height="24">دراستي</h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button"><span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button"><span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة"></button></div></header>
 
-      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light start-plane" id="startPlaneBtn" href="#tasks" draggable="false" aria-label="ابدأ الآن — اسحب الطيارة لآخر الزرار أو دوس عليها"><span class="sp-track" aria-hidden="true"><span class="sp-fill" id="startPlaneFill"></span></span><span class="sp-label" id="startPlaneLabel">ابدأ الآن</span><span class="sp-knob" id="startPlaneKnob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></a><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
+      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light start-plane" id="startPlaneBtn" href="#tasks" draggable="false" aria-label="ابدأ الآن — اسحب الطيارة لآخر الزرار أو دوس عليها"><span class="sp-track" aria-hidden="true"><span class="sp-fill" id="startPlaneFill"></span></span><span class="sp-label" id="startPlaneLabel">ابدأ الآن</span><span class="sp-knob" id="startPlaneKnob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></a><button class="sp-sound" id="startPlaneSound" type="button" aria-pressed="true" aria-label="صوت الإقلاع مفتوح — اضغط لكتمه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3L11.6 6v12L7 14.6H4z" fill="currentColor" stroke="none"/><path class="w1" d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15 9l5 6"/></svg></button><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
 
       <nav class="quick-shortcuts" aria-label="اختصارات دراستي">
         <a class="quick-shortcut" href="#subjects" data-view="subjects"><span class="shortcut-icon shortcut-green">▤</span><strong>المواد</strong></a>
@@ -350,8 +368,411 @@
   </script>
 <script src="./install-app.js?v=1" data-app="دراستي" data-accent="#244f43" data-accent-ink="#ffffff" data-mount=".topbar" data-where="after"></script>
 <script src="./migrate-banner.js?v=1" defer></script>
+<script id="plane3dScript">
+/* ===== دراستي — محرك طيارة 3D حقيقي (WebGL خام، بدون أي مكتبات) =====
+   مجسّم الطيارة مبني بالإحداثيات في الكود (هيكل + قمرة + أجنحة + ذيل + محركات)،
+   مع إضاءة اتجاهية ولمعة وrim light وظل تلامس. الحجم صغير جدًا والأداء خفيف. */
+(function () {
+  'use strict';
+
+  var MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(MQ && MQ.matches); }
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ================= رياضيات ================= */
+  function mul(a, b) {
+    var o = new Float32Array(16);
+    for (var i = 0; i < 4; i++) {
+      var a0 = a[i], a1 = a[i + 4], a2 = a[i + 8], a3 = a[i + 12];
+      o[i] = a0 * b[0] + a1 * b[1] + a2 * b[2] + a3 * b[3];
+      o[i + 4] = a0 * b[4] + a1 * b[5] + a2 * b[6] + a3 * b[7];
+      o[i + 8] = a0 * b[8] + a1 * b[9] + a2 * b[10] + a3 * b[11];
+      o[i + 12] = a0 * b[12] + a1 * b[13] + a2 * b[14] + a3 * b[15];
+    }
+    return o;
+  }
+  function persp(fovy, aspect, near, far) {
+    var o = new Float32Array(16), f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+    o[0] = f / aspect; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = 2 * far * near * nf;
+    return o;
+  }
+  function lookAt(eye, center, up) {
+    var zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+    var l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; zx /= l; zy /= l; zz /= l;
+    var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1; xx /= l; xy /= l; xz /= l;
+    var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    var o = new Float32Array(16);
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+    o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+    o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    o[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    o[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    o[15] = 1;
+    return o;
+  }
+  function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); }
+  function rotZ(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+  function trans(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
+  function scaleM(s) { return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]); }
+
+  /* ================= بناء المجسّم ================= */
+  /* نورمات محسوبة من المثلثات نفسها + تصحيح الاتجاه للخارج بالنسبة لمركز المجسّم */
+  function mesh(pos, idx, color, opt) {
+    var p = new Float32Array(pos), i = new Uint16Array(idx);
+    var n = p.length / 3, cx = 0, cy = 0, cz = 0, k;
+    for (k = 0; k < n; k++) { cx += p[k * 3]; cy += p[k * 3 + 1]; cz += p[k * 3 + 2]; }
+    cx /= n; cy /= n; cz /= n;
+    var nrm = new Float32Array(p.length);
+    for (var f = 0; f < i.length; f += 3) {
+      var a = i[f] * 3, b = i[f + 1] * 3, c = i[f + 2] * 3;
+      var ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      var vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+      var mx = (p[a] + p[b] + p[c]) / 3 - cx, my = (p[a + 1] + p[b + 1] + p[c + 1]) / 3 - cy, mz = (p[a + 2] + p[b + 2] + p[c + 2]) / 3 - cz;
+      if (nx * mx + ny * my + nz * mz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      for (var q = 0; q < 3; q++) { var v = i[f + q] * 3; nrm[v] += nx; nrm[v + 1] += ny; nrm[v + 2] += nz; }
+    }
+    for (k = 0; k < n; k++) {
+      var x = nrm[k * 3], y = nrm[k * 3 + 1], z = nrm[k * 3 + 2];
+      var ll = Math.sqrt(x * x + y * y + z * z) || 1;
+      nrm[k * 3] = x / ll; nrm[k * 3 + 1] = y / ll; nrm[k * 3 + 2] = z / ll;
+    }
+    return { pos: p, nrm: nrm, idx: i, color: color, spec: (opt && opt.spec) || 0.35, shine: (opt && opt.shine) || 26 };
+  }
+
+  /* سطح دوران حول محور Z: profile = [[z, r], ...] */
+  function lathe(profile, seg, color, opt) {
+    opt = opt || {};
+    var ox = (opt.offset && opt.offset[0]) || 0, oy = (opt.offset && opt.offset[1]) || 0;
+    var pos = [], idx = [], i, j;
+    for (i = 0; i < profile.length; i++) {
+      var z = profile[i][0], r = profile[i][1];
+      for (j = 0; j <= seg; j++) {
+        var a = j / seg * Math.PI * 2;
+        pos.push(Math.cos(a) * r + ox, Math.sin(a) * r + oy, z);
+      }
+    }
+    var row = seg + 1;
+    for (i = 0; i < profile.length - 1; i++) {
+      for (j = 0; j < seg; j++) {
+        var A = i * row + j, B = A + 1, C = A + row, D = C + 1;
+        idx.push(A, C, B, B, C, D);
+      }
+    }
+    return mesh(pos, idx, color, opt);
+  }
+
+  /* شكل مسطح (بوليجون) بيتعمله extrude في المحور التالت. map(u,v,w) -> [x,y,z] */
+  function slab(pts, t, map, color, opt) {
+    var pos = [], idx = [], i, n = pts.length, h = t / 2;
+    function v(u, w) { var q = map(pts[u][0], pts[u][1], w); pos.push(q[0], q[1], q[2]); }
+    var base = 0;
+    /* الوش العلوي */
+    for (i = 1; i < n - 1; i++) { v(0, h); v(i, h); v(i + 1, h); idx.push(base, base + 1, base + 2); base += 3; }
+    /* الوش السفلي */
+    for (i = 1; i < n - 1; i++) { v(0, -h); v(i, -h); v(i + 1, -h); idx.push(base, base + 1, base + 2); base += 3; }
+    /* الجناب */
+    for (i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      v(i, h); v(j, h); v(j, -h); idx.push(base, base + 1, base + 2); base += 3;
+      v(i, h); v(j, -h); v(i, -h); idx.push(base, base + 1, base + 2); base += 3;
+    }
+    return mesh(pos, idx, color, opt);
+  }
+
+  var BODY = [0.905, 0.680, 0.235], WING = [0.955, 0.940, 0.900], ACCENT = [0.815, 0.575, 0.145],
+    GLASS = [0.075, 0.105, 0.115], METAL = [0.760, 0.775, 0.760], DARK = [0.16, 0.185, 0.180];
+
+  function buildPlane() {
+    var parts = [];
+    /* الهيكل: أنف مدبب، جسم انسيابي، ذيل رفيع */
+    parts.push(lathe([[1.06, 0.0], [1.0, 0.052], [0.9, 0.098], [0.72, 0.132], [0.45, 0.153], [0.1, 0.16], [-0.25, 0.153], [-0.55, 0.132], [-0.8, 0.098], [-0.98, 0.058], [-1.06, 0.0]], 30, BODY, { spec: 1.15, shine: 64 }));
+    /* قمرة القيادة: شريط زجاجي غامق لامع */
+    parts.push(lathe([[0.74, 0.0], [0.70, 0.076], [0.58, 0.124], [0.40, 0.146], [0.27, 0.136], [0.21, 0.0]], 26, GLASS, { spec: 1.8, shine: 96 }));
+    /* أجنحة مثلثة مكتسحة للخلف (mirrored) */
+    var wing = [[0.055, 0.31], [1.10, -0.24], [1.10, -0.40], [0.055, -0.15]];
+    var wingL = wing.map(function (p) { return [-p[0], p[1]]; });
+    var wingMap = function (x, z, w) { return [x, w, z]; };
+    parts.push(slab(wing, 0.075, wingMap, WING, { spec: 0.5, shine: 34 }));
+    parts.push(slab(wingL, 0.075, wingMap, WING, { spec: 0.5, shine: 34 }));
+    /* ذيل رأسي أخضر + موازنات أفقية */
+    parts.push(slab([[-0.58, 0.09], [-0.84, 0.60], [-1.0, 0.60], [-0.95, 0.05]], 0.055, function (z, y, w) { return [w, y, z]; }, ACCENT, { spec: 0.45, shine: 30 }));
+    var stab = [[0.02, -0.70], [0.44, -0.88], [0.44, -0.98], [0.02, -0.82]];
+    var stabL = stab.map(function (p) { return [-p[0], p[1]]; });
+    parts.push(slab(stab, 0.05, wingMap, WING, { spec: 0.45, shine: 30 }));
+    parts.push(slab(stabL, 0.05, wingMap, WING, { spec: 0.45, shine: 30 }));
+    /* محركان تحت الجناحين */
+    [-0.62, 0.62].forEach(function (x) {
+      parts.push(lathe([[0.34, 0.0], [0.32, 0.072], [0.22, 0.096], [-0.18, 0.096], [-0.30, 0.078], [-0.34, 0.0]], 20, METAL, { spec: 0.9, shine: 54, offset: [x, -0.145] }));
+      parts.push(lathe([[0.355, 0.0], [0.35, 0.06], [0.30, 0.078], [0.27, 0.0]], 20, DARK, { spec: 0.4, shine: 20, offset: [x, -0.145] }));
+    });
+    /* شريط أخضر رفيع على البدن */
+    parts.push(lathe([[-0.20, 0.0], [-0.22, 0.158], [-0.36, 0.148], [-0.38, 0.0]], 26, ACCENT, { spec: 0.9, shine: 46 }));
+    return parts;
+  }
+
+  /* ================= الشيدر ================= */
+  var VS = 'attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNM;varying vec3 vN;varying vec3 vP;void main(){vN=uNM*aNrm;vP=(uModel*vec4(aPos,1.0)).xyz;gl_Position=uMVP*vec4(aPos,1.0);}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uEye;uniform float uSpec;uniform float uShine;void main(){vec3 N=normalize(vN);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vP);float d=max(dot(N,L),0.0);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.0),uShine)*uSpec;float rim=pow(1.0-max(dot(N,V),0.0),2.6);vec3 sky=mix(vec3(0.42,0.47,0.46),vec3(0.99,1.0,0.99),clamp(N.y*0.5+0.5,0.0,1.0));vec3 col=uColor*(0.30+0.78*d)+sky*0.16*uColor+vec3(1.0)*s+uColor*rim*0.55;gl_FragColor=vec4(col,1.0);}';
+
+  function compile(gl, type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { return null; }
+    return s;
+  }
+
+  function Engine(canvas) {
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, depth: true, powerPreference: 'high-performance' })
+        || canvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+    var vs = compile(gl, gl.VERTEX_SHADER, VS), fs = compile(gl, gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return null;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    var A = { pos: gl.getAttribLocation(prog, 'aPos'), nrm: gl.getAttribLocation(prog, 'aNrm') };
+    var U = {};
+    ['uMVP', 'uModel', 'uNM', 'uColor', 'uLight', 'uEye', 'uSpec', 'uShine'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+    var parts = buildPlane().map(function (m) {
+      var pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
+      var nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW);
+      var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+      return { pb: pb, nb: nb, ib: ib, n: m.idx.length, color: m.color, spec: m.spec, shine: m.shine };
+    });
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.clearColor(0, 0, 0, 0);
+
+    var aspect = 1, W = 1, H = 1;
+
+    function resize(w, h) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var bw = Math.max(1, Math.round(w * dpr)), bh = Math.max(1, Math.round(h * dpr));
+      var cap = 2.4e6;
+      if (bw * bh > cap) { var k = Math.sqrt(cap / (bw * bh)); bw = Math.round(bw * k); bh = Math.round(bh * k); }
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      gl.viewport(0, 0, bw, bh);
+      W = bw; H = bh; aspect = bw / bh;
+    }
+
+    /* state: rx,ry,rz,x,y,z,scale,camY,camZ,fov */
+    function frame(st) {
+      var rot = mul(rotZ(st.rz || 0), mul(rotY(st.ry || 0), rotX(st.rx || 0)));
+      var model = mul(trans(st.x || 0, st.y || 0, st.z || 0), mul(rot, scaleM(st.scale == null ? 1 : st.scale)));
+      var eye = [0, st.camY == null ? 0.85 : st.camY, st.camZ == null ? 5.2 : st.camZ];
+      var view = lookAt(eye, [0, 0, 0], [0, 1, 0]);
+      var proj = persp((st.fov || 42) * Math.PI / 180, aspect, 0.08, 160);
+      var mvp = mul(proj, mul(view, model));
+      var nm = new Float32Array([rot[0], rot[1], rot[2], rot[4], rot[5], rot[6], rot[8], rot[9], rot[10]]);
+
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U.uMVP, false, mvp);
+      gl.uniformMatrix4fv(U.uModel, false, model);
+      gl.uniformMatrix3fv(U.uNM, false, nm);
+      gl.uniform3fv(U.uLight, new Float32Array([-0.42, 0.86, 0.55]));
+      gl.uniform3fv(U.uEye, new Float32Array(eye));
+
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.pb); gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.nb); gl.enableVertexAttribArray(A.nrm); gl.vertexAttribPointer(A.nrm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.ib);
+        gl.uniform3fv(U.uColor, new Float32Array(p.color));
+        gl.uniform1f(U.uSpec, p.spec);
+        gl.uniform1f(U.uShine, p.shine);
+        gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
+      }
+      return { mvp: mvp, model: model, w: W, h: H, eye: eye };
+    }
+
+    function projectModel(model, mvp, x, y, z) {
+      var wx = model[0] * x + model[4] * y + model[8] * z + model[12];
+      var wy = model[1] * x + model[5] * y + model[9] * z + model[13];
+      var wz = model[2] * x + model[6] * y + model[10] * z + model[14];
+      return project(mvp, wx, wy, wz);
+    }
+
+    function project(mvp, x, y, z) {
+      var cx = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
+      var cy = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
+      var cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+      if (cw <= 0.02) return null;
+      return { x: (cx / cw * 0.5 + 0.5) * W, y: (1 - (cy / cw * 0.5 + 0.5)) * H, w: cw };
+    }
+
+    return { gl: gl, resize: resize, frame: frame, project: project, projectModel: projectModel };
+  }
+
+  /* ================= واجهة الاستخدام ================= */
+  var api = {};
+
+  api.supported = function () {
+    if (!window.WebGLRenderingContext) return false;
+    try {
+      var c = document.createElement('canvas');
+      var g = c.getContext('webgl') || c.getContext('experimental-webgl');
+      return !!g;
+    } catch (e) { return false; }
+  };
+
+  /* يركّب canvas 3D جوه المقبض. بيرجّع كائن بيتحكم فيه */
+  api.mount = function (knob) {
+    if (!api.supported()) return null;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'sp-gl';
+    canvas.setAttribute('aria-hidden', 'true');
+    knob.appendChild(canvas);
+    var eng = Engine(canvas);
+    if (!eng) { canvas.remove(); return null; }
+
+    var POSE = { rx: -0.42, ry: -1.05, rz: 0.16, x: 0, y: 0, z: 0, scale: 1.62, camY: 0.55, camZ: 5.2, fov: 40 };
+    var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
+
+    function fitKnob() {
+      var r = knob.getBoundingClientRect();
+      eng.resize(r.width || 44, r.height || 44);
+    }
+    fitKnob();
+    eng.frame(POSE);
+
+    function idle(ts) {
+      rafId = 0;
+      if (stopped || !visible || dragging) return;
+      if (ts - last < 32) { rafId = requestAnimationFrame(idle); return; }
+      last = ts;
+      var t = (ts - t0) / 1000;
+      var st = {
+        rx: POSE.rx + Math.sin(t * 1.1) * 0.05,
+        ry: POSE.ry + Math.sin(t * 0.9) * 0.30,
+        rz: POSE.rz + Math.sin(t * 1.3) * 0.04,
+        scale: POSE.scale, camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
+      };
+      eng.frame(st);
+      rafId = requestAnimationFrame(idle);
+    }
+    function startIdle() { if (!rafId && !stopped && !reduced()) rafId = requestAnimationFrame(idle); }
+    function stopIdle() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) { fitKnob(); startIdle(); } else stopIdle();
+      }, { threshold: 0.1 });
+      io.observe(knob);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopIdle(); else startIdle();
+    });
+    startIdle();
+
+    function setDrag(p) {
+      dragging = 1;
+      stopIdle();
+      var st = {
+        rx: POSE.rx + p * 0.16, ry: POSE.ry + p * 0.55, rz: POSE.rz - p * 0.30,
+        scale: POSE.scale * (1 - p * 0.06), camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
+      };
+      eng.frame(st);
+    }
+    function endDrag() { dragging = 0; startIdle(); }
+
+    /* رحلة الطيران: تبدأ من نفس حجم ومكان المقبض، تاخد دفعة لورا، تتسارع، تقرب من الكاميرا وتعدي الشاشة */
+    function fly(opt) {
+      opt = opt || {};
+      var host = opt.layer;
+      var DUR = opt.duration || 1150;
+      stopIdle();
+      canvas.classList.add('sp-gl-full');
+      host.appendChild(canvas);
+      var vw = window.innerWidth || document.documentElement.clientWidth;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      eng.resize(vw, vh);
+
+      var CAMY = 0.55, CAMZ = 5.2, FOV = 42;
+      var halfH = Math.tan(FOV / 2 * Math.PI / 180) * CAMZ;
+      var halfW = halfH * (vw / vh);
+      var o = opt.origin || { x: vw / 2, y: vh / 2 };
+      var x0 = (o.x / vw * 2 - 1) * halfW;
+      var y0 = -(o.y / vh * 2 - 1) * halfH;
+      var knobPx = opt.size || 44;
+      var s0 = (0.70 * knobPx) / (2.1 / (2 * halfH) * vh);
+
+      /* مسار منحني: تطلع من الزرار لفوق وشمال، وتنحني وهي بترتفع وتقرب من الكاميرا */
+      var P0 = [x0, y0], P1 = [x0 - halfW * 0.75, y0 + halfH * 1.05], P2 = [-halfW * 1.25, halfH * 1.15];
+      function bez(b) {
+        var m = 1 - b;
+        return [m * m * P0[0] + 2 * m * b * P1[0] + b * b * P2[0], m * m * P0[1] + 2 * m * b * P1[1] + b * b * P2[1]];
+      }
+
+      var start = now(), done = false;
+      function state(u) {
+        if (u < 0.14) {
+          var a = u / 0.14, e = a * a * (3 - 2 * a);
+          return {
+            rx: -0.34 - 0.22 * e, ry: -0.98 - 0.10 * e, rz: 0.16 + 0.26 * e,
+            x: x0 - 0.08 * e, y: y0 + 0.10 * e, z: 0,
+            scale: s0 * (1 + 0.18 * e), camY: CAMY, camZ: CAMZ, fov: FOV
+          };
+        }
+        var b = (u - 0.14) / 0.86;
+        var p = bez(Math.pow(b, 1.7));
+        return {
+          rx: -0.56 + 0.34 * b,
+          ry: -1.08 + 0.30 * b,
+          rz: 0.42 - 0.95 * b,
+          x: p[0], y: p[1], z: 1.35 * Math.pow(b, 1.8),
+          scale: s0 * 1.18 * (1 + 26 * Math.pow(b, 1.45)),
+          camY: CAMY, camZ: CAMZ, fov: FOV
+        };
+      }
+      function loop() {
+        var t = now() - start, u = Math.min(1, t / DUR);
+        var info = eng.frame(state(u));
+        if (opt.onFrame) {
+          var c = eng.project(info.mvp, 0, 0, 0);
+          var rear = eng.projectModel(info.model, info.mvp, 0, -0.12, -1.0);
+          var top = eng.project(info.mvp, 0, 1.1, 0);
+          var size = (c && top) ? Math.abs(top.y - c.y) : 40;
+          opt.onFrame(c ? c.x : vw / 2, c ? c.y : vh / 2, size, t, DUR, rear);
+        }
+        if (t < DUR && !done) requestAnimationFrame(loop);
+        else if (!done) { done = true; if (opt.onEnd) opt.onEnd(); }
+      }
+      requestAnimationFrame(loop);
+      return {
+        canvas: canvas,
+        restore: function () {
+          canvas.classList.remove('sp-gl-full');
+          knob.appendChild(canvas);
+          fitKnob();
+          eng.frame(POSE);
+          startIdle();
+        }
+      };
+    }
+
+    return { canvas: canvas, setDrag: setDrag, endDrag: endDrag, fly: fly, engine: eng };
+  };
+
+  window.__Plane3D = api;
+})();
+
+</script>
 <script id="startPlaneScript">
-/* ===== دراستي — زرار «ابدأ الآن»: اسحب الطيارة لآخر الزرار، تطير، الشاشة تتملي دخان، وبعدها صفحة المهام ===== */
+/* ===== دراستي — زرار «ابدأ الآن»: اسحب الطيارة لآخر الزرار، تطير 3D، الشاشة تتملي دخان، وبعدها صفحة المهام ===== */
 (function () {
   'use strict';
   var btn = document.getElementById('startPlaneBtn');
@@ -378,6 +799,76 @@
     if (target && target.scrollIntoView) { try { target.scrollIntoView({ block: 'start' }); } catch (e) {} }
   }
 
+  /* ===== صوت الإقلاع: whoosh خفيف متولّد في المتصفح، من غير أي ملف صوت ===== */
+  var actx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('darasty-plane-sound') !== '0'; } catch (e) {}
+  function audioCtx() {
+    if (actx) return actx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { actx = new AC(); } catch (e) { actx = null; }
+    return actx;
+  }
+  function playWhoosh(durMs) {
+    if (!soundOn) return;
+    var ctx = audioCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+      var t0 = ctx.currentTime + 0.02;
+      var secs = Math.max(0.55, (durMs || 1200) / 1000);
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.05);
+      master.gain.setValueAtTime(0.5, t0 + secs * 0.82);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + secs + 0.12);
+      master.connect(ctx.destination);
+      var len = Math.ceil(ctx.sampleRate * (secs + 0.35));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0), i;
+      for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.6;
+      bp.frequency.setValueAtTime(260, t0);
+      bp.frequency.exponentialRampToValueAtTime(1900, t0 + secs * 0.45);
+      bp.frequency.exponentialRampToValueAtTime(620, t0 + secs);
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t0);
+      ng.gain.exponentialRampToValueAtTime(0.95, t0 + secs * 0.22);
+      ng.gain.exponentialRampToValueAtTime(0.8, t0 + secs * 0.72);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + secs);
+      src.connect(bp); bp.connect(ng); ng.connect(master);
+      src.start(t0); src.stop(t0 + secs + 0.25);
+      var osc = ctx.createOscillator(); osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(62, t0);
+      osc.frequency.exponentialRampToValueAtTime(128, t0 + secs * 0.7);
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 460;
+      var og = ctx.createGain();
+      og.gain.setValueAtTime(0.0001, t0);
+      og.gain.exponentialRampToValueAtTime(0.26, t0 + secs * 0.25);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + secs * 0.9);
+      osc.connect(lp); lp.connect(og); og.connect(master);
+      osc.start(t0); osc.stop(t0 + secs + 0.1);
+    } catch (e) { /* لو الصوت اتوقف لأي سبب، الحركة تكمل عادي */ }
+  }
+  var sndBtn = document.getElementById('startPlaneSound');
+  if (sndBtn) {
+    var paintSound = function () {
+      sndBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      sndBtn.classList.toggle('is-muted', !soundOn);
+      sndBtn.setAttribute('aria-label', soundOn ? 'صوت الإقلاع مفتوح — اضغط لكتمه' : 'صوت الإقلاع مقفول — اضغط لتشغيله');
+      sndBtn.title = sndBtn.getAttribute('aria-label');
+    };
+    paintSound();
+    sndBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      soundOn = !soundOn;
+      try { localStorage.setItem('darasty-plane-sound', soundOn ? '1' : '0'); } catch (err) {}
+      paintSound();
+      if (soundOn) playWhoosh(700);
+    });
+  }
+
   var layer = null;
   function getLayer() {
     if (layer && layer.parentNode) return layer;
@@ -394,7 +885,7 @@
     layer = null;
   }
 
-  /* جزيء دخان واحد: بيتولد صغير، بيكبر وبيخف */
+  /* جزيء دخان DOM (للسحب وللنسخة المسطحة) */
   function puff(host, x, y, size, o) {
     o = o || {};
     var el = document.createElement('div');
@@ -418,6 +909,100 @@
     anim.onfinish = function () { if (el.parentNode) el.remove(); };
   }
 
+  /* ===== ذيل دخان على كانفس: كثيف ومتصل ورا الطيارة زي الفيديو ===== */
+  function makeSmoke(host) {
+    var cv = document.createElement('canvas');
+    cv.className = 'pf-smoke';
+    host.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    if (ctx) ctx.scale(dpr, dpr);
+
+    var sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 128;
+    var sc = sprite.getContext('2d');
+    if (sc) {
+      var g = sc.createRadialGradient(64, 64, 2, 64, 64, 62);
+      g.addColorStop(0, 'rgba(255,255,255,0.98)');
+      g.addColorStop(0.34, 'rgba(252,253,252,0.82)');
+      g.addColorStop(0.64, 'rgba(236,241,239,0.44)');
+      g.addColorStop(1, 'rgba(224,231,228,0)');
+      sc.fillStyle = g; sc.fillRect(0, 0, 128, 128);
+    }
+    var puffs = [];
+    function spawn(x, y, r, o) {
+      o = o || {};
+      if (puffs.length > 130) puffs.shift();
+      puffs.push({
+        x: x, y: y, r: r, gr: o.grow || 2.6, life: o.life || 900,
+        t: 0, a: o.alpha == null ? 0.75 : o.alpha, dx: o.dx || 0, dy: o.dy || 0
+      });
+    }
+    function step(dt) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, vw, vh);
+      for (var i = puffs.length - 1; i >= 0; i--) {
+        var p = puffs[i];
+        p.t += dt;
+        if (p.t >= p.life) { puffs.splice(i, 1); continue; }
+        var k = p.t / p.life;
+        var e = 1 - Math.pow(1 - k, 2.2);
+        var r = p.r * (1 + (p.gr - 1) * e);
+        var a = p.a * (1 - k) * (k < 0.1 ? k / 0.1 : 1);
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        ctx.drawImage(sprite, p.x + p.dx * k - r, p.y + p.dy * k - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+    return { spawn: spawn, step: step, canvas: cv, w: vw, h: vh };
+  }
+
+  /* دخان بيغطي الشاشة قبل ما صفحة المهام تفتح */
+  function smokeCurtain(host) {
+    var veil = host.querySelector('.pf-veil');
+    if (veil && veil.animate) veil.animate([{ opacity: 0 }, { opacity: 0.97 }], { duration: 560, easing: 'cubic-bezier(.32,.58,.22,1)', fill: 'forwards' });
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var cols = 3, rows = 2, i;
+    for (i = 0; i < cols * rows; i++) {
+      var cx = ((i % cols) + 0.5) / cols * vw + (Math.random() * 140 - 70);
+      var cy = (0.34 + (Math.floor(i / cols) + 0.5) / rows * 0.72) * vh + (Math.random() * 100 - 50);
+      puff(host, cx, cy, 230 + Math.random() * 130, {
+        alpha: 0.62, grow: 2.4 + Math.random() * 0.7, dur: 820 + Math.random() * 220,
+        dx: Math.random() * 40 - 20, dy: -(60 + Math.random() * 120)
+      });
+    }
+  }
+
+  /* ===== الطيارة 3D: بتركب بعد تحميل الصفحة (lazy) أو أول لمسة، ولو WebGL مش متاح نرجع للنسخة المسطحة ===== */
+  var p3d = null, p3dTried = false;
+  function init3d() {
+    if (p3dTried) return p3d;
+    p3dTried = true;
+    try {
+      if (!window.__Plane3D || !window.__Plane3D.supported()) return null;
+      p3d = window.__Plane3D.mount(knob);
+      if (p3d) {
+        var svg = knob.querySelector('svg');
+        if (svg) svg.style.display = 'none';
+        btn.classList.add('has-3d');
+      }
+    } catch (e) { p3d = null; }
+    return p3d;
+  }
+  function schedule3d() {
+    if (reduced()) return;
+    var go = function () { init3d(); };
+    if (window.requestIdleCallback) { try { requestIdleCallback(go, { timeout: 1800 }); return; } catch (e) {} }
+    setTimeout(go, 600);
+  }
+  if (document.readyState === 'complete') schedule3d();
+  else window.addEventListener('load', function () { setTimeout(schedule3d, 260); });
+
   var flying = false, suppressClick = false, drag = null, rafId = 0;
 
   function resetKnob() {
@@ -434,15 +1019,80 @@
     if (flying) return;
     if (reduced()) { goTasks(); return; }
     flying = true;
-    var rect = knob.getBoundingClientRect();
     var navigated = false;
     function nav() { if (navigated) return; navigated = true; goTasks(); }
-    var safety = setTimeout(nav, 2600);
+    var safety = setTimeout(nav, 5000);
 
     var host = null;
     try {
       if (!window.Element || !Element.prototype.animate) { clearTimeout(safety); nav(); flying = false; return; }
       host = getLayer();
+      btn.classList.remove('is-dragging');
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+
+      var engine3d = p3d || init3d();
+
+      if (engine3d) {
+        /* ---- النسخة 3D ---- */
+        var DUR = 2200;
+        var curtain = false, acc = 0, lastT = now(), restored = false;
+        var kr = knob.getBoundingClientRect();
+        var smoke = makeSmoke(host);
+        knob.style.visibility = 'hidden';
+        playWhoosh(DUR);
+        var flight = engine3d.fly({
+          layer: host,
+          duration: DUR,
+          origin: { x: kr.left + kr.width / 2, y: kr.top + kr.height / 2 },
+          size: kr.width,
+          onFrame: function (x, y, size, t, dur, rear) {
+            var n = now(), dt = Math.min(48, n - lastT); lastT = n;
+            var ex = rear ? rear.x : x, ey = rear ? rear.y : y;
+            /* ذيل الدخان: بيتولد من فوهة المحرك ويثبت مكانه في الهوا */
+            acc += dt;
+            while (acc >= 9) {
+              acc -= 9;
+              var sp = Math.max(10, size * (0.22 + Math.random() * 0.12));
+              var jx = (Math.random() - 0.5) * size * 0.30;
+              var jy = (Math.random() - 0.5) * size * 0.30;
+              smoke.spawn(ex + jx, ey + jy, sp, {
+                grow: 2.7 + Math.random() * 1.4,
+                life: 1150 + Math.random() * 620,
+                alpha: 0.44 + Math.random() * 0.24,
+                dx: 18 + Math.random() * 46, dy: 20 + Math.random() * 46
+              });
+              smoke.spawn(ex + jx * 0.4, ey + jy * 0.4, sp * 0.8, {
+                grow: 3.0 + Math.random() * 1.3,
+                life: 1250 + Math.random() * 600,
+                alpha: 0.40 + Math.random() * 0.22,
+                dx: 10 + Math.random() * 34, dy: 14 + Math.random() * 34
+              });
+            }
+            smoke.step(dt);
+            if (!curtain && t > dur * 0.74) { curtain = true; smokeCurtain(host); }
+          },
+          onEnd: function () {}
+        });
+        setTimeout(function () {
+          if (restored) return;
+          restored = true;
+          try { flight.restore(); } catch (e) {}
+          knob.style.visibility = '';
+        }, DUR + 40);
+        setTimeout(nav, DUR + 120);
+        setTimeout(function () {
+          try { if (host.animate) host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }); } catch (e) {}
+          setTimeout(function () {
+            dropLayer();
+            resetKnob();
+            flying = false;
+          }, 380);
+        }, DUR + 170);
+        return;
+      }
+
+      /* ---- fallback: النسخة المسطحة 2D ---- */
+      var rect = knob.getBoundingClientRect();
       var plane = document.createElement('div');
       plane.className = 'pf-plane';
       plane.style.left = rect.left + 'px';
@@ -452,30 +1102,25 @@
       plane.innerHTML = PLANE;
       host.appendChild(plane);
       knob.style.visibility = 'hidden';
-      btn.classList.remove('is-dragging');
-      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+      playWhoosh(900);
 
-      var vw = window.innerWidth || document.documentElement.clientWidth;
-      var vh = window.innerHeight || document.documentElement.clientHeight;
       var endX = -(rect.left + rect.width * 0.5 + 80);
       var endY = -(rect.top + rect.height + 300);
-      var dur = 700;
+      var dur2 = 900;
 
-      /* الطيارة: شدّ صغير لورا (anticipation) وبعدها تسارع حقيقي وتطير على الشاشة كلها */
       plane.animate([
         { transform: 'translate(0,0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(.5,0,.75,.6)' },
         { transform: 'translate(15px,4px) rotate(4deg) scale(.96)', offset: 0.1, easing: 'cubic-bezier(.3,.05,.4,1)' },
         { transform: 'translate(' + (endX * 0.42) + 'px,' + (endY * 0.34) + 'px) rotate(-10deg) scale(1.85)', offset: 0.5, easing: 'cubic-bezier(.26,.62,.4,1)' },
         { transform: 'translate(' + endX + 'px,' + endY + 'px) rotate(-18deg) scale(3.3)', offset: 1 }
-      ], { duration: dur, fill: 'forwards' });
+      ], { duration: dur2, fill: 'forwards' });
 
-      var t0 = now(), lastPuff = 0, curtain = false, burst = 0;
+      var t0 = now(), lastPuff2 = 0, curtain2 = false, burst = 0;
       (function frame() {
         var t = now() - t0;
         var r = plane.getBoundingClientRect();
-        /* دخان العوادم: بيطلع من ورا الطيارة طول الطيران */
-        if (t - lastPuff > 18 && r.right > -40 && t < dur) {
-          lastPuff = t;
+        if (t - lastPuff2 > 18 && r.right > -40 && t < dur2) {
+          lastPuff2 = t;
           puff(host, r.right - r.width * 0.14, r.top + r.height * 0.58 + (Math.random() * 14 - 7), 18 + Math.random() * 12, {
             alpha: 0.72, grow: 3.2 + Math.random() * 1.4, dur: 780 + Math.random() * 240,
             dx: 24 + Math.random() * 40, dy: -6 - Math.random() * 26
@@ -487,25 +1132,11 @@
             alpha: 0.8, grow: 3.6, dur: 820, dx: 34 + Math.random() * 26, dy: 2 - Math.random() * 18
           });
         }
-        /* الدخان بيغطي الشاشة بعد ما الطيارة تكون قطعت نص الطريق */
-        if (!curtain && t > dur * 0.62) {
-          curtain = true;
-          var veil = host.querySelector('.pf-veil');
-          if (veil && veil.animate) veil.animate([{ opacity: 0 }, { opacity: 0.9 }], { duration: 880, easing: 'cubic-bezier(.32,.58,.22,1)', fill: 'forwards' });
-          var cols = 4, rows = 3, i;
-          for (i = 0; i < cols * rows; i++) {
-            var cx = ((i % cols) + 0.5) / cols * vw + (Math.random() * 100 - 50);
-            var cy = (0.45 + (Math.floor(i / cols) + 0.5) / rows * 0.62) * vh + (Math.random() * 90 - 45);
-            puff(host, cx, cy, 120 + Math.random() * 90, {
-              alpha: 0.88, grow: 2.9 + Math.random() * 0.8, dur: 1000 + Math.random() * 240,
-              dx: Math.random() * 40 - 20, dy: -(60 + Math.random() * 130)
-            });
-          }
-        }
-        if (t < dur + 420) requestAnimationFrame(frame);
+        if (!curtain2 && t > dur2 * 0.62) { curtain2 = true; smokeCurtain(host); }
+        if (t < dur2 + 420) requestAnimationFrame(frame);
       })();
 
-      setTimeout(nav, dur + 620);
+      setTimeout(nav, dur2 + 620);
       setTimeout(function () {
         try {
           if (host.animate) host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
@@ -516,7 +1147,7 @@
           resetKnob();
           flying = false;
         }, 340);
-      }, dur + 690);
+      }, dur2 + 690);
     } catch (err) {
       clearTimeout(safety);
       dropLayer();
@@ -539,6 +1170,7 @@
       knob.style.transform = 'translateY(-50%) translateX(' + (-drag.offset) + 'px)';
       fill.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
       label.style.opacity = String(Math.max(0.1, 1 - p * 1.75));
+      if (p3d) { try { p3d.setDrag(Math.max(0, Math.min(1, p))); } catch (e) {} }
       var t = now();
       if (drag.offset > 10 && t - drag.lastPuff > 70) {
         drag.lastPuff = t;
@@ -553,6 +1185,7 @@
         knob.style.transform = 'translateY(-50%) translateX(' + (-d.travel) + 'px)';
         fill.style.width = '100%';
         label.style.opacity = '0.1';
+        if (p3d) { try { p3d.endDrag(); } catch (e) {} }
         launch();
         return;
       }
@@ -564,6 +1197,7 @@
     if (flying || drag) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (reduced()) return;
+    if (!p3d && !p3dTried) init3d();
     var br = btn.getBoundingClientRect();
     var kr = knob.getBoundingClientRect();
     drag = {
@@ -594,6 +1228,7 @@
     drag = null;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     btn.classList.remove('is-dragging');
+    if (p3d) { try { p3d.endDrag(); } catch (e) {} }
     if (d.launched) return;
     if (!cancelled && d.moved < 6) { resetKnob(); launch(); return; }
     suppressClick = true;
