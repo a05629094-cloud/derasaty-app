@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244f43">
+  <title>دراستي — خطتك تبدأ اليوم</title>
+  <meta name="description" content="تطبيق مذاكرة لتنظيم المذاكرة لطلاب الثانوية العامة والبكالوريا، تطبيق للطلاب المصريين للمواد والمهام والجدول ومؤقت التركيز، يعمل بدون إنترنت.">
+  <link rel="canonical" href="https://a05629094-cloud.github.io/derasaty-app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="دراستي">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="دراستي — خطتك تبدأ اليوم">
+  <meta property="og:description" content="تطبيق مذاكرة لتنظيم المذاكرة لطلاب الثانوية العامة والبكالوريا، تطبيق للطلاب المصريين للمواد والمهام والجدول ومؤقت التركيز، يعمل بدون إنترنت.">
+  <meta property="og:url" content="https://a05629094-cloud.github.io/derasaty-app/">
+  <meta property="og:image" content="https://a05629094-cloud.github.io/derasaty-app/darasty-512.png">
+  <meta property="og:image:alt" content="أيقونة دراستي: قبعة تخرج وكتاب مفتوح وقلم ومصباح على خلفية كحلية وخضراء">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="دراستي — خطتك تبدأ اليوم">
+  <meta name="twitter:description" content="تطبيق مذاكرة لتنظيم المذاكرة لطلاب الثانوية العامة والبكالوريا، تطبيق للطلاب المصريين للمواد والمهام والجدول ومؤقت التركيز، يعمل بدون إنترنت.">
+  <meta name="twitter:image" content="https://a05629094-cloud.github.io/derasaty-app/darasty-512.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "دراستي",
+    "alternateName": "Derasaty",
+    "description": "تطبيق مذاكرة لتنظيم المذاكرة للثانوية العامة والبكالوريا: المواد والدروس، المهام اليومية، جدول الحصص، مؤقت التركيز، وبطاقات المراجعة، تطبيق للطلاب المصريين.",
+    "url": "https://a05629094-cloud.github.io/derasaty-app/",
+    "inLanguage": "ar",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+    "browserRequirements": "Requires a modern browser with JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" },
+    "creator": { "@type": "Person", "name": "علي أحمد" },
+    "author": { "@type": "Person", "name": "علي أحمد" }
+  }
+  </script>
+  <link rel="icon" href="https://a05629094-cloud.github.io/derasaty-app/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://a05629094-cloud.github.io/derasaty-app/icon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="https://a05629094-cloud.github.io/derasaty-app/icon-96.png">
+  <link rel="icon" type="image/png" sizes="144x144" href="https://a05629094-cloud.github.io/derasaty-app/icon-144.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://a05629094-cloud.github.io/derasaty-app/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json?v=icon2">
+  <link rel="stylesheet" href="fonts.css?v=20261219icon">
+  <link rel="stylesheet" href="theme.css?v=20261219icon">
+  <link rel="stylesheet" href="theme-parts.css?v=20261220fix">
+  <link rel="stylesheet" href="themes.css?v=20261219icon">
+  <link rel="stylesheet" href="features.css?v=20261219icon">
+  <link rel="stylesheet" href="features5.css?v=20261219icon">
+  <link rel="stylesheet" href="books.css?v=20261219cov">
+  <style>
+    #heroPanel .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    #reviewButton{min-height:44px;gap:6px;padding:8px 14px;border:1px solid #ffffff78;border-radius:14px;background:#16382db8;color:#fff;font-size:12px;white-space:nowrap}
+    #reviewButton:hover{background:#14362b}
+    #reviewButton:focus-visible{outline-color:#fff}
+    #reviewButton span{color:#ffcd89;font-size:16px;line-height:1}
+    #reviewDialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:20px;overflow:auto}
+    #reviewDialog .dialog-header{align-items:flex-start;margin-bottom:16px}
+    #reviewDialog .dialog-header h2{font-size:23px;line-height:1.4}
+    .review-copy{color:var(--muted);font-size:12px;line-height:1.7;margin-top:4px}
+    #reviewForm label{font-size:12px;margin-bottom:13px}
+    #reviewForm textarea{min-height:112px}
+    .review-rating{min-width:0;border:1px solid var(--green-line);border-radius:17px;margin:0 0 15px;padding:10px 8px 11px;background:var(--green-soft)}
+    .review-rating legend{margin-inline-start:8px;padding:0 6px;color:var(--ink);font-weight:800;font-size:13px}
+    .review-stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,8px);max-width:315px;margin-inline:auto}
+    #reviewForm .review-star{position:relative;display:block;margin:0}
+    .review-star input{position:absolute;width:1px;height:1px;opacity:0;padding:0;margin:0}
+    .review-star span{display:grid;place-items:center;width:100%;height:46px;border:1px solid var(--green-line);border-radius:12px;background:var(--card);color:var(--muted);font:28px/1 system-ui,sans-serif;cursor:pointer}
+    .review-star input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
+    .review-star input:checked + span,.review-star:has(~.review-star input:checked) span{border-color:var(--peach-2);background:var(--peach-soft);color:var(--peach-ink-soft,#713e0a)}
+    html[data-theme="dark"] .review-star input:checked + span,html[data-theme="dark"] .review-star:has(~.review-star input:checked) span{color:var(--peach)}
+    .review-selected{text-align:center;color:var(--ink-2);font-size:11px;margin-top:6px;min-height:18px}
+    #reviewSubmit{width:100%;min-height:45px;background:var(--green);color:var(--on-green)}
+    #reviewSubmit:disabled{opacity:.6;cursor:wait}
+    #reviewStatus{font-size:12px;color:var(--danger);margin:8px 0;min-height:19px}
+    #reviewStatus:empty{display:none}
+    #reviewThanks{text-align:center;padding:14px 0 2px}
+    #reviewThanks[hidden]{display:none}
+    #reviewThanks .review-thanks-icon{display:grid;place-items:center;margin:0 auto 11px;width:56px;height:56px;border-radius:19px;background:var(--green-soft);color:var(--green);font-size:24px}
+    #reviewThanks p{margin:5px 0 15px;color:var(--ink-2)}
+    #reviewThanks .button{background:var(--green);color:var(--on-green)}
+    .review-privacy{text-align:center;color:var(--muted);font-size:10.5px;margin-top:8px}
+    .review-honeypot{position:absolute;inset-inline-start:-10000px;width:1px;height:1px;overflow:hidden}
+  </style>
+<style id="startPlaneStyles">
+/* ===== دراستي — زرار «ابدأ الآن» بطيارة تتسحب ===== */
+#heroPanel #startPlaneBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:252px;max-width:100%;height:54px;padding:6px;border:0;border-radius:17px;overflow:hidden;background:var(--peach,#f3d9b5);color:var(--peach-ink,#244f43);text-decoration:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 26px #102c2342;isolation:isolate;cursor:pointer;transition:box-shadow .22s ease}
+#heroPanel #startPlaneBtn:hover{filter:none;transform:none;box-shadow:0 12px 30px #102c2352}
+#heroPanel #startPlaneBtn:focus-visible{outline:3px solid #ffd79b;outline-offset:3px}
+#heroPanel #startPlaneBtn .sp-track{position:absolute;inset:5px;border-radius:13px;background:#00000014;box-shadow:inset 0 1px 3px #0000001f;overflow:hidden;pointer-events:none}
+#heroPanel #startPlaneBtn .sp-fill{position:absolute;top:0;bottom:0;right:0;width:0;background:linear-gradient(90deg,#ffc477,#ffdca8);opacity:.9;pointer-events:none}
+#heroPanel #startPlaneBtn .sp-label{position:relative;z-index:1;padding:0 46px;font-weight:800;font-size:14.5px;letter-spacing:.2px;white-space:nowrap;color:var(--peach-ink,#244f43);transition:opacity .12s linear}
+#heroPanel #startPlaneBtn .sp-knob{position:absolute;top:50%;right:5px;z-index:2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#ffffff,#eef4f1);color:#1f4a3c;box-shadow:0 4px 12px #0a231c47,inset 0 -1px 0 #00000012;transform:translateY(-50%);cursor:grab;will-change:transform}
+#heroPanel #startPlaneBtn .sp-knob svg{width:23px;height:23px;display:block;transform:rotate(-90deg);pointer-events:none}
+#heroPanel #startPlaneBtn.is-dragging .sp-knob{cursor:grabbing;box-shadow:0 8px 20px #0a231c5c}
+@media (max-width:480px){#heroPanel #startPlaneBtn{width:100%;max-width:290px}}
+@media (prefers-reduced-motion:reduce){#heroPanel #startPlaneBtn{transition:none}}
+
+/* طبقة الطيران والدخان */
+#planeFlight{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;isolation:isolate}
+#planeFlight .pf-veil{position:absolute;inset:0;z-index:1;opacity:0;background:radial-gradient(circle at 40% 44%,#f6faf8 0%,#e2eae7 46%,#c4d1cd 100%)}
+#planeFlight .pf-puff{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(circle at 44% 42%,#ffffff 0%,#f2f6f4 32%,#d3ddd9 58%,#b9c7c2 78%,#b9c7c200 88%);transform:translate(-50%,-50%);will-change:transform,opacity;opacity:0;pointer-events:none}
+#planeFlight .pf-plane{position:absolute;z-index:3;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#ffd9ab,#efb377);color:#173a2e;box-shadow:0 0 0 2px #173a2e33,0 12px 28px #0a231c66;will-change:transform}
+#planeFlight .pf-plane svg{width:58%;height:58%;display:block;transform:rotate(-90deg)}
+
+/* ===== نسخة 3D (WebGL) ===== */
+#heroPanel #startPlaneBtn .sp-knob{overflow:hidden}
+#heroPanel #startPlaneBtn .sp-knob::after{content:"";position:absolute;left:16%;right:16%;bottom:7%;height:13%;border-radius:50%;background:radial-gradient(ellipse at center,#0a231c40,#0a231c00 72%);z-index:0;pointer-events:none}
+#heroPanel #startPlaneBtn .sp-knob canvas.sp-gl{position:relative;z-index:1;display:block;width:100%;height:100%;pointer-events:none}
+#planeFlight canvas.sp-gl{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:3;pointer-events:none}
+
+/* ===== زرار الصوت ===== */
+#heroPanel .sp-sound{display:inline-grid;place-items:center;vertical-align:middle;width:34px;height:34px;margin-inline-start:8px;padding:0;border-radius:50%;border:1px solid #244f4333;background:#ffffff59;color:#244f43;cursor:pointer;transition:background .2s ease,opacity .2s ease}
+#heroPanel .sp-sound:hover{background:#ffffffcc}
+#heroPanel .sp-sound:focus-visible{outline:2px solid #ffd79b;outline-offset:2px}
+#heroPanel .sp-sound svg{width:17px;height:17px;display:block;pointer-events:none}
+#heroPanel .sp-sound .slash{display:none}
+#heroPanel .sp-sound.is-muted{opacity:.62}
+#heroPanel .sp-sound.is-muted .w1,#heroPanel .sp-sound.is-muted .w2{display:none}
+#heroPanel .sp-sound.is-muted .slash{display:block}
+/* كانفس الدخان */
+#planeFlight canvas.pf-smoke{position:fixed;inset:0;z-index:2;pointer-events:none}
+
+/* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
+#plane3dStage{position:fixed;left:0;top:0;width:280px;height:210px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
+#plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#plane3dStage .sp-shadow{position:absolute;left:26%;right:22%;bottom:5%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
+#heroPanel #startPlaneBtn .sp-knob svg{transform:none}
+
+</style>
+</head>
+<body>
+  <div id="seoIntro" class="seo-intro">
+    <h1>دراستي — تطبيق مذاكرة لتنظيم المذاكرة للثانوية العامة والبكالوريا</h1>
+    <p>دراستي تطبيق مذاكرة عربي مجاني لتنظيم المذاكرة: موادك ودروسك، مهامك اليومية، جدول حصصك، مؤقت تركيز، وبطاقات مراجعة. معمول لطلاب الثانوية العامة والبكالوريا، وتطبيق للطلاب المصريين على الموبايل والتابلت والكمبيوتر، وبياناتك محفوظة على جهازك. خطتك تبدأ اليوم.</p>
+  </div>
+  <noscript><p style="padding:16px;font:14px Tahoma,Arial,sans-serif;color:#14322B;background:#F6F1E7">دراستي يحتاج تشغيل JavaScript في المتصفح ليعمل. شغّل JavaScript ثم أعد تحميل الصفحة.</p></noscript>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home"><img class="brand-badge" src="badge-exact.png" alt="" width="30" height="30"><span>دراستي<small>خطتك تبدأ اليوم</small></span></a>
+      <nav aria-label="القائمة الرئيسية">
+        <a class="nav-link active" href="#home" data-view="home"><span>⌂</span> الرئيسية</a>
+        <a class="nav-link" href="#subjects" data-view="subjects"><span>▤</span> المواد</a>
+        <button class="nav-add" id="navQuickAdd" type="button" aria-label="إضافة مهمة"></button>
+        <a class="nav-link" href="#tasks" data-view="tasks"><span>☑</span> المهام</a>
+        <a class="nav-link" href="#schedule" data-view="schedule"><span>◷</span> جدول اليوم</a>
+        <a class="nav-link" href="#focus" data-view="focus"><span>◌</span> التركيز</a>
+        <a class="nav-link" href="#progress" data-view="progress"><span>↗</span> تقدمي</a>
+        <a class="nav-link" href="#analysis" data-view="analysis"><span>▥</span> التحليل</a>
+        <a class="nav-link" href="#plan" data-view="plan"><span>▦</span> خطة المراجعة</a>
+        <a class="nav-link" href="#bank" data-view="bank" title="بنك أسئلة البرمجة"><span>▤</span> الأسئلة</a>
+        <a class="nav-link" href="#books" data-view="books"><span>▭</span> كتبي</a>
+        <a class="nav-link" href="#calc" data-view="calc"><span>+</span> الحاسبة</a>
+        <a class="nav-link" href="#profile" data-view="profile"><span>♙</span> ملفي الشخصي</a>
+      </nav>
+      <div class="sidebar-note"><span>🌱</span><strong>خطوة صغيرة كل يوم</strong><p>تذكّر: الاستمرار أهم من الكمال.</p></div>
+      <button class="about-trigger" id="aboutButton" type="button">عن التطبيق</button>
+      <button class="profile profile-trigger" id="profileButton" type="button"><span class="avatar" id="sidebarAvatar">ط</span><span class="profile-trigger-copy"><strong id="sidebarProfileName">ملفي الشخصي</strong><small id="sidebarProfileMeta">أضف بياناتك</small></span><span class="profile-arrow">‹</span></button>
+    </aside>
+
+    <main id="home" class="main-content">
+      <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1><img class="brand-badge topbar-badge" src="badge-exact.png" alt="" width="24" height="24">دراستي</h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button"><span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button"><span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة"></button></div></header>
+
+      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light start-plane" id="startPlaneBtn" href="#tasks" draggable="false" aria-label="ابدأ الآن — اسحب الطيارة لآخر الزرار أو دوس عليها"><span class="sp-track" aria-hidden="true"><span class="sp-fill" id="startPlaneFill"></span></span><span class="sp-label" id="startPlaneLabel">ابدأ الآن</span><span class="sp-knob" id="startPlaneKnob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 7 9.5 12l5 5"/><path d="M19 7l-5 5 5 5"/></svg></span></a><button class="sp-sound" id="startPlaneSound" type="button" aria-pressed="true" aria-label="صوت الإقلاع مفتوح — اضغط لكتمه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3L11.6 6v12L7 14.6H4z" fill="currentColor" stroke="none"/><path class="w1" d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15 9l5 6"/></svg></button><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
+
+      <nav class="quick-shortcuts" aria-label="اختصارات دراستي">
+        <a class="quick-shortcut" href="#subjects" data-view="subjects"><span class="shortcut-icon shortcut-green">▤</span><strong>المواد</strong></a>
+        <a class="quick-shortcut" href="#tasks" data-view="tasks"><span class="shortcut-icon shortcut-blue">☑</span><strong>المهام</strong></a>
+        <a class="quick-shortcut" href="#schedule" data-view="schedule"><span class="shortcut-icon shortcut-sand">▦</span><strong>التقويم</strong></a>
+        <a class="quick-shortcut" href="#bank" data-view="bank"><span class="shortcut-icon shortcut-green">▤</span><strong>الأسئلة</strong></a>
+        <a class="quick-shortcut" href="#books" data-view="books"><span class="shortcut-icon shortcut-sand">▭</span><strong>كتبي</strong></a>
+        <a class="quick-shortcut" href="#progress" data-view="progress"><span class="shortcut-icon shortcut-lilac">↗</span><strong>الإحصائيات</strong></a>
+      </nav>
+
+      <section class="stats-grid" aria-label="ملخص الدراسة">
+        <article class="stat-card card"><span class="stat-icon purple">▤</span><div><span>المواد</span><strong id="subjectCount">0</strong></div><small>مواد دراسية</small></article>
+        <article class="stat-card card"><span class="stat-icon orange">☑</span><div><span>مهام متبقية</span><strong id="remainingCount">0</strong></div><small>تنتظر إنجازك</small></article>
+        <article class="stat-card card"><span class="stat-icon green">◷</span><div><span>وقت الدراسة</span><strong id="studyTime">0 <em>د</em></strong></div><small>مخطط لهذا اليوم</small></article>
+        <article class="stat-card card"><span class="stat-icon blue">✦</span><div><span>إنجاز الأسبوع</span><strong id="weeklyProgress">0<em>%</em></strong></div><small>أنت تتقدم بشكل رائع</small></article>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel card" id="tasks"><div class="section-heading"><div><p class="eyebrow">خطواتك القادمة</p><h2>مهام اليوم</h2></div><button class="text-button" id="addTask">أضف مهمة</button></div><div id="taskList" class="task-list"></div><p id="emptyTasks" class="empty-state" hidden>لا توجد مهام بعد. أضف أول مهمة وابدأ!</p></section>
+        <section class="panel card" id="schedule"><div class="section-heading"><div><p class="eyebrow">نظّم وقتك</p><h2>جدول اليوم</h2></div><span class="soft-badge">اليوم</span></div><div id="scheduleList" class="schedule-list"></div><button class="outline-button" id="addSession"> أضف جلسة دراسة</button></section>
+      </div>
+
+      <div class="content-grid bottom-grid">
+        <section class="panel card" id="subjects"><div class="section-heading"><div><p class="eyebrow">تعرف على موادك</p><h2>المواد الدراسية</h2></div><button class="text-button" id="addSubject">أضف مادة</button><button class="text-button" id="addAllSubjects" type="button">ضيف كل المواد</button></div><div id="subjectList" class="subject-list"></div><div id="emptySubjects" class="empty-invite" hidden><strong>ابدأ بموادك</strong><p>ضيف أول مادة، وبعدها الدروس والمهام والبطاقات كلها هتترتب عليها.</p><button class="button button-light" type="button" id="emptyAddSubject">أضف مادة</button></div></section>
+        <section class="panel card progress-panel" id="progress"><div class="section-heading"><div><p class="eyebrow">إنجازاتك تستحق الاحتفال</p><h2>تقدم هذا الأسبوع</h2></div><span class="progress-emoji">🌟</span></div><div class="progress-number"><strong id="progressValue">0%</strong><span>من مهامك اكتملت</span></div><div class="progress-track"><div id="progressBar"></div></div><p class="progress-caption" id="progressCaption">كل مهمة تنجزها تقرّبك من هدفك.</p><div class="week-days" id="weekDays"></div></section>
+      </div>
+      <section class="profile-section card" id="profile">
+        <div class="section-heading"><div><p class="eyebrow">مساحتك الخاصة</p><h2>ملفي الشخصي</h2></div><button class="text-button" id="editProfileButton" type="button">✎ تعديل البيانات</button></div>
+        <div class="profile-overview"><div class="profile-avatar-large" id="profileAvatar">؟</div><div><p class="eyebrow">أهلًا بك في دراستي</p><h3 id="profileDisplayName">أضف اسمك من تعديل البيانات</h3><p id="profileIntro">خصص ملفك الدراسي لتتابع رحلتك التعليمية.</p></div></div>
+        <div class="profile-details"><div><span>المرحلة الدراسية</span><strong id="profileStageDisplay">لم تُحدد بعد</strong></div><div><span>المدرسة</span><strong id="profileSchoolDisplay">لم تُضف بعد</strong></div></div>
+        <p class="profile-sync-note" id="profileSyncNote">تُحفظ بيانات الملف مع حسابك وتظهر على أجهزتك بعد تسجيل الدخول.</p>
+      </section>
+      <footer>صُنع بحب لرحلتك الدراسية <span>♥</span><p style="margin:6px 0 0">جرّب كمان <a href="https://a05629094-cloud.github.io/wird/" style="color:#244f43;font-weight:700;text-decoration:underline">وِرد: مصحف وسبحة وأذكار ومواقيت الصلاة</a></p></footer>
+    </main>
+  </div>
+
+  <dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-header"><div><p class="eyebrow">دراستي</p><h2>تعديل الملف الشخصي</h2></div><button class="close-button" value="cancel" formnovalidate aria-label="إغلاق">×</button></div><div class="profile-image-picker"><div id="profileImagePreview" class="profile-image-preview">ط</div><div class="profile-image-controls"><label>اختار صورة للبروفايل<input id="profileImageInput" type="file" accept="image/*"></label><div class="avatar-actions"><span id="avatarFileHint">اختر صورة من جهازك</span><button class="text-button" type="button" id="removeProfileImage">إزالة الصورة</button></div></div></div><label>الاسم<input id="profileNameInput" type="text" maxlength="60" required placeholder="اكتب اسمك"></label><label>المرحلة الدراسية<input id="profileStageInput" type="text" maxlength="60" placeholder="مثال: الصف الثالث الثانوي"></label><label>المدرسة (اختياري)<input id="profileSchoolInput" type="text" maxlength="80" placeholder="اسم المدرسة"></label><div class="dialog-actions"><button class="button button-primary" id="saveProfileButton" value="default">حفظ الملف</button><button class="button button-plain" type="button" id="cancelProfileButton">إلغاء</button></div></form></dialog>
+  <dialog id="welcomeDialog" class="welcome-dialog" aria-labelledby="welcomeTitle"><button class="welcome-close" id="closeWelcome" type="button" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button><div class="welcome-decoration" aria-hidden="true">✦</div><p class="eyebrow">أهلًا وسهلًا</p><h2 id="welcomeTitle">مرحبًا بك في دراستي</h2><p class="welcome-author"><img class="credit-badge" src="badge-exact.png" alt="شعار دراستي" width="44" height="44"><strong id="appCredit">صانع التطبيق: علي أحمد</strong></p></dialog>
+  <dialog id="accountDialog"><form method="dialog" id="accountForm"><div class="dialog-header"><div><p class="eyebrow">حساب دراستي</p><h2>دخول ومزامنة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div><p class="account-copy">أنشئ حسابًا أو سجّل الدخول بنفس البريد على أجهزتك لمزامنة مهامك وموادك.</p><label>البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label><label>كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="6 أحرف على الأقل"></label><p id="authMessage" class="auth-message" role="status"></p><div class="dialog-actions"><button class="button button-primary" id="signInButton" type="button">تسجيل الدخول</button><button class="button button-plain" id="signUpButton" type="button">إنشاء حساب</button></div><button id="forgotAppPassword" class="text-button" type="button">نسيت كلمة السر؟</button><button class="text-button signout-button" id="signOutButton" type="button" hidden>تسجيل الخروج</button><p id="syncStatus" class="sync-status">الحفظ على هذا الجهاز فقط إلى أن يتم إعداد المزامنة.</p></form></dialog>
+  <dialog id="passwordRecoveryDialog" aria-labelledby="passwordRecoveryTitle">
+    <div class="dialog-header"><div><p class="eyebrow">حساب دراستي</p><h2 id="passwordRecoveryTitle">اختار كلمة سر جديدة</h2></div><form method="dialog"><button class="close-button" type="submit" aria-label="إغلاق">×</button></form></div>
+    <form id="passwordRecoveryForm">
+      <label>كلمة السر الجديدة<input name="newPassword" type="password" autocomplete="new-password" required></label>
+      <label>اكتب كلمة السر تاني<input name="confirmPassword" type="password" autocomplete="new-password" required></label>
+      <p id="passwordRecoveryStatus" class="auth-message" role="status"></p>
+      <div class="dialog-actions"><button id="saveRecoveryPassword" class="button" type="submit">احفظ كلمة السر</button></div>
+    </form>
+  </dialog>
+  <dialog id="formDialog"><form method="dialog" id="entryForm"><div class="dialog-header"><div><p class="eyebrow" id="formEyebrow">خطوة جديدة</p><h2 id="formTitle">أضف مهمة</h2></div><button class="close-button" value="cancel" aria-label="إغلاق">×</button></div><label id="nameLabel">اسم المهمة<input id="entryName" required maxlength="60" placeholder="مثال: مراجعة درس الكسور"></label><label id="detailLabel">المادة<select id="entrySubject"></select></label><label id="timeLabel" hidden>الوقت<input id="entryTime" type="time" value="16:00"></label><label id="durationLabel" hidden>مدة الجلسة بالدقائق<input id="entryDuration" type="number" min="10" max="240" value="30"></label><div class="dialog-actions"><button class="button button-primary" id="saveEntry" value="default">حفظ</button><button class="button button-plain" value="cancel">إلغاء</button></div></form></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script async src="supabase-js.js?v=20261219icon" onload="window.dispatchEvent(new Event('derasaty-supabase-ready'))"></script>
+  <script src="supabase-config.js"></script>
+  <script src="offline.js?v=20261219icon"></script>
+  <script src="app.js?v=20261219books"></script>
+<script src="dialog-fix.js?v=20261220close"></script>
+<script src="page-navigation.js?v=20261219icon"></script>
+<script src="mockup-pages.js?v=20261219icon"></script>
+<script src="icons.js?v=20261219icon"></script>
+<script src="theme.js?v=20261219icon"></script>
+<script src="themes.js?v=20261219icon"></script>
+<script src="features.js?v=20261219icon"></script>
+<script src="features2.js?v=20261219icon"></script>
+<script src="features3.js?v=20261219icon"></script>
+<script src="features4.js?v=20261219avatar"></script>
+<script src="features5.js?v=20261219icon"></script>
+<script src="features6.js?v=20261219icon"></script>
+<script src="features7.js?v=20261219icon"></script>
+<script src="features8.js?v=20261219icon"></script>
+<script src="features9.js?v=20261219icon"></script>
+<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle"><button class="close-button" id="closeAbout" type="button" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button><h2 id="aboutTitle">دراستي</h2><p class="about-line">منظّم مذاكرة عربي: موادك ودروسك، مهامك، جدولك، مؤقت تركيز، وبطاقات مراجعة.</p><p class="credit-line"><img class="credit-badge" src="badge-exact.png" alt="" width="34" height="34"><strong id="aboutCredit">صانع التطبيق: علي أحمد</strong></p><p class="about-version">نسخة ٢ · يعمل بدون حساب، وبياناتك محفوظة على جهازك.</p></dialog>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <div class="dialog-header">
+      <div><p class="eyebrow">دراستي</p><h2 id="reviewTitle">رأيك يفرق معانا</h2><p class="review-copy">إيه اللي عجبك؟ وإيه اللي نقدر نحسّنه؟</p></div>
+      <form method="dialog"><button type="submit" class="close-button" aria-label="إغلاق التقييم" autofocus>×</button></form>
+    </div>
+    <form id="reviewForm" data-endpoint="https://script.google.com/macros/s/AKfycbxpx5boWmmTgP_7I-oIGKbFh8ObXKttAk-3zozNr-tniamvbGJN4qoeY6QxkguQk7Rqyg/exec" autocomplete="off">
+      <fieldset class="review-rating">
+        <legend>تدي دراستي كام نجمة؟</legend>
+        <div class="review-stars">
+            <label class="review-star"><input type="radio" name="rating" value="1" aria-label="نجمة واحدة" required><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="2" aria-label="نجمتين"><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="3" aria-label="٣ نجوم"><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="4" aria-label="٤ نجوم"><span aria-hidden="true">☆</span></label>
+            <label class="review-star"><input type="radio" name="rating" value="5" aria-label="٥ نجوم"><span aria-hidden="true">☆</span></label>
+        </div>
+        <p class="review-selected" id="reviewSelected">اختار من ١ لـ٥ نجوم</p>
+      </fieldset>
+      <label>اسمك (اختياري)<input type="text" name="name" maxlength="80" placeholder="اكتب اسمك لو حابب"></label>
+      <label>رأيك في التطبيق<textarea name="comment" maxlength="1200" required placeholder="اكتب رأيك أو اقتراحك هنا"></textarea></label>
+      <div class="review-honeypot" aria-hidden="true"><label>اتركه فاضي<input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+      <p id="reviewStatus" role="status"></p>
+      <button id="reviewSubmit" class="button" type="submit">إرسال التقييم</button>
+      <p class="review-privacy">تقييمك بيظهر لصاحب دراستي بس. بلاش تكتب بيانات شخصية.</p>
+    </form>
+    <section id="reviewThanks" aria-live="polite" hidden>
+      <div class="review-thanks-icon" aria-hidden="true">✓</div>
+      <h3 id="reviewThanksTitle" tabindex="-1">شكرًا على رأيك!</h3>
+      <p>تقييمك اتسجّل ووصل لصاحب دراستي.</p>
+      <form method="dialog"><button type="submit" class="button">تمام</button></form>
+    </section>
+  </dialog>
+  <script>
+    (()=>{
+      const dialog=document.getElementById('reviewDialog');
+      const form=document.getElementById('reviewForm');
+      const submit=document.getElementById('reviewSubmit');
+      const status=document.getElementById('reviewStatus');
+      const thanks=document.getElementById('reviewThanks');
+      const stars=[...form.querySelectorAll('.review-star')];
+      document.getElementById('reviewButton').addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});
+      form.addEventListener('change',event=>{
+        if(event.target.name!=='rating')return;
+        const selected=Number(event.target.value);
+        stars.forEach((star,index)=>{star.lastElementChild.textContent=index<selected?'★':'☆';});
+        document.getElementById('reviewSelected').textContent=event.target.getAttribute('aria-label');
+      });
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        if(submit.disabled)return;
+        status.textContent='';
+        if(!form.elements.comment.value.trim()){
+          status.textContent='اكتب رأيك قبل ما تبعت التقييم.';
+          form.elements.comment.focus();
+          return;
+        }
+        if(!navigator.onLine){status.textContent='مفيش إنترنت دلوقتي. تقييمك لسه هنا، جرّب تاني لما النت يرجع.';return;}
+        submit.disabled=true;
+        submit.textContent='جاري الإرسال…';
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),15000);
+        try{
+          const response=await fetch(form.dataset.endpoint,{
+            method:'POST',body:new URLSearchParams(new FormData(form)),credentials:'omit',signal:controller.signal
+          });
+          if(!response.ok)throw new Error('unconfirmed');
+          const receipt=await response.json();
+          if(receipt.ok!==true||receipt.status!=='received')throw new Error('unconfirmed');
+          form.reset();
+          form.hidden=true;
+          thanks.hidden=false;
+          if(dialog.open)document.getElementById('reviewThanksTitle').focus();
+        }catch(error){
+          status.textContent='مقدرناش نتأكد إن تقييمك وصل. كلامك لسه هنا، ممكن تجرّب تاني بعد شوية.';
+        }finally{
+          clearTimeout(timeout);
+          submit.disabled=false;
+          submit.textContent='إرسال التقييم';
+        }
+      });
+    })();
+  </script>
+  <style>
+    #ownerMessageSlot{grid-column:1/-1}
+    #ownerMessageSlot[hidden],#ownerSendButton[hidden]{display:none!important}
+    #ownerSendButton{min-height:44px;padding:8px 13px;background:var(--card);color:var(--green);font-size:12px;border:1px solid var(--green-line);border-radius:14px}
+    .owner-message{position:relative;margin:10px 0 14px;padding:13px 13px 14px;display:grid;grid-template-columns:42px minmax(0,1fr) 32px;align-items:start;gap:10px;border-radius:21px;border:1px solid var(--green-line);background:var(--card);box-shadow:var(--shadow-sm);color:var(--ink);text-align:start}
+    .owner-message-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--green-soft);color:var(--green)}
+    .owner-message-kicker{color:var(--green-2);font-size:10.5px;font-weight:800;line-height:1.5}
+    .owner-message h2{font-size:15px;margin:2px 0 3px;line-height:1.5;overflow-wrap:anywhere}
+    .owner-message p:last-child{font-size:11.5px;color:var(--ink-2);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    .owner-message .owner-message-close{padding:0;border:1px solid var(--line);border-radius:11px;width:32px;height:32px;display:grid;place-items:center;background:var(--card-2);color:var(--ink-2);font-size:18px;cursor:pointer}
+    #ownerSendDialog .owner-recipient-search{display:flex;gap:8px;align-items:end}
+    #ownerSendDialog .owner-recipient-search label{flex:1;min-width:0}
+    #ownerSendDialog .owner-recipient-search button{min-height:42px;margin-bottom:12px}
+    #ownerSendDialog .owner-broadcast{display:flex;gap:7px;align-items:center}
+    #ownerSendDialog .owner-broadcast input{width:auto}
+    #ownerSendStatus{font-size:12px;margin-top:8px;color:var(--ink-2)}
+    #ownerSubmitCard{background:var(--green);color:var(--on-green);width:100%;min-height:44px}
+  </style>
+  <div id="ownerMessageSlot" hidden></div>
+  <template id="ownerMessageTemplate">
+    <aside class="owner-message" dir="rtl" aria-labelledby="ownerMessageCardTitle">
+      <span class="owner-message-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+      <div><p class="owner-message-kicker">رسالة من صاحب دراستي</p><h2 id="ownerMessageCardTitle" data-card-title></h2><p data-card-body></p></div>
+      <button type="button" class="owner-message-close" data-card-close aria-label="إغلاق الرسالة">×</button>
+    </aside>
+  </template>
+  <dialog id="ownerSendDialog" aria-labelledby="ownerSendTitle">
+    <div class="dialog-header"><div><p class="eyebrow">لصاحب دراستي فقط</p><h2 id="ownerSendTitle">إرسال رسالة للمستخدمين</h2></div><form method="dialog"><button type="submit" class="close-button" aria-label="إغلاق">×</button></form></div>
+    <form id="ownerSendForm">
+      <div class="owner-recipient-search"><label>دوّر بالإيميل<input id="ownerRecipientSearch" type="search" maxlength="100" placeholder="جزء من بريد المستخدم" dir="auto"></label><button id="ownerFindRecipient" class="button" type="button">بحث</button></div>
+      <label>المستلم<select id="ownerRecipient"><option value="">اختار مستخدم</option></select></label>
+      <label class="owner-broadcast"><input id="ownerBroadcast" type="checkbox"> إرسال للكل بدل مستخدم واحد</label>
+      <label>عنوان الكارت<input name="cardTitle" required maxlength="100" placeholder="العنوان"></label>
+      <label>الرسالة<textarea name="cardBody" required maxlength="1000" placeholder="اكتب رسالتك"></textarea></label>
+      <label>آخر يوم لظهور الرسالة (اختياري)<input name="expires" type="date"></label>
+      <button id="ownerSubmitCard" class="button" type="submit">إرسال الكارت</button>
+      <p id="ownerSendStatus" role="status"></p>
+    </form>
+  </dialog>
+  <script src="owner-cards.js?v=20261219card"></script>
+  <script src="books.js?v=20261220reader"></script>
+  <script src="features11.js?v=20261220notes"></script>
+  <script src="features12.js?v=20261223study"></script>
+  <script src="auth-lamp.js?v=20261220lamp"></script>
+
+  <script id="dsWavesLoader">
+  /* دراستي — محمّل أدوات دراسي الجديدة */
+  (function () {
+    var waves = ["wave01", "wave02", "wave03", "wave04", "wave05", "wave06", "wave07", "wave08", "wave09", "wave10", "wave11", "wave12", "wave13", "wave14", "wave15", "wave16", "wave17", "wave18", "wave19", "wave20", "wave21", "wave22", "wave23", "wave24", "wave25"];
+    waves.forEach(function (name) {
+      var s = document.createElement('script');
+      s.src = './' + name + '.js?t=' + Date.now();
+      s.async = false;
+      s.onerror = function () { /* الموجة لسه ما اتنزلتش */ };
+      document.body.appendChild(s);
+    });
+  })();
+  </script>
+<script src="./install-app.js?v=1" data-app="دراستي" data-accent="#244f43" data-accent-ink="#ffffff" data-mount=".topbar" data-where="after"></script>
+<script src="./migrate-banner.js?v=1" defer></script>
+<script id="plane3dScript">
+/* ===== دراستي — محرك طيارة 3D حقيقي (WebGL خام، بدون أي مكتبات) =====
+   مجسّم الطيارة مبني بالإحداثيات في الكود (هيكل + قمرة + أجنحة + ذيل + محركات)،
+   مع إضاءة اتجاهية ولمعة وrim light وظل تلامس. الحجم صغير جدًا والأداء خفيف. */
+(function () {
+  'use strict';
+
+  var MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(MQ && MQ.matches); }
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ================= رياضيات ================= */
+  function mul(a, b) {
+    var o = new Float32Array(16);
+    for (var i = 0; i < 4; i++) {
+      var a0 = a[i], a1 = a[i + 4], a2 = a[i + 8], a3 = a[i + 12];
+      o[i] = a0 * b[0] + a1 * b[1] + a2 * b[2] + a3 * b[3];
+      o[i + 4] = a0 * b[4] + a1 * b[5] + a2 * b[6] + a3 * b[7];
+      o[i + 8] = a0 * b[8] + a1 * b[9] + a2 * b[10] + a3 * b[11];
+      o[i + 12] = a0 * b[12] + a1 * b[13] + a2 * b[14] + a3 * b[15];
+    }
+    return o;
+  }
+  function persp(fovy, aspect, near, far) {
+    var o = new Float32Array(16), f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+    o[0] = f / aspect; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = 2 * far * near * nf;
+    return o;
+  }
+  function lookAt(eye, center, up) {
+    var zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+    var l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; zx /= l; zy /= l; zz /= l;
+    var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1; xx /= l; xy /= l; xz /= l;
+    var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    var o = new Float32Array(16);
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+    o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+    o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    o[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    o[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    o[15] = 1;
+    return o;
+  }
+  function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); }
+  function rotZ(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+  function trans(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
+  function scaleM(s) { return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]); }
+
+  /* ================= بناء المجسّم ================= */
+  /* نورمات محسوبة من المثلثات نفسها + تصحيح الاتجاه للخارج بالنسبة لمركز المجسّم */
+  function mesh(pos, idx, color, opt) {
+    var p = new Float32Array(pos), i = new Uint16Array(idx);
+    var n = p.length / 3, cx = 0, cy = 0, cz = 0, k;
+    for (k = 0; k < n; k++) { cx += p[k * 3]; cy += p[k * 3 + 1]; cz += p[k * 3 + 2]; }
+    cx /= n; cy /= n; cz /= n;
+    var nrm = new Float32Array(p.length);
+    for (var f = 0; f < i.length; f += 3) {
+      var a = i[f] * 3, b = i[f + 1] * 3, c = i[f + 2] * 3;
+      var ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      var vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+      var mx = (p[a] + p[b] + p[c]) / 3 - cx, my = (p[a + 1] + p[b + 1] + p[c + 1]) / 3 - cy, mz = (p[a + 2] + p[b + 2] + p[c + 2]) / 3 - cz;
+      if (nx * mx + ny * my + nz * mz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      for (var q = 0; q < 3; q++) { var v = i[f + q] * 3; nrm[v] += nx; nrm[v + 1] += ny; nrm[v + 2] += nz; }
+    }
+    for (k = 0; k < n; k++) {
+      var x = nrm[k * 3], y = nrm[k * 3 + 1], z = nrm[k * 3 + 2];
+      var ll = Math.sqrt(x * x + y * y + z * z) || 1;
+      nrm[k * 3] = x / ll; nrm[k * 3 + 1] = y / ll; nrm[k * 3 + 2] = z / ll;
+    }
+    return { pos: p, nrm: nrm, idx: i, color: color, spec: (opt && opt.spec) || 0.35, shine: (opt && opt.shine) || 26 };
+  }
+
+  /* سطح دوران حول محور Z: profile = [[z, r], ...] */
+  function lathe(profile, seg, color, opt) {
+    opt = opt || {};
+    var ox = (opt.offset && opt.offset[0]) || 0, oy = (opt.offset && opt.offset[1]) || 0;
+    var pos = [], idx = [], i, j;
+    for (i = 0; i < profile.length; i++) {
+      var z = profile[i][0], r = profile[i][1];
+      for (j = 0; j <= seg; j++) {
+        var a = j / seg * Math.PI * 2;
+        pos.push(Math.cos(a) * r + ox, Math.sin(a) * r + oy, z);
+      }
+    }
+    var row = seg + 1;
+    for (i = 0; i < profile.length - 1; i++) {
+      for (j = 0; j < seg; j++) {
+        var A = i * row + j, B = A + 1, C = A + row, D = C + 1;
+        idx.push(A, C, B, B, C, D);
+      }
+    }
+    return mesh(pos, idx, color, opt);
+  }
+
+  /* شكل مسطح (بوليجون) بيتعمله extrude في المحور التالت. map(u,v,w) -> [x,y,z] */
+  function slab(pts, t, map, color, opt) {
+    var pos = [], idx = [], i, n = pts.length, h = t / 2;
+    function v(u, w) { var q = map(pts[u][0], pts[u][1], w); pos.push(q[0], q[1], q[2]); }
+    var base = 0;
+    /* الوش العلوي */
+    for (i = 1; i < n - 1; i++) { v(0, h); v(i, h); v(i + 1, h); idx.push(base, base + 1, base + 2); base += 3; }
+    /* الوش السفلي */
+    for (i = 1; i < n - 1; i++) { v(0, -h); v(i, -h); v(i + 1, -h); idx.push(base, base + 1, base + 2); base += 3; }
+    /* الجناب */
+    for (i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      v(i, h); v(j, h); v(j, -h); idx.push(base, base + 1, base + 2); base += 3;
+      v(i, h); v(j, -h); v(i, -h); idx.push(base, base + 1, base + 2); base += 3;
+    }
+    return mesh(pos, idx, color, opt);
+  }
+
+  var BODY = [0.905, 0.680, 0.235], WING = [0.955, 0.940, 0.900], ACCENT = [0.815, 0.575, 0.145],
+    GLASS = [0.075, 0.105, 0.115], METAL = [0.760, 0.775, 0.760], DARK = [0.16, 0.185, 0.180];
+
+  function buildPlane() {
+    var parts = [];
+    /* بدن طويل رفيع بأنف مدبب — زي طيارة الفيديو */
+    parts.push(lathe([[1.38, 0.0], [1.30, 0.036], [1.14, 0.078], [0.94, 0.110], [0.64, 0.134], [0.30, 0.146], [-0.08, 0.146], [-0.50, 0.134], [-0.86, 0.108], [-1.10, 0.070], [-1.26, 0.026], [-1.31, 0.0]], 32, BODY, { spec: 1.55, shine: 96 }));
+    /* قمرة القيادة: نافذة غامقة لامعة قرب الأنف */
+    parts.push(lathe([[0.88, 0.0], [0.84, 0.066], [0.74, 0.108], [0.58, 0.124], [0.44, 0.120], [0.38, 0.0]], 26, GLASS, { spec: 2.0, shine: 120 }));
+    /* أجنحة مكتسحة للخلف مع dihedral خفيف */
+    var wingMap = function (x, z, w) { return [x, w + Math.abs(x) * 0.085, z]; };
+    var wing = [[0.06, 0.50], [1.58, -0.26], [1.58, -0.62], [0.06, -0.30]];
+    var wingL = wing.map(function (p) { return [-p[0], p[1]]; });
+    parts.push(slab(wing, 0.092, wingMap, WING, { spec: 0.9, shine: 60 }));
+    parts.push(slab(wingL, 0.092, wingMap, WING, { spec: 0.9, shine: 60 }));
+    /* ذيل رأسي ذهبي */
+    parts.push(slab([[-0.72, 0.06], [-1.00, 0.66], [-1.24, 0.66], [-1.18, 0.04]], 0.055, function (z, y, w) { return [w, y, z]; }, ACCENT, { spec: 1.2, shine: 70 }));
+    /* موازنات أفقية */
+    var stab = [[0.0, -0.84], [0.50, -1.00], [0.50, -1.16], [0.0, -1.02]];
+    var stabL = stab.map(function (p) { return [-p[0], p[1]]; });
+    parts.push(slab(stab, 0.052, wingMap, WING, { spec: 0.8, shine: 50 }));
+    parts.push(slab(stabL, 0.052, wingMap, WING, { spec: 0.8, shine: 50 }));
+    /* محركان تحت الجناحين */
+    [-0.66, 0.66].forEach(function (x) {
+      parts.push(lathe([[0.32, 0.0], [0.30, 0.050], [0.20, 0.070], [-0.22, 0.070], [-0.34, 0.054], [-0.38, 0.0]], 18, METAL, { spec: 1.3, shine: 80, offset: [x, -0.105] }));
+      parts.push(lathe([[0.332, 0.0], [0.328, 0.042], [0.275, 0.058], [0.23, 0.0]], 18, DARK, { spec: 0.5, shine: 24, offset: [x, -0.105] }));
+    });
+    /* خط ذهبي غامق على البدن */
+    parts.push(lathe([[-0.30, 0.0], [-0.32, 0.122], [-0.46, 0.116], [-0.48, 0.0]], 28, ACCENT, { spec: 1.1, shine: 60 }));
+    return parts;
+  }
+
+  /* ================= الشيدر ================= */
+  var VS = 'attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNM;varying vec3 vN;varying vec3 vP;void main(){vN=uNM*aNrm;vP=(uModel*vec4(aPos,1.0)).xyz;gl_Position=uMVP*vec4(aPos,1.0);}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uEye;uniform float uSpec;uniform float uShine;void main(){vec3 N=normalize(vN);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vP);float d=max(dot(N,L),0.0);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.0),uShine)*uSpec;float rim=pow(1.0-max(dot(N,V),0.0),2.6);vec3 sky=mix(vec3(0.42,0.47,0.46),vec3(0.99,1.0,0.99),clamp(N.y*0.5+0.5,0.0,1.0));vec3 col=uColor*(0.30+0.78*d)+sky*0.16*uColor+vec3(1.0)*s+uColor*rim*0.55;gl_FragColor=vec4(col,1.0);}';
+
+  function compile(gl, type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { return null; }
+    return s;
+  }
+
+  function Engine(canvas) {
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, depth: true, powerPreference: 'high-performance' })
+        || canvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+    var vs = compile(gl, gl.VERTEX_SHADER, VS), fs = compile(gl, gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return null;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    var A = { pos: gl.getAttribLocation(prog, 'aPos'), nrm: gl.getAttribLocation(prog, 'aNrm') };
+    var U = {};
+    ['uMVP', 'uModel', 'uNM', 'uColor', 'uLight', 'uEye', 'uSpec', 'uShine'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+
+    var parts = buildPlane().map(function (m) {
+      var pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
+      var nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW);
+      var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+      return { pb: pb, nb: nb, ib: ib, n: m.idx.length, color: m.color, spec: m.spec, shine: m.shine };
+    });
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.clearColor(0, 0, 0, 0);
+
+    var aspect = 1, W = 1, H = 1;
+
+    function resize(w, h) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var bw = Math.max(1, Math.round(w * dpr)), bh = Math.max(1, Math.round(h * dpr));
+      var cap = 2.4e6;
+      if (bw * bh > cap) { var k = Math.sqrt(cap / (bw * bh)); bw = Math.round(bw * k); bh = Math.round(bh * k); }
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      gl.viewport(0, 0, bw, bh);
+      W = bw; H = bh; aspect = bw / bh;
+    }
+
+    /* state: rx,ry,rz,x,y,z,scale,camY,camZ,fov */
+    function frame(st) {
+      var rot = mul(rotZ(st.rz || 0), mul(rotY(st.ry || 0), rotX(st.rx || 0)));
+      var model = mul(trans(st.x || 0, st.y || 0, st.z || 0), mul(rot, scaleM(st.scale == null ? 1 : st.scale)));
+      var eye = [0, st.camY == null ? 0.85 : st.camY, st.camZ == null ? 5.2 : st.camZ];
+      var view = lookAt(eye, [0, 0, 0], [0, 1, 0]);
+      var proj = persp((st.fov || 42) * Math.PI / 180, aspect, 0.08, 160);
+      var mvp = mul(proj, mul(view, model));
+      var nm = new Float32Array([rot[0], rot[1], rot[2], rot[4], rot[5], rot[6], rot[8], rot[9], rot[10]]);
+
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U.uMVP, false, mvp);
+      gl.uniformMatrix4fv(U.uModel, false, model);
+      gl.uniformMatrix3fv(U.uNM, false, nm);
+      gl.uniform3fv(U.uLight, new Float32Array([-0.42, 0.86, 0.55]));
+      gl.uniform3fv(U.uEye, new Float32Array(eye));
+
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.pb); gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.nb); gl.enableVertexAttribArray(A.nrm); gl.vertexAttribPointer(A.nrm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.ib);
+        gl.uniform3fv(U.uColor, new Float32Array(p.color));
+        gl.uniform1f(U.uSpec, p.spec);
+        gl.uniform1f(U.uShine, p.shine);
+        gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
+      }
+      return { mvp: mvp, model: model, w: W, h: H, eye: eye };
+    }
+
+    function projectModel(model, mvp, x, y, z) {
+      var wx = model[0] * x + model[4] * y + model[8] * z + model[12];
+      var wy = model[1] * x + model[5] * y + model[9] * z + model[13];
+      var wz = model[2] * x + model[6] * y + model[10] * z + model[14];
+      return project(mvp, wx, wy, wz);
+    }
+
+    function project(mvp, x, y, z) {
+      var cx = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
+      var cy = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
+      var cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+      if (cw <= 0.02) return null;
+      return { x: (cx / cw * 0.5 + 0.5) * W, y: (1 - (cy / cw * 0.5 + 0.5)) * H, w: cw };
+    }
+
+    return { gl: gl, resize: resize, frame: frame, project: project, projectModel: projectModel };
+  }
+
+  /* ================= واجهة الاستخدام ================= */
+  var api = {};
+
+  api.supported = function () {
+    if (!window.WebGLRenderingContext) return false;
+    try {
+      var c = document.createElement('canvas');
+      var g = c.getContext('webgl') || c.getContext('experimental-webgl');
+      return !!g;
+    } catch (e) { return false; }
+  };
+
+  /* يركّب canvas 3D جوه المقبض. بيرجّع كائن بيتحكم فيه */
+  api.mount = function (stage) {
+    if (!api.supported()) return null;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'sp-gl';
+    canvas.setAttribute('aria-hidden', 'true');
+    stage.appendChild(canvas);
+    var eng = Engine(canvas);
+    if (!eng) { canvas.remove(); return null; }
+
+    /* طيارة كبيرة 3D واقفة فوق الزرار وبارزة لبرة */
+    var POSE = { rx: -0.40, ry: -1.02, rz: 0.14, x: 0, y: 0, z: 0, scale: 1.26, camY: 0.50, camZ: 5.2, fov: 40 };
+    var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
+
+    function fitStage() {
+      var r = stage.getBoundingClientRect();
+      eng.resize(r.width || 190, r.height || 150);
+    }
+    fitStage();
+    eng.frame(POSE);
+
+    function idle(ts) {
+      rafId = 0;
+      if (stopped || !visible || dragging) return;
+      if (ts - last < 32) { rafId = requestAnimationFrame(idle); return; }
+      last = ts;
+      var t = (ts - t0) / 1000;
+      var st = {
+        rx: POSE.rx + Math.sin(t * 1.05) * 0.05,
+        ry: POSE.ry + Math.sin(t * 0.85) * 0.26,
+        rz: POSE.rz + Math.sin(t * 1.2) * 0.045,
+        y: POSE.y + Math.sin(t * 1.6) * 0.07,
+        scale: POSE.scale, camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
+      };
+      eng.frame(st);
+      rafId = requestAnimationFrame(idle);
+    }
+    function startIdle() { if (!rafId && !stopped && !reduced()) rafId = requestAnimationFrame(idle); }
+    function stopIdle() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) { fitStage(); startIdle(); } else stopIdle();
+      }, { threshold: 0.05 });
+      io.observe(stage);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopIdle(); else startIdle();
+    });
+    startIdle();
+
+    function setDrag(p) {
+      dragging = 1;
+      stopIdle();
+      var st = {
+        rx: POSE.rx + p * 0.14, ry: POSE.ry + p * 0.50, rz: POSE.rz - p * 0.34,
+        y: POSE.y + p * 0.05,
+        scale: POSE.scale * (1 - p * 0.05), camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
+      };
+      eng.frame(st);
+    }
+    function endDrag() { dragging = 0; startIdle(); }
+    function refit() { fitStage(); eng.frame(POSE); }
+
+    /* رحلة الطيران: تبدأ من نفس حجم ومكان الطيارة، تاخد دفعة لورا، تتسارع، تقرب من الكاميرا وتعدي الشاشة */
+    function fly(opt) {
+      opt = opt || {};
+      var host = opt.layer;
+      var DUR = opt.duration || 1150;
+      stopIdle();
+      canvas.classList.add('sp-gl-full');
+      host.appendChild(canvas);
+      var vw = window.innerWidth || document.documentElement.clientWidth;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      eng.resize(vw, vh);
+
+      var CAMY = 0.50, CAMZ = 5.2, FOV = 42;
+      var halfH = Math.tan(FOV / 2 * Math.PI / 180) * CAMZ;
+      var halfW = halfH * (vw / vh);
+      var o = opt.origin || { x: vw / 2, y: vh / 2 };
+      var x0 = (o.x / vw * 2 - 1) * halfW;
+      var y0 = -(o.y / vh * 2 - 1) * halfH;
+      var planePx = opt.size || 150;
+      var s0 = (0.92 * planePx) / (2.1 / (2 * halfH) * vh);
+
+      /* مسار واحد ناعم: تقلع من الزرار، تلف شمال وهي طالعة، وبعدها ترجع تلف ناحية اليمين — قوس واحد متصل */
+      var P0 = [x0, y0],
+        P1 = [x0 - halfW * 0.62, y0 + halfH * 0.90],
+        P2 = [-halfW * 0.72, halfH * 1.05],
+        P3 = [halfW * 0.98, halfH * 1.42];
+      function pathXY(b) {
+        var m = 1 - b, m2 = m * m, b2 = b * b;
+        return [m2 * m * P0[0] + 3 * m2 * b * P1[0] + 3 * m * b2 * P2[0] + b2 * b * P3[0],
+          m2 * m * P0[1] + 3 * m2 * b * P1[1] + 3 * m * b2 * P2[1] + b2 * b * P3[1]];
+      }
+
+      var start = now(), done = false;
+      function tang(b) {
+        var d = 0.015;
+        var p1 = pathXY(Math.max(0, b - d)), p2 = pathXY(Math.min(1, b + d));
+        var dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+        var m = Math.sqrt(dx * dx + dy * dy) || 1;
+        return [dx / m, dy / m];
+      }
+      function head(b) { var d = tang(b); return Math.atan2(d[1], d[0]); }
+      function smooth(t) { t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
+      function clamp(v, a, z) { return v < a ? a : (v > z ? z : v); }
+      /* إقلاع حقيقي: تسخين وشد بسيط، تسارع، لفّة شمال مايلة، وبعدها تلف ترجع يمين وهي طالعة */
+      function state(u) {
+        if (u < 0.14) {
+          var a = u / 0.14, e = smooth(a);
+          return {
+            rx: -0.34 - 0.26 * e, ry: -0.98 - 0.12 * e, rz: 0.10 + 0.20 * e,
+            x: x0 - 0.14 * e, y: y0 + 0.03 * e, z: 0,
+            scale: s0 * (1 + 0.14 * e), camY: CAMY, camZ: CAMZ, fov: FOV
+          };
+        }
+        var v = (u - 0.14) / 0.86;
+        var b = Math.pow(v, 1.35);
+        var p = pathXY(b), d = tang(b);
+        var turn = head(Math.min(1, b + 0.03)) - head(Math.max(0, b - 0.03));
+        var roll = clamp(-turn * 1.9, -1.15, 1.15);
+        return {
+          rx: -0.58 - 0.34 * d[1],
+          ry: 1.25 * d[0] - 0.05,
+          rz: roll + 0.10,
+          x: p[0], y: p[1], z: 0.40 * Math.pow(b, 1.6),
+          scale: s0 * 1.06 * (1 + 0.85 * Math.pow(b, 1.30)),
+          camY: CAMY, camZ: CAMZ, fov: FOV
+        };
+      }
+      function loop() {
+        var t = now() - start, u = Math.min(1, t / DUR);
+        var info = eng.frame(state(u));
+        if (opt.onFrame) {
+          var c = eng.project(info.mvp, 0, 0, 0);
+          var rear = eng.projectModel(info.model, info.mvp, 0, -0.12, -1.0);
+          var top = eng.project(info.mvp, 0, 1.1, 0);
+          var size = (c && top) ? Math.abs(top.y - c.y) : 40;
+          opt.onFrame(c ? c.x : vw / 2, c ? c.y : vh / 2, size, t, DUR, rear);
+        }
+        if (t < DUR && !done) requestAnimationFrame(loop);
+        else if (!done) { done = true; if (opt.onEnd) opt.onEnd(); }
+      }
+      requestAnimationFrame(loop);
+      return {
+        canvas: canvas,
+        restore: function () {
+          canvas.classList.remove('sp-gl-full');
+          stage.appendChild(canvas);
+          fitStage();
+          eng.frame(POSE);
+          startIdle();
+        }
+      };
+    }
+
+    return { canvas: canvas, setDrag: setDrag, endDrag: endDrag, fly: fly, refit: refit, engine: eng };
+  };
+
+  window.__Plane3D = api;
+})();
+
+</script>
+<script id="startPlaneScript">
+/* ===== دراستي — زرار «ابدأ الآن»: اسحب الطيارة لآخر الزرار، تطير 3D، الشاشة تتملي دخان، وبعدها صفحة المهام ===== */
+(function () {
+  'use strict';
+  var btn = document.getElementById('startPlaneBtn');
+  if (!btn) return;
+  var knob = document.getElementById('startPlaneKnob');
+  var label = document.getElementById('startPlaneLabel');
+  var fill = document.getElementById('startPlaneFill');
+  if (!knob || !label || !fill) return;
+
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(mq && mq.matches); }
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  var PLANE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+
+  /* صفحة المهام: نفس مسار التطبيق (زرار التنقل) ولو مش موجود نروح للهاش */
+  function goTasks() {
+    try {
+      var nav = document.querySelector('.nav-link[data-view="tasks"]') || document.querySelector('[data-view="tasks"]');
+      if (nav) { nav.click(); return; }
+    } catch (e) {}
+    try { location.hash = '#tasks'; } catch (e) {}
+    var target = document.getElementById('tasks');
+    if (target && target.scrollIntoView) { try { target.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  }
+
+  /* ===== صوت الإقلاع: whoosh خفيف متولّد في المتصفح، من غير أي ملف صوت ===== */
+  var actx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('darasty-plane-sound') !== '0'; } catch (e) {}
+  function audioCtx() {
+    if (actx) return actx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { actx = new AC(); } catch (e) { actx = null; }
+    return actx;
+  }
+  function playWhoosh(durMs) {
+    if (!soundOn) return;
+    var ctx = audioCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+      var t0 = ctx.currentTime + 0.02;
+      var secs = Math.max(0.55, (durMs || 1200) / 1000);
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.05);
+      master.gain.setValueAtTime(0.5, t0 + secs * 0.82);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + secs + 0.12);
+      master.connect(ctx.destination);
+      var len = Math.ceil(ctx.sampleRate * (secs + 0.35));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0), i;
+      for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.6;
+      bp.frequency.setValueAtTime(260, t0);
+      bp.frequency.exponentialRampToValueAtTime(1900, t0 + secs * 0.45);
+      bp.frequency.exponentialRampToValueAtTime(620, t0 + secs);
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t0);
+      ng.gain.exponentialRampToValueAtTime(0.95, t0 + secs * 0.22);
+      ng.gain.exponentialRampToValueAtTime(0.8, t0 + secs * 0.72);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + secs);
+      src.connect(bp); bp.connect(ng); ng.connect(master);
+      src.start(t0); src.stop(t0 + secs + 0.25);
+      var osc = ctx.createOscillator(); osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(62, t0);
+      osc.frequency.exponentialRampToValueAtTime(128, t0 + secs * 0.7);
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 460;
+      var og = ctx.createGain();
+      og.gain.setValueAtTime(0.0001, t0);
+      og.gain.exponentialRampToValueAtTime(0.26, t0 + secs * 0.25);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + secs * 0.9);
+      osc.connect(lp); lp.connect(og); og.connect(master);
+      osc.start(t0); osc.stop(t0 + secs + 0.1);
+    } catch (e) { /* لو الصوت اتوقف لأي سبب، الحركة تكمل عادي */ }
+  }
+  var sndBtn = document.getElementById('startPlaneSound');
+  if (sndBtn) {
+    var paintSound = function () {
+      sndBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      sndBtn.classList.toggle('is-muted', !soundOn);
+      sndBtn.setAttribute('aria-label', soundOn ? 'صوت الإقلاع مفتوح — اضغط لكتمه' : 'صوت الإقلاع مقفول — اضغط لتشغيله');
+      sndBtn.title = sndBtn.getAttribute('aria-label');
+    };
+    paintSound();
+    sndBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      soundOn = !soundOn;
+      try { localStorage.setItem('darasty-plane-sound', soundOn ? '1' : '0'); } catch (err) {}
+      paintSound();
+      if (soundOn) playWhoosh(700);
+    });
+  }
+
+  var layer = null;
+  function getLayer() {
+    if (layer && layer.parentNode) return layer;
+    layer = document.createElement('div');
+    layer.id = 'planeFlight';
+    var veil = document.createElement('div');
+    veil.className = 'pf-veil';
+    layer.appendChild(veil);
+    document.body.appendChild(layer);
+    return layer;
+  }
+  function dropLayer() {
+    if (layer && layer.parentNode) layer.remove();
+    layer = null;
+  }
+
+  /* جزيء دخان DOM (للسحب وللنسخة المسطحة) */
+  function puff(host, x, y, size, o) {
+    o = o || {};
+    var el = document.createElement('div');
+    el.className = 'pf-puff';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    var alpha = o.alpha == null ? 0.55 : o.alpha;
+    var grow = o.grow == null ? 3 : o.grow;
+    var dur = o.dur == null ? 620 : o.dur;
+    var dx = o.dx || 0;
+    var dy = o.dy || 0;
+    host.appendChild(el);
+    if (!el.animate) { setTimeout(function () { if (el.parentNode) el.remove(); }, dur); return; }
+    var anim = el.animate([
+      { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(.85)', opacity: alpha, offset: 0.22 },
+      { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(' + grow + ')', opacity: 0 }
+    ], { duration: dur, easing: 'cubic-bezier(.16,.62,.28,1)' });
+    anim.onfinish = function () { if (el.parentNode) el.remove(); };
+  }
+
+  /* ===== ذيل دخان على كانفس: كثيف ومتصل ورا الطيارة زي الفيديو ===== */
+  function makeSmoke(host) {
+    var cv = document.createElement('canvas');
+    cv.className = 'pf-smoke';
+    host.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+    if (ctx) ctx.scale(dpr, dpr);
+
+    var sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 128;
+    var sc = sprite.getContext('2d');
+    if (sc) {
+      var g = sc.createRadialGradient(64, 64, 2, 64, 64, 62);
+      g.addColorStop(0, 'rgba(255,255,255,0.98)');
+      g.addColorStop(0.34, 'rgba(252,253,252,0.82)');
+      g.addColorStop(0.64, 'rgba(236,241,239,0.44)');
+      g.addColorStop(1, 'rgba(224,231,228,0)');
+      sc.fillStyle = g; sc.fillRect(0, 0, 128, 128);
+    }
+    var puffs = [];
+    function spawn(x, y, r, o) {
+      o = o || {};
+      if (puffs.length > 760) puffs.shift();
+      puffs.push({
+        x: x, y: y, r: r, gr: o.grow || 2.6, life: o.life || 900,
+        t: 0, a: o.alpha == null ? 0.75 : o.alpha, dx: o.dx || 0, dy: o.dy || 0
+      });
+    }
+    function step(dt) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, vw, vh);
+      for (var i = puffs.length - 1; i >= 0; i--) {
+        var p = puffs[i];
+        p.t += dt;
+        if (p.t >= p.life) { puffs.splice(i, 1); continue; }
+        var k = p.t / p.life;
+        var e = 1 - Math.pow(1 - k, 2.2);
+        var r = p.r * (1 + (p.gr - 1) * e);
+        var a = p.a * (1 - k) * (k < 0.1 ? k / 0.1 : 1);
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        ctx.drawImage(sprite, p.x + p.dx * k - r, p.y + p.dy * k - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+    return { spawn: spawn, step: step, canvas: cv, w: vw, h: vh };
+  }
+
+  /* دخان بيغطي الشاشة قبل ما صفحة المهام تفتح */
+  function smokeCurtain(host) {
+    var veil = host.querySelector('.pf-veil');
+    if (veil && veil.animate) veil.animate([{ opacity: 0 }, { opacity: 0.97 }], { duration: 560, easing: 'cubic-bezier(.32,.58,.22,1)', fill: 'forwards' });
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var cols = 3, rows = 2, i;
+    for (i = 0; i < cols * rows; i++) {
+      var cx = ((i % cols) + 0.5) / cols * vw + (Math.random() * 140 - 70);
+      var cy = (0.34 + (Math.floor(i / cols) + 0.5) / rows * 0.72) * vh + (Math.random() * 100 - 50);
+      puff(host, cx, cy, 230 + Math.random() * 130, {
+        alpha: 0.62, grow: 2.4 + Math.random() * 0.7, dur: 820 + Math.random() * 220,
+        dx: Math.random() * 40 - 20, dy: -(60 + Math.random() * 120)
+      });
+    }
+  }
+
+  /* ===== الطيارة 3D: بتركب بعد تحميل الصفحة (lazy) أو أول لمسة، ولو WebGL مش متاح نرجع للنسخة المسطحة ===== */
+  var p3d = null, p3dTried = false, stage = null;
+
+  /* مسرح الطيارة 3D: طبقة فوق الصفحة، مش جوه الزرار، عشان الطيارة تبان مجسّم بارز لبرة */
+  function ensureStage() {
+    if (stage && stage.parentNode) return stage;
+    stage = document.createElement('div');
+    stage.id = 'plane3dStage';
+    stage.setAttribute('aria-hidden', 'true');
+    var sh = document.createElement('span');
+    sh.className = 'sp-shadow';
+    stage.appendChild(sh);
+    document.body.appendChild(stage);
+    return stage;
+  }
+  function placeStage() {
+    if (!stage || !stage.parentNode) return;
+    var r = knob.getBoundingClientRect();
+    var w = stage.offsetWidth || 280, h = stage.offsetHeight || 210;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
+    var left = Math.round(r.left + r.width / 2 - w / 2);
+    var top = Math.round(r.top + r.height / 2 - 20 - h / 2);
+    left = Math.max(2, Math.min(vw - w - 2, left));
+    top = Math.max(2, Math.min(vh - h - 2, top));
+    stage.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+  }
+  var followUntil = 0;
+  function followKnob(ms) {
+    var end = now() + (ms || 0);
+    if (end <= followUntil) return;
+    followUntil = end;
+    (function step() {
+      placeStage();
+      if (now() < followUntil) requestAnimationFrame(step);
+    })();
+  }
+
+  function init3d() {
+    if (p3dTried) return p3d;
+    p3dTried = true;
+    try {
+      if (!window.__Plane3D || !window.__Plane3D.supported()) return null;
+      ensureStage();
+      placeStage();
+      p3d = window.__Plane3D.mount(stage);
+      if (p3d) {
+        btn.classList.add('has-3d');
+        placeStage();
+        window.addEventListener('scroll', placeStage, { passive: true });
+        window.addEventListener('resize', function () {
+          placeStage();
+          if (p3d && p3d.refit) { try { p3d.refit(); } catch (e) {} }
+        });
+        window.addEventListener('orientationchange', function () { setTimeout(placeStage, 250); });
+      } else if (stage && stage.parentNode) { stage.remove(); stage = null; }
+    } catch (e) { p3d = null; }
+    return p3d;
+  }
+  function schedule3d() {
+    if (reduced()) return;
+    var go = function () { init3d(); };
+    if (window.requestIdleCallback) { try { requestIdleCallback(go, { timeout: 1800 }); return; } catch (e) {} }
+    setTimeout(go, 600);
+  }
+  if (document.readyState === 'complete') schedule3d();
+  else window.addEventListener('load', function () { setTimeout(schedule3d, 260); });
+
+  var flying = false, suppressClick = false, drag = null, rafId = 0;
+
+  function resetKnob() {
+    knob.style.transition = '';
+    knob.style.transform = 'translateY(-50%)';
+    fill.style.transition = '';
+    fill.style.width = '0%';
+    label.style.transition = '';
+    label.style.opacity = '1';
+  }
+
+  /* ===== الانطلاق ===== */
+  function launch() {
+    if (flying) return;
+    if (reduced()) { goTasks(); return; }
+    flying = true;
+    var navigated = false;
+    function nav() { if (navigated) return; navigated = true; goTasks(); }
+    var safety = setTimeout(nav, 5000);
+
+    var host = null;
+    try {
+      if (!window.Element || !Element.prototype.animate) { clearTimeout(safety); nav(); flying = false; return; }
+      host = getLayer();
+      btn.classList.remove('is-dragging');
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+
+      var engine3d = p3d || init3d();
+
+      if (engine3d) {
+        /* ---- النسخة 3D ---- */
+        var DUR = 2900;
+        var curtain = false, acc = 0, lastT = now(), restored = false;
+        var sr = stage ? stage.getBoundingClientRect() : knob.getBoundingClientRect();
+        var smoke = makeSmoke(host);
+        knob.style.visibility = 'hidden';
+        if (stage) stage.style.visibility = 'hidden';
+        playWhoosh(DUR);
+        var flight = engine3d.fly({
+          layer: host,
+          duration: DUR,
+          origin: { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 },
+          size: Math.round(sr.width * 0.55),
+          onFrame: function (x, y, size, t, dur, rear) {
+            var n = now(), dt = Math.min(48, n - lastT); lastT = n;
+            var ex = rear ? rear.x : x, ey = rear ? rear.y : y;
+            /* ذيل الدخان: بيتولد من فوهة المحرك ويثبت مكانه في الهوا */
+            acc += dt;
+            while (acc >= 6) {
+              acc -= 6;
+              var sp = Math.min(210, Math.max(16, size * (0.30 + Math.random() * 0.14)));
+              var jx = (Math.random() - 0.5) * size * 0.30;
+              var jy = (Math.random() - 0.5) * size * 0.30;
+              smoke.spawn(ex + jx * 0.3, ey + jy * 0.3, sp * 0.52, {
+                grow: 3.4 + Math.random() * 1.4,
+                life: 2700 + Math.random() * 900,
+                alpha: 0.98,
+                dx: 4 + Math.random() * 14, dy: 8 + Math.random() * 18
+              });
+              smoke.spawn(ex + jx * 0.7, ey + jy * 0.7, sp * 0.82, {
+                grow: 3.0 + Math.random() * 1.5,
+                life: 2500 + Math.random() * 1000,
+                alpha: 0.94,
+                dx: 10 + Math.random() * 30, dy: 14 + Math.random() * 34
+              });
+              smoke.spawn(ex + jx, ey + jy, sp, {
+                grow: 2.6 + Math.random() * 1.4,
+                life: 2300 + Math.random() * 1000,
+                alpha: 0.88 + Math.random() * 0.10,
+                dx: 16 + Math.random() * 44, dy: 22 + Math.random() * 52
+              });
+            }
+            smoke.step(dt);
+            if (!curtain && t > dur * 0.84) { curtain = true; smokeCurtain(host); }
+          },
+          onEnd: function () {}
+        });
+        setTimeout(function () {
+          if (restored) return;
+          restored = true;
+          try { flight.restore(); } catch (e) {}
+          knob.style.visibility = '';
+        }, DUR + 40);
+        setTimeout(nav, DUR + 120);
+        setTimeout(function () {
+          try { if (host.animate) host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }); } catch (e) {}
+          setTimeout(function () {
+            dropLayer();
+            resetKnob();
+            if (stage) { stage.style.visibility = ''; placeStage(); }
+            flying = false;
+          }, 380);
+        }, DUR + 170);
+        return;
+      }
+
+      /* ---- fallback: النسخة المسطحة 2D ---- */
+      var rect = knob.getBoundingClientRect();
+      var plane = document.createElement('div');
+      plane.className = 'pf-plane';
+      plane.style.left = rect.left + 'px';
+      plane.style.top = rect.top + 'px';
+      plane.style.width = rect.width + 'px';
+      plane.style.height = rect.height + 'px';
+      plane.innerHTML = PLANE;
+      host.appendChild(plane);
+      knob.style.visibility = 'hidden';
+      if (stage) stage.style.visibility = 'hidden';
+      playWhoosh(900);
+
+      var endX = -(rect.left + rect.width * 0.5 + 80);
+      var endY = -(rect.top + rect.height + 300);
+      var dur2 = 900;
+
+      plane.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', offset: 0, easing: 'cubic-bezier(.5,0,.75,.6)' },
+        { transform: 'translate(15px,4px) rotate(4deg) scale(.96)', offset: 0.1, easing: 'cubic-bezier(.3,.05,.4,1)' },
+        { transform: 'translate(' + (endX * 0.42) + 'px,' + (endY * 0.34) + 'px) rotate(-10deg) scale(1.85)', offset: 0.5, easing: 'cubic-bezier(.26,.62,.4,1)' },
+        { transform: 'translate(' + endX + 'px,' + endY + 'px) rotate(-18deg) scale(3.3)', offset: 1 }
+      ], { duration: dur2, fill: 'forwards' });
+
+      var t0 = now(), lastPuff2 = 0, curtain2 = false, burst = 0;
+      (function frame() {
+        var t = now() - t0;
+        var r = plane.getBoundingClientRect();
+        if (t - lastPuff2 > 18 && r.right > -40 && t < dur2) {
+          lastPuff2 = t;
+          puff(host, r.right - r.width * 0.14, r.top + r.height * 0.58 + (Math.random() * 14 - 7), 18 + Math.random() * 12, {
+            alpha: 0.72, grow: 3.2 + Math.random() * 1.4, dur: 780 + Math.random() * 240,
+            dx: 24 + Math.random() * 40, dy: -6 - Math.random() * 26
+          });
+        }
+        if (burst < 3 && t > 70 && t < 240) {
+          burst++;
+          puff(host, r.right - 2, r.top + r.height * 0.6, 26 + Math.random() * 10, {
+            alpha: 0.8, grow: 3.6, dur: 820, dx: 34 + Math.random() * 26, dy: 2 - Math.random() * 18
+          });
+        }
+        if (!curtain2 && t > dur2 * 0.62) { curtain2 = true; smokeCurtain(host); }
+        if (t < dur2 + 420) requestAnimationFrame(frame);
+      })();
+
+      setTimeout(nav, dur2 + 620);
+      setTimeout(function () {
+        try {
+          if (host.animate) host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+        } catch (e) {}
+        setTimeout(function () {
+          dropLayer();
+          knob.style.visibility = '';
+          if (stage) { stage.style.visibility = ''; placeStage(); }
+          resetKnob();
+          flying = false;
+        }, 340);
+      }, dur2 + 690);
+    } catch (err) {
+      clearTimeout(safety);
+      dropLayer();
+      knob.style.visibility = '';
+      if (stage) stage.style.visibility = '';
+      resetKnob();
+      flying = false;
+      setTimeout(nav, 60);
+    }
+  }
+
+  /* ===== السحب ===== */
+  function startLoop() {
+    if (rafId) return;
+    (function step() {
+      rafId = 0;
+      if (!drag) return;
+      drag.offset += (drag.target - drag.offset) * 0.32;
+      if (Math.abs(drag.target - drag.offset) < 0.3) drag.offset = drag.target;
+      var p = drag.travel > 0 ? drag.offset / drag.travel : 0;
+      knob.style.transform = 'translateY(-50%) translateX(' + (-drag.offset) + 'px)';
+      fill.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
+      label.style.opacity = String(Math.max(0.1, 1 - p * 1.75));
+      if (p3d) { try { p3d.setDrag(Math.max(0, Math.min(1, p))); } catch (e) {} }
+      if (stage) placeStage();
+      var t = now();
+      if (drag.offset > 10 && t - drag.lastPuff > 70) {
+        drag.lastPuff = t;
+        puff(getLayer(), drag.baseRight - 10 - drag.offset, drag.centerY + (Math.random() * 12 - 6), 12 + Math.random() * 10, {
+          alpha: 0.5, grow: 3, dur: 600, dx: 18 + Math.random() * 20, dy: -12
+        });
+      }
+      if (!drag.launched && drag.travel > 0 && drag.offset >= drag.travel - 0.6) {
+        drag.launched = true;
+        var d = drag;
+        drag = null;
+        knob.style.transform = 'translateY(-50%) translateX(' + (-d.travel) + 'px)';
+        fill.style.width = '100%';
+        label.style.opacity = '0.1';
+        if (p3d) { try { p3d.endDrag(); } catch (e) {} }
+        launch();
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    })();
+  }
+
+  function onDown(e) {
+    if (flying || drag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (reduced()) return;
+    if (!p3d && !p3dTried) init3d();
+    var br = btn.getBoundingClientRect();
+    var kr = knob.getBoundingClientRect();
+    drag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      baseRight: kr.right,
+      centerY: kr.top + kr.height / 2,
+      travel: Math.max(30, br.width - 10 - kr.width),
+      offset: 0, target: 0, moved: 0, launched: false, lastPuff: 0
+    };
+    btn.classList.add('is-dragging');
+    try { knob.setPointerCapture(e.pointerId); } catch (err) {}
+    if (e.cancelable) e.preventDefault();
+    startLoop();
+  }
+
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = drag.startX - e.clientX;
+    var dy = e.clientY - drag.startY;
+    drag.moved = Math.max(drag.moved, Math.abs(dx), Math.abs(dy));
+    drag.target = Math.max(0, Math.min(drag.travel, dx));
+  }
+
+  function endDrag(e, cancelled) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag;
+    drag = null;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    btn.classList.remove('is-dragging');
+    if (p3d) { try { p3d.endDrag(); } catch (e) {} }
+    if (d.launched) return;
+    if (!cancelled && d.moved < 6) { resetKnob(); launch(); return; }
+    suppressClick = true;
+    var p = d.travel > 0 ? d.offset / d.travel : 0;
+    var rawP = d.travel > 0 ? d.target / d.travel : 0;
+    if (!cancelled && (p >= 0.9 || rawP >= 0.98)) { launch(); return; }
+    knob.style.transition = 'transform .36s cubic-bezier(.34,1.3,.64,1)';
+    fill.style.transition = 'width .36s cubic-bezier(.34,1.3,.64,1)';
+    label.style.transition = 'opacity .26s ease-out';
+    knob.style.transform = 'translateY(-50%)';
+    fill.style.width = '0%';
+    label.style.opacity = '1';
+    followKnob(460);
+    setTimeout(function () {
+      resetKnob();
+      if (!flying) dropLayer();
+    }, 400);
+  }
+
+  btn.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  window.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+  btn.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (suppressClick) { suppressClick = false; return; }
+    if (flying) return;
+    if (reduced()) { goTasks(); return; }
+    launch();
+  });
+})();
+
+</script>
+</body>
+</html>
