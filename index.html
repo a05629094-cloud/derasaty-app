@@ -1279,7 +1279,7 @@
 
       var t0 = now(), lastPuff2 = 0, curtain2 = false, burst = 0, frames2 = 0, prevL = null, prevDir = -1;
       setTimeout(function () {
-        if (frames2 > 1 || navigated) return;
+        if (frames2 >= 1 || navigated) return;
         try { smokeCurtain(host); } catch (e) {}
         try { if (host.animate) host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }); } catch (e) {}
         nav();
@@ -1290,7 +1290,7 @@
           resetKnob();
           flying = false;
         }, 460);
-      }, 160);
+      }, 450);
       (function frame() {
         frames2++;
         var t = now() - t0;
