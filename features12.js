@@ -962,8 +962,14 @@
     const start = new Date(now.getFullYear(), 0, 1);
     return now.getFullYear() + '-W' + Math.ceil(((now - start) / 86400000 + start.getDay() + 1) / 7);
   };
+  let weeklyTries = 0;
   const maybeWeekly = () => {
     try { if (localStorage.getItem(WEEK_KEY) === weekId()) return; } catch (e) { return; }
+    if (document.querySelector('dialog[open]') || document.querySelector('.ds-sheet[open],.ds2-sheet[open]')) {
+      weeklyTries += 1;
+      if (weeklyTries <= 6) setTimeout(maybeWeekly, 4000);
+      return;
+    }
     const stats = weekStats();
     if (!stats.minutes && !stats.tasksDone) return;
     const { dialog, body } = sheet('ملخص أسبوعك');

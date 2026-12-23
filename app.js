@@ -553,7 +553,19 @@ function render() {
   });
   $('#emptyTasks').hidden = data.tasks.length > 0;
   const schedule = $('#scheduleList'); schedule.replaceChildren();
-  data.sessions.slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(session=>{
+  const sessionMinutes = value => {
+    const text = String(value == null ? '' : value).trim();
+    const match = text.match(/(\d{1,2}):(\d{2})\s*(ص|م|am|pm)?/i);
+    if (!match) return 24 * 60;
+    let hour = Number(match[1]);
+    const minute = Number(match[2]);
+    const suffix = String(match[3] || '').toLowerCase();
+    if (suffix === 'م' || suffix === 'pm') { if (hour < 12) hour += 12; }
+    else if (suffix === 'ص' || suffix === 'am') { if (hour === 12) hour = 0; }
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 24 * 60;
+    return hour * 60 + minute;
+  };
+  data.sessions.slice().sort((a,b)=>sessionMinutes(a.time)-sessionMinutes(b.time)).forEach(session=>{
     const subject=subjectFor(session.subject); const row=document.createElement('div'); row.className='schedule-row';
     row.innerHTML=`<span class="schedule-time">${escapeHtml(arDigits(session.time))}</span><span class="schedule-dot"></span><div class="schedule-copy"><strong>${escapeHtml(session.title)}</strong><small>${escapeHtml(arDigits(session.duration))} دقيقة${subject?' · '+escapeHtml(subject.name):''}</small></div>`; schedule.append(row);
   });
@@ -574,7 +586,7 @@ function render() {
   });
   const currentMonday = new Date(); currentMonday.setDate(currentMonday.getDate()-((currentMonday.getDay()+6)%7));
   const dayNames=['ن','ث','ر','خ','ج','س','ح']; const week=$('#weekDays'); week.replaceChildren();
-  dayNames.forEach((name,index)=>{const date=new Date(currentMonday);date.setDate(currentMonday.getDate()+index);const el=document.createElement('div');el.className=`week-day${date.toDateString()===new Date().toDateString()?' today':''}`;el.innerHTML=`${name}<i>${data.week[dayKey(date)]||0}</i>`;week.append(el);});
+  dayNames.forEach((name,index)=>{const date=new Date(currentMonday);date.setDate(currentMonday.getDate()+index);const el=document.createElement('div');el.className=`week-day${date.toDateString()===new Date().toDateString()?' today':''}`;el.innerHTML=`${name}<i>${arDigits(data.week[dayKey(date)]||0)}</i>`;week.append(el);});
   const today=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date()); $('#todayLabel').textContent=today;
   updateFocusOptions();
   updateFocusUi();

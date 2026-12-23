@@ -250,13 +250,14 @@ img,svg,video{max-width:100%;height:auto}
 .home-today .task-row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"check copy time"}
 #tasks .task-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #tasks .task-row{
-  grid-template-columns:minmax(0,1fr) 24px auto;grid-template-areas:"copy check emoji";
+  grid-template-columns:minmax(0,1fr) 24px auto 24px;grid-template-areas:"copy check emoji delete";
   padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card-2);min-height:64px;
 }
 #tasks .task-row .task-copy{grid-area:copy}
 #tasks .task-row .check-task{grid-area:check;justify-self:center}
 #tasks .task-row .task-emoji-select{grid-area:emoji}
-#tasks .task-row .task-time,#tasks .task-row .delete-task{display:none}
+#tasks .task-row .task-time{display:none}
+#tasks .task-row .delete-task{grid-area:delete;display:grid;place-items:center;justify-self:center;width:24px;height:24px;border-radius:8px;background:var(--green-soft)}
 .check-task{width:19px;height:19px;border-radius:6px;accent-color:var(--green);cursor:pointer}
 .task-copy{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;align-items:center;min-width:0}
 .task-emoji{
