@@ -135,7 +135,7 @@
       const question = questions[index];
       const options = question.options || [];
       body.innerHTML =
-        '<div class="mx-top"><span>' + esc(subject.name) + '</span><span>' + num(index + 1) + ' / ' + num(questions.length) + '</span></div>' +
+        '<div class="mx-top"><span>' + esc(subject.name) + '</span><span>' + num(index + 1) + ' من ' + num(questions.length) + '</span></div>' +
         '<div class="mx-bar"><i style="width:' + Math.round((index / questions.length) * 100) + '%"></i></div>' +
         '<p class="mx-q">' + esc(question.q) + '</p>' +
         (options.length
@@ -171,7 +171,7 @@
       const pct = total ? Math.round((right / total) * 100) : 0;
       const message = pct >= 80 ? 'ممتاز! مذكراتك معاك.' : pct >= 50 ? 'كويس، راجع الغلطات وارجع تاني.' : 'محتاج مراجعة سريعة قبل الامتحان.';
       body.innerHTML =
-        '<p class="mx-big">' + num(right) + ' / ' + num(total) + '</p>' +
+        '<p class="mx-big">' + num(right) + ' من ' + num(total) + '</p>' +
         '<p class="mx-sub">' + esc(message) + ' · ' + num(pct) + '٪</p>' +
         (wrong.length
           ? '<p class="ds-label">اللي غلطت فيه (' + num(wrong.length) + ')</p>' + wrong.map(item =>
