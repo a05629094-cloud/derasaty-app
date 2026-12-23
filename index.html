@@ -496,15 +496,15 @@
   function buildPlane() {
     var parts = [];
     /* بدن طويل رفيع بأنف مدوّر (رادوم) مش مدبب — زي طيارة الفيديو */
-    parts.push(lathe([[1.205, 0.0], [1.200, 0.032], [1.188, 0.056], [1.168, 0.076], [1.138, 0.092], [1.098, 0.103], [1.048, 0.109], [0.99, 0.112], [0.94, 0.110], [0.64, 0.148], [0.30, 0.162], [-0.08, 0.162], [-0.50, 0.148], [-0.86, 0.108], [-1.10, 0.072], [-1.19, 0.054], [-1.25, 0.034], [-1.278, 0.016], [-1.284, 0.0]], 32, BODY, { spec: 1.55, shine: 96 }));
+    parts.push(lathe([[1.205, 0.0], [1.200, 0.036], [1.188, 0.064], [1.168, 0.088], [1.138, 0.106], [1.098, 0.120], [1.048, 0.128], [0.99, 0.132], [0.94, 0.130], [0.64, 0.182], [0.30, 0.200], [-0.08, 0.200], [-0.50, 0.182], [-0.86, 0.126], [-1.10, 0.084], [-1.19, 0.062], [-1.25, 0.038], [-1.278, 0.018], [-1.284, 0.0]], 32, BODY, { spec: 2.6, shine: 150 }));
     /* قمرة القيادة: نافذة غامقة لامعة قرب الأنف */
-    parts.push(lathe([[0.88, 0.0], [0.84, 0.066], [0.74, 0.108], [0.58, 0.124], [0.44, 0.120], [0.38, 0.0]], 26, GLASS, { spec: 2.0, shine: 120 }));
+    parts.push(lathe([[0.90, 0.0], [0.86, 0.074], [0.76, 0.122], [0.58, 0.140], [0.44, 0.136], [0.38, 0.0]], 26, GLASS, { spec: 2.2, shine: 130 }));
     /* أجنحة مكتسحة للخلف مع dihedral خفيف */
     var wingMap = function (x, z, w) { return [x, w + Math.abs(x) * 0.085, z]; };
-    var wing = [[0.06, 0.34], [1.16, -0.42], [1.16, -0.66], [0.06, -0.26]];
+    var wing = [[0.10, 0.44], [1.36, -0.50], [1.36, -0.82], [0.10, -0.31]];
     var wingL = wing.map(function (p) { return [-p[0], p[1]]; });
-    parts.push(slab(wing, 0.058, wingMap, WING, { spec: 0.9, shine: 60 }));
-    parts.push(slab(wingL, 0.058, wingMap, WING, { spec: 0.9, shine: 60 }));
+    parts.push(slab(wing, 0.058, wingMap, WING, { spec: 1.8, shine: 90 }));
+    parts.push(slab(wingL, 0.058, wingMap, WING, { spec: 1.8, shine: 90 }));
     /* ذيل رأسي ذهبي */
     parts.push(slab([[-0.90, 0.05], [-1.04, 0.42], [-1.26, 0.40], [-1.22, 0.03]], 0.046, function (z, y, w) { return [w, y, z]; }, WING, { spec: 1.4, shine: 80 }));
     /* موازنات أفقية */
@@ -514,16 +514,16 @@
     parts.push(slab(stabL, 0.044, wingMap, WING, { spec: 0.8, shine: 50 }));
     /* عجلات صغيرة تحت البدن — الطيارة واقفة على الزرار بعجلها */
     [-0.40, 0.34].forEach(function (z) {
-      parts.push(lathe([[z + 0.055, 0.0], [z + 0.050, 0.034], [z + 0.020, 0.046], [z - 0.020, 0.046], [z - 0.050, 0.034], [z - 0.055, 0.0]], 14, DARK, { spec: 0.7, shine: 40, offset: [0, -0.150] }));
+      parts.push(lathe([[z + 0.055, 0.0], [z + 0.050, 0.034], [z + 0.020, 0.046], [z - 0.020, 0.046], [z - 0.050, 0.034], [z - 0.055, 0.0]], 14, DARK, { spec: 0.7, shine: 40, offset: [0, -0.172] }));
     });
     /* خط ذهبي غامق على البدن */
-    parts.push(lathe([[-0.30, 0.0], [-0.32, 0.122], [-0.46, 0.116], [-0.48, 0.0]], 28, ACCENT, { spec: 1.1, shine: 60 }));
+    parts.push(lathe([[-0.30, 0.0], [-0.32, 0.144], [-0.46, 0.138], [-0.48, 0.0]], 28, ACCENT, { spec: 1.4, shine: 70 }));
     return parts;
   }
 
   /* ================= الشيدر ================= */
   var VS = 'attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNM;varying vec3 vN;varying vec3 vP;void main(){vN=uNM*aNrm;vP=(uModel*vec4(aPos,1.0)).xyz;gl_Position=uMVP*vec4(aPos,1.0);}';
-  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uEye;uniform float uSpec;uniform float uShine;void main(){vec3 N=normalize(vN);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vP);float d=max(dot(N,L),0.0);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.0),uShine)*uSpec;float rim=pow(1.0-max(dot(N,V),0.0),2.6);vec3 sky=mix(vec3(0.42,0.47,0.46),vec3(0.99,1.0,0.99),clamp(N.y*0.5+0.5,0.0,1.0));vec3 col=uColor*(0.40+0.70*d)+sky*0.16*uColor+vec3(1.0)*s+uColor*rim*0.55;gl_FragColor=vec4(col,1.0);}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vP;uniform vec3 uColor;uniform vec3 uLight;uniform vec3 uEye;uniform float uSpec;uniform float uShine;void main(){vec3 N=normalize(vN);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vP);float d=max(dot(N,L),0.0);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.0);float s=pow(nh,uShine)*uSpec+pow(nh,max(uShine*0.30,8.0))*uSpec*0.28;float rim=pow(1.0-max(dot(N,V),0.0),2.6);vec3 sky=mix(vec3(0.42,0.47,0.46),vec3(0.99,1.0,0.99),clamp(N.y*0.5+0.5,0.0,1.0));vec3 col=uColor*(0.40+0.70*d)+sky*0.16*uColor+vec3(1.0)*s+uColor*rim*0.55;gl_FragColor=vec4(col,1.0);}';
 
   function compile(gl, type, src) {
     var s = gl.createShader(type);
@@ -645,7 +645,7 @@
     if (!eng) { canvas.remove(); return null; }
 
     /* طيارة 3D صغيرة قاعدة في آخر التراك ناحية اليمين، بارزة لبرة الزرار */
-    var POSE = { rx: -0.10, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.02, camY: 1.6, camZ: 5.2, fov: 40 };
+    var POSE = { rx: -0.10, ry: 4.62, rz: 0.02, x: 0, y: 0, z: 0, scale: 1.08, camY: 1.6, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
     function fitStage() {
@@ -1032,7 +1032,7 @@
     var vh = window.innerHeight || document.documentElement.clientHeight;
     if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
     /* الطيارة قاعدة على خط التراك في آخره من ناحية اليمين، ونصها الأمامي بارز لبرة الزرار */
-    var left = Math.round(r.left + r.width / 2 - w / 2 - 14);
+    var left = Math.round(r.left + r.width / 2 - w / 2 - 22);
     var top = Math.round(r.top + r.height / 2 - h / 2 - 12);
     left = Math.max(2, Math.min(vw - w * 0.60, left));
     top = Math.max(2, Math.min(vh - h - 2, top));
