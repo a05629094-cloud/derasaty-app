@@ -125,7 +125,7 @@
 /* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
 #plane3dStage{position:fixed;left:0;top:0;width:118px;height:88px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
 #plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#plane3dStage .sp-shadow{position:absolute;left:24%;right:16%;bottom:2%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
+#plane3dStage .sp-shadow{position:absolute;left:20%;right:20%;bottom:16%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
 #heroPanel #startPlaneBtn .sp-knob svg{transform:none}
 
 </style>
@@ -495,8 +495,8 @@
 
   function buildPlane() {
     var parts = [];
-    /* بدن طويل رفيع بأنف مدبب — زي طيارة الفيديو */
-    parts.push(lathe([[1.38, 0.0], [1.30, 0.036], [1.14, 0.078], [0.94, 0.110], [0.64, 0.134], [0.30, 0.146], [-0.08, 0.146], [-0.50, 0.134], [-0.86, 0.108], [-1.10, 0.070], [-1.26, 0.026], [-1.31, 0.0]], 32, BODY, { spec: 1.55, shine: 96 }));
+    /* بدن طويل رفيع بأنف مدوّر (رادوم) مش مدبب — زي طيارة الفيديو */
+    parts.push(lathe([[1.205, 0.0], [1.200, 0.032], [1.188, 0.056], [1.168, 0.076], [1.138, 0.092], [1.098, 0.103], [1.048, 0.109], [0.99, 0.112], [0.94, 0.110], [0.64, 0.134], [0.30, 0.146], [-0.08, 0.146], [-0.50, 0.134], [-0.86, 0.108], [-1.10, 0.072], [-1.19, 0.054], [-1.25, 0.034], [-1.278, 0.016], [-1.284, 0.0]], 32, BODY, { spec: 1.55, shine: 96 }));
     /* قمرة القيادة: نافذة غامقة لامعة قرب الأنف */
     parts.push(lathe([[0.88, 0.0], [0.84, 0.066], [0.74, 0.108], [0.58, 0.124], [0.44, 0.120], [0.38, 0.0]], 26, GLASS, { spec: 2.0, shine: 120 }));
     /* أجنحة مكتسحة للخلف مع dihedral خفيف */
@@ -646,7 +646,7 @@
     if (!eng) { canvas.remove(); return null; }
 
     /* طيارة 3D صغيرة قاعدة في آخر التراك ناحية اليمين، بارزة لبرة الزرار */
-    var POSE = { rx: -0.22, ry: -1.72, rz: 0.05, x: 0, y: 0, z: 0, scale: 1.26, camY: 0.50, camZ: 5.2, fov: 40 };
+    var POSE = { rx: -0.18, ry: -1.75, rz: 0.03, x: 0, y: 0, z: 0, scale: 1.26, camY: 2.6, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
     function fitStage() {
@@ -748,9 +748,12 @@
         if (u < 0.14) {
           var a = u / 0.14, e = smooth(a);
           return {
-            rx: -0.34 - 0.06 * e, ry: -0.98 - 0.10 * e, rz: 0.10 + 0.12 * e,
+            rx: POSE.rx + (-0.40 - POSE.rx) * e,
+            ry: POSE.ry + (-1.08 - POSE.ry) * e,
+            rz: POSE.rz + (0.22 - POSE.rz) * e,
             x: x0 - 0.14 * e, y: y0 + 0.03 * e, z: 0,
-            scale: s0 * (1 + 0.14 * e), camY: CAMY, camZ: CAMZ, fov: FOV
+            scale: s0 * (1 + 0.14 * e),
+            camY: POSE.camY + (CAMY - POSE.camY) * e, camZ: CAMZ, fov: FOV
           };
         }
         var v = (u - 0.14) / 0.86;
@@ -1030,7 +1033,7 @@
     var vh = window.innerHeight || document.documentElement.clientHeight;
     if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
     /* الطيارة قاعدة على خط التراك في آخره من ناحية اليمين، ونصها الأمامي بارز لبرة الزرار */
-    var left = Math.round(r.left + r.width / 2 - w / 2 + 8);
+    var left = Math.round(r.left + r.width / 2 - w / 2 - 6);
     var top = Math.round(r.top + r.height / 2 - h / 2);
     left = Math.max(2, Math.min(vw - w * 0.60, left));
     top = Math.max(2, Math.min(vh - h - 2, top));
