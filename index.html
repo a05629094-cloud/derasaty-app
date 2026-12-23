@@ -122,6 +122,12 @@
 /* كانفس الدخان */
 #planeFlight canvas.pf-smoke{position:fixed;inset:0;z-index:2;pointer-events:none}
 
+/* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
+#plane3dStage{position:fixed;left:0;top:0;width:280px;height:210px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
+#plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#plane3dStage .sp-shadow{position:absolute;left:26%;right:22%;bottom:5%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
+#heroPanel #startPlaneBtn .sp-knob svg{transform:none}
+
 </style>
 </head>
 <body>
@@ -156,7 +162,7 @@
     <main id="home" class="main-content">
       <header class="topbar"><div><p class="eyebrow" id="todayLabel">يوم جميل للدراسة</p><h1><img class="brand-badge topbar-badge" src="badge-exact.png" alt="" width="24" height="24">دراستي</h1></div><div class="topbar-actions"><a class="header-avatar" id="topbarProfileButton" href="#profile" data-view="profile" aria-label="الملف الشخصي"><span id="topbarAvatar">ط</span></a><button class="header-action" id="reminderButton" type="button"><span>تفعيل التنبيهات</span></button><button class="header-action" id="accountButton" type="button"><span id="accountButtonText">تسجيل الدخول والمزامنة</span></button><button class="icon-button" id="quickAdd" aria-label="إضافة مهمة"></button></div></header>
 
-      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light start-plane" id="startPlaneBtn" href="#tasks" draggable="false" aria-label="ابدأ الآن — اسحب الطيارة لآخر الزرار أو دوس عليها"><span class="sp-track" aria-hidden="true"><span class="sp-fill" id="startPlaneFill"></span></span><span class="sp-label" id="startPlaneLabel">ابدأ الآن</span><span class="sp-knob" id="startPlaneKnob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></a><button class="sp-sound" id="startPlaneSound" type="button" aria-pressed="true" aria-label="صوت الإقلاع مفتوح — اضغط لكتمه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3L11.6 6v12L7 14.6H4z" fill="currentColor" stroke="none"/><path class="w1" d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15 9l5 6"/></svg></button><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
+      <section class="hero card" id="heroPanel"><div><span class="hero-tag" id="heroGreeting">أهلًا بيك في دراستي</span><h2>يوم جديد، خطوة أقرب لهدفك.</h2><p>رتّب يومك، أنجز مهامك، وشاهد تقدمك خطوة بخطوة.</p><div class="hero-actions"><a class="button button-light start-plane" id="startPlaneBtn" href="#tasks" draggable="false" aria-label="ابدأ الآن — اسحب الطيارة لآخر الزرار أو دوس عليها"><span class="sp-track" aria-hidden="true"><span class="sp-fill" id="startPlaneFill"></span></span><span class="sp-label" id="startPlaneLabel">ابدأ الآن</span><span class="sp-knob" id="startPlaneKnob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 7 9.5 12l5 5"/><path d="M19 7l-5 5 5 5"/></svg></span></a><button class="sp-sound" id="startPlaneSound" type="button" aria-pressed="true" aria-label="صوت الإقلاع مفتوح — اضغط لكتمه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3L11.6 6v12L7 14.6H4z" fill="currentColor" stroke="none"/><path class="w1" d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15 9l5 6"/></svg></button><button id="reviewButton" class="button" type="button" aria-haspopup="dialog"><span aria-hidden="true">★</span> قيّم دراستي</button><button id="ownerSendButton" class="button" type="button" aria-haspopup="dialog" hidden>إرسال رسالة للمستخدمين</button></div></div><div class="hero-art" id="heroArt" aria-hidden="true"><div class="sun"></div><div class="book book-back"></div><div class="book book-front"><i></i><i></i><i></i></div><div class="sparkle">✦</div><div class="plant">✿</div></div></section>
 
       <nav class="quick-shortcuts" aria-label="اختصارات دراستي">
         <a class="quick-shortcut" href="#subjects" data-view="subjects"><span class="shortcut-icon shortcut-green">▤</span><strong>المواد</strong></a>
@@ -489,29 +495,30 @@
 
   function buildPlane() {
     var parts = [];
-    /* الهيكل: أنف مدبب، جسم انسيابي، ذيل رفيع */
-    parts.push(lathe([[1.06, 0.0], [1.0, 0.052], [0.9, 0.098], [0.72, 0.132], [0.45, 0.153], [0.1, 0.16], [-0.25, 0.153], [-0.55, 0.132], [-0.8, 0.098], [-0.98, 0.058], [-1.06, 0.0]], 30, BODY, { spec: 1.15, shine: 64 }));
-    /* قمرة القيادة: شريط زجاجي غامق لامع */
-    parts.push(lathe([[0.74, 0.0], [0.70, 0.076], [0.58, 0.124], [0.40, 0.146], [0.27, 0.136], [0.21, 0.0]], 26, GLASS, { spec: 1.8, shine: 96 }));
-    /* أجنحة مثلثة مكتسحة للخلف (mirrored) */
-    var wing = [[0.055, 0.31], [1.10, -0.24], [1.10, -0.40], [0.055, -0.15]];
+    /* بدن طويل رفيع بأنف مدبب — زي طيارة الفيديو */
+    parts.push(lathe([[1.36, 0.0], [1.28, 0.028], [1.12, 0.062], [0.92, 0.090], [0.62, 0.110], [0.28, 0.119], [-0.10, 0.118], [-0.52, 0.108], [-0.88, 0.086], [-1.12, 0.056], [-1.26, 0.022], [-1.30, 0.0]], 32, BODY, { spec: 1.55, shine: 96 }));
+    /* قمرة القيادة: نافذة غامقة لامعة قرب الأنف */
+    parts.push(lathe([[0.86, 0.0], [0.82, 0.056], [0.72, 0.092], [0.56, 0.104], [0.44, 0.100], [0.38, 0.0]], 26, GLASS, { spec: 2.0, shine: 120 }));
+    /* أجنحة مكتسحة للخلف مع dihedral خفيف */
+    var wingMap = function (x, z, w) { return [x, w + Math.abs(x) * 0.085, z]; };
+    var wing = [[0.05, 0.42], [1.44, -0.30], [1.44, -0.60], [0.05, -0.26]];
     var wingL = wing.map(function (p) { return [-p[0], p[1]]; });
-    var wingMap = function (x, z, w) { return [x, w, z]; };
-    parts.push(slab(wing, 0.075, wingMap, WING, { spec: 0.5, shine: 34 }));
-    parts.push(slab(wingL, 0.075, wingMap, WING, { spec: 0.5, shine: 34 }));
-    /* ذيل رأسي أخضر + موازنات أفقية */
-    parts.push(slab([[-0.58, 0.09], [-0.84, 0.60], [-1.0, 0.60], [-0.95, 0.05]], 0.055, function (z, y, w) { return [w, y, z]; }, ACCENT, { spec: 0.45, shine: 30 }));
-    var stab = [[0.02, -0.70], [0.44, -0.88], [0.44, -0.98], [0.02, -0.82]];
+    parts.push(slab(wing, 0.072, wingMap, WING, { spec: 0.9, shine: 60 }));
+    parts.push(slab(wingL, 0.072, wingMap, WING, { spec: 0.9, shine: 60 }));
+    /* ذيل رأسي ذهبي */
+    parts.push(slab([[-0.72, 0.06], [-1.00, 0.66], [-1.24, 0.66], [-1.18, 0.04]], 0.055, function (z, y, w) { return [w, y, z]; }, ACCENT, { spec: 1.2, shine: 70 }));
+    /* موازنات أفقية */
+    var stab = [[0.0, -0.86], [0.42, -1.02], [0.42, -1.14], [0.0, -1.02]];
     var stabL = stab.map(function (p) { return [-p[0], p[1]]; });
-    parts.push(slab(stab, 0.05, wingMap, WING, { spec: 0.45, shine: 30 }));
-    parts.push(slab(stabL, 0.05, wingMap, WING, { spec: 0.45, shine: 30 }));
+    parts.push(slab(stab, 0.04, wingMap, WING, { spec: 0.8, shine: 50 }));
+    parts.push(slab(stabL, 0.04, wingMap, WING, { spec: 0.8, shine: 50 }));
     /* محركان تحت الجناحين */
-    [-0.62, 0.62].forEach(function (x) {
-      parts.push(lathe([[0.34, 0.0], [0.32, 0.072], [0.22, 0.096], [-0.18, 0.096], [-0.30, 0.078], [-0.34, 0.0]], 20, METAL, { spec: 0.9, shine: 54, offset: [x, -0.145] }));
-      parts.push(lathe([[0.355, 0.0], [0.35, 0.06], [0.30, 0.078], [0.27, 0.0]], 20, DARK, { spec: 0.4, shine: 20, offset: [x, -0.145] }));
+    [-0.60, 0.60].forEach(function (x) {
+      parts.push(lathe([[0.26, 0.0], [0.245, 0.040], [0.16, 0.056], [-0.20, 0.056], [-0.30, 0.044], [-0.34, 0.0]], 18, METAL, { spec: 1.3, shine: 80, offset: [x, -0.075] }));
+      parts.push(lathe([[0.272, 0.0], [0.268, 0.034], [0.225, 0.046], [0.19, 0.0]], 18, DARK, { spec: 0.5, shine: 24, offset: [x, -0.075] }));
     });
-    /* شريط أخضر رفيع على البدن */
-    parts.push(lathe([[-0.20, 0.0], [-0.22, 0.158], [-0.36, 0.148], [-0.38, 0.0]], 26, ACCENT, { spec: 0.9, shine: 46 }));
+    /* خط ذهبي غامق على البدن */
+    parts.push(lathe([[-0.30, 0.0], [-0.32, 0.122], [-0.46, 0.116], [-0.48, 0.0]], 28, ACCENT, { spec: 1.1, shine: 60 }));
     return parts;
   }
 
@@ -629,23 +636,24 @@
   };
 
   /* يركّب canvas 3D جوه المقبض. بيرجّع كائن بيتحكم فيه */
-  api.mount = function (knob) {
+  api.mount = function (stage) {
     if (!api.supported()) return null;
     var canvas = document.createElement('canvas');
     canvas.className = 'sp-gl';
     canvas.setAttribute('aria-hidden', 'true');
-    knob.appendChild(canvas);
+    stage.appendChild(canvas);
     var eng = Engine(canvas);
     if (!eng) { canvas.remove(); return null; }
 
-    var POSE = { rx: -0.42, ry: -1.05, rz: 0.16, x: 0, y: 0, z: 0, scale: 1.62, camY: 0.55, camZ: 5.2, fov: 40 };
+    /* طيارة كبيرة 3D واقفة فوق الزرار وبارزة لبرة */
+    var POSE = { rx: -0.40, ry: -1.02, rz: 0.14, x: 0, y: 0, z: 0, scale: 1.26, camY: 0.50, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
-    function fitKnob() {
-      var r = knob.getBoundingClientRect();
-      eng.resize(r.width || 44, r.height || 44);
+    function fitStage() {
+      var r = stage.getBoundingClientRect();
+      eng.resize(r.width || 190, r.height || 150);
     }
-    fitKnob();
+    fitStage();
     eng.frame(POSE);
 
     function idle(ts) {
@@ -655,9 +663,10 @@
       last = ts;
       var t = (ts - t0) / 1000;
       var st = {
-        rx: POSE.rx + Math.sin(t * 1.1) * 0.05,
-        ry: POSE.ry + Math.sin(t * 0.9) * 0.30,
-        rz: POSE.rz + Math.sin(t * 1.3) * 0.04,
+        rx: POSE.rx + Math.sin(t * 1.05) * 0.05,
+        ry: POSE.ry + Math.sin(t * 0.85) * 0.26,
+        rz: POSE.rz + Math.sin(t * 1.2) * 0.045,
+        y: POSE.y + Math.sin(t * 1.6) * 0.07,
         scale: POSE.scale, camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
       };
       eng.frame(st);
@@ -669,9 +678,9 @@
     if (window.IntersectionObserver) {
       var io = new IntersectionObserver(function (es) {
         visible = es[0].isIntersecting;
-        if (visible) { fitKnob(); startIdle(); } else stopIdle();
-      }, { threshold: 0.1 });
-      io.observe(knob);
+        if (visible) { fitStage(); startIdle(); } else stopIdle();
+      }, { threshold: 0.05 });
+      io.observe(stage);
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) stopIdle(); else startIdle();
@@ -682,14 +691,16 @@
       dragging = 1;
       stopIdle();
       var st = {
-        rx: POSE.rx + p * 0.16, ry: POSE.ry + p * 0.55, rz: POSE.rz - p * 0.30,
-        scale: POSE.scale * (1 - p * 0.06), camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
+        rx: POSE.rx + p * 0.14, ry: POSE.ry + p * 0.50, rz: POSE.rz - p * 0.34,
+        y: POSE.y + p * 0.05,
+        scale: POSE.scale * (1 - p * 0.05), camY: POSE.camY, camZ: POSE.camZ, fov: POSE.fov
       };
       eng.frame(st);
     }
     function endDrag() { dragging = 0; startIdle(); }
+    function refit() { fitStage(); eng.frame(POSE); }
 
-    /* رحلة الطيران: تبدأ من نفس حجم ومكان المقبض، تاخد دفعة لورا، تتسارع، تقرب من الكاميرا وتعدي الشاشة */
+    /* رحلة الطيران: تبدأ من نفس حجم ومكان الطيارة، تاخد دفعة لورا، تتسارع، تقرب من الكاميرا وتعدي الشاشة */
     function fly(opt) {
       opt = opt || {};
       var host = opt.layer;
@@ -701,40 +712,54 @@
       var vh = window.innerHeight || document.documentElement.clientHeight;
       eng.resize(vw, vh);
 
-      var CAMY = 0.55, CAMZ = 5.2, FOV = 42;
+      var CAMY = 0.50, CAMZ = 5.2, FOV = 42;
       var halfH = Math.tan(FOV / 2 * Math.PI / 180) * CAMZ;
       var halfW = halfH * (vw / vh);
       var o = opt.origin || { x: vw / 2, y: vh / 2 };
       var x0 = (o.x / vw * 2 - 1) * halfW;
       var y0 = -(o.y / vh * 2 - 1) * halfH;
-      var knobPx = opt.size || 44;
-      var s0 = (0.70 * knobPx) / (2.1 / (2 * halfH) * vh);
+      var planePx = opt.size || 150;
+      var s0 = (0.92 * planePx) / (2.1 / (2 * halfH) * vh);
 
-      /* مسار منحني: تطلع من الزرار لفوق وشمال، وتنحني وهي بترتفع وتقرب من الكاميرا */
-      var P0 = [x0, y0], P1 = [x0 - halfW * 0.75, y0 + halfH * 1.05], P2 = [-halfW * 1.25, halfH * 1.15];
-      function bez(b) {
-        var m = 1 - b;
-        return [m * m * P0[0] + 2 * m * b * P1[0] + b * b * P2[0], m * m * P0[1] + 2 * m * b * P1[1] + b * b * P2[1]];
+      /* مسار: تطلع شمال ولفوق، وبعدين ترجع تلف ناحية اليمين وهي طايرة */
+      var LP = [-halfW * 0.94, halfH * 0.58], RP = [halfW * 1.18, halfH * 0.86];
+      function pathXY(b) {
+        var t1 = Math.min(1, b / 0.52), t2 = Math.max(0, (b - 0.52) / 0.48);
+        var e1 = t1 * t1 * (3 - 2 * t1), e2 = t2 * t2 * (3 - 2 * t2);
+        return [x0 + (LP[0] - x0) * e1 + (RP[0] - LP[0]) * e2,
+          y0 + (LP[1] - y0) * e1 + (RP[1] - LP[1]) * e2];
       }
 
       var start = now(), done = false;
+      function tang(b) {
+        var d = 0.02;
+        var a = pathXY(Math.max(0, b - d)), c = pathXY(Math.min(1, b + d));
+        var dx = c[0] - a[0], dy = c[1] - a[1];
+        var m = Math.sqrt(dx * dx + dy * dy) || 1;
+        return [dx / m, dy / m];
+      }
+      function head(b) { var d = tang(b); return Math.atan2(d[1], d[0]); }
+      function smooth(t) { t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * t * (t * (t * 6 - 15) + 10); }
+      /* حركة واقعية: تسخين ودفعة لورا، بعدها تسارع في الطلوع، لفّة شمال، وبعدها ترجع تلف يمين وتطلع برّة */
       function state(u) {
-        if (u < 0.14) {
-          var a = u / 0.14, e = a * a * (3 - 2 * a);
+        if (u < 0.15) {
+          var a = u / 0.15, e = smooth(a);
           return {
-            rx: -0.34 - 0.22 * e, ry: -0.98 - 0.10 * e, rz: 0.16 + 0.26 * e,
-            x: x0 - 0.08 * e, y: y0 + 0.10 * e, z: 0,
-            scale: s0 * (1 + 0.18 * e), camY: CAMY, camZ: CAMZ, fov: FOV
+            rx: -0.34 - 0.30 * e, ry: -0.98 - 0.18 * e, rz: 0.10 + 0.36 * e,
+            x: x0 - 0.20 * e, y: y0 + 0.05 * e, z: 0,
+            scale: s0 * (1 + 0.20 * e), camY: CAMY, camZ: CAMZ, fov: FOV
           };
         }
-        var b = (u - 0.14) / 0.86;
-        var p = bez(Math.pow(b, 1.7));
+        var b = smooth((u - 0.15) / 0.85);
+        var p = pathXY(b), d = tang(b);
+        var turnRate = head(Math.min(1, b + 0.04)) - head(Math.max(0, b - 0.04));
+        var roll = Math.max(-1.30, Math.min(1.30, -turnRate * 2.0));
         return {
-          rx: -0.56 + 0.34 * b,
-          ry: -1.08 + 0.30 * b,
-          rz: 0.42 - 0.95 * b,
-          x: p[0], y: p[1], z: 1.35 * Math.pow(b, 1.8),
-          scale: s0 * 1.18 * (1 + 26 * Math.pow(b, 1.45)),
+          rx: -0.70 - 0.34 * d[1],
+          ry: 1.30 * d[0] - 0.18,
+          rz: roll + 0.06,
+          x: p[0], y: p[1], z: 0.85 * Math.pow(b, 1.9),
+          scale: s0 * 1.10 * (1 + 1.15 * Math.pow(b, 1.7)),
           camY: CAMY, camZ: CAMZ, fov: FOV
         };
       }
@@ -756,15 +781,15 @@
         canvas: canvas,
         restore: function () {
           canvas.classList.remove('sp-gl-full');
-          knob.appendChild(canvas);
-          fitKnob();
+          stage.appendChild(canvas);
+          fitStage();
           eng.frame(POSE);
           startIdle();
         }
       };
     }
 
-    return { canvas: canvas, setDrag: setDrag, endDrag: endDrag, fly: fly, engine: eng };
+    return { canvas: canvas, setDrag: setDrag, endDrag: endDrag, fly: fly, refit: refit, engine: eng };
   };
 
   window.__Plane3D = api;
@@ -936,7 +961,7 @@
     var puffs = [];
     function spawn(x, y, r, o) {
       o = o || {};
-      if (puffs.length > 130) puffs.shift();
+      if (puffs.length > 460) puffs.shift();
       puffs.push({
         x: x, y: y, r: r, gr: o.grow || 2.6, life: o.life || 900,
         t: 0, a: o.alpha == null ? 0.75 : o.alpha, dx: o.dx || 0, dy: o.dy || 0
@@ -979,18 +1004,62 @@
   }
 
   /* ===== الطيارة 3D: بتركب بعد تحميل الصفحة (lazy) أو أول لمسة، ولو WebGL مش متاح نرجع للنسخة المسطحة ===== */
-  var p3d = null, p3dTried = false;
+  var p3d = null, p3dTried = false, stage = null;
+
+  /* مسرح الطيارة 3D: طبقة فوق الصفحة، مش جوه الزرار، عشان الطيارة تبان مجسّم بارز لبرة */
+  function ensureStage() {
+    if (stage && stage.parentNode) return stage;
+    stage = document.createElement('div');
+    stage.id = 'plane3dStage';
+    stage.setAttribute('aria-hidden', 'true');
+    var sh = document.createElement('span');
+    sh.className = 'sp-shadow';
+    stage.appendChild(sh);
+    document.body.appendChild(stage);
+    return stage;
+  }
+  function placeStage() {
+    if (!stage || !stage.parentNode) return;
+    var r = knob.getBoundingClientRect();
+    var w = stage.offsetWidth || 280, h = stage.offsetHeight || 210;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
+    var left = Math.round(r.left + r.width / 2 - w / 2);
+    var top = Math.round(r.top + r.height / 2 - 58 - h / 2);
+    left = Math.max(2, Math.min(vw - w - 2, left));
+    top = Math.max(2, Math.min(vh - h - 2, top));
+    stage.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+  }
+  var followUntil = 0;
+  function followKnob(ms) {
+    var end = now() + (ms || 0);
+    if (end <= followUntil) return;
+    followUntil = end;
+    (function step() {
+      placeStage();
+      if (now() < followUntil) requestAnimationFrame(step);
+    })();
+  }
+
   function init3d() {
     if (p3dTried) return p3d;
     p3dTried = true;
     try {
       if (!window.__Plane3D || !window.__Plane3D.supported()) return null;
-      p3d = window.__Plane3D.mount(knob);
+      ensureStage();
+      placeStage();
+      p3d = window.__Plane3D.mount(stage);
       if (p3d) {
-        var svg = knob.querySelector('svg');
-        if (svg) svg.style.display = 'none';
         btn.classList.add('has-3d');
-      }
+        placeStage();
+        window.addEventListener('scroll', placeStage, { passive: true });
+        window.addEventListener('resize', function () {
+          placeStage();
+          if (p3d && p3d.refit) { try { p3d.refit(); } catch (e) {} }
+        });
+        window.addEventListener('orientationchange', function () { setTimeout(placeStage, 250); });
+      } else if (stage && stage.parentNode) { stage.remove(); stage = null; }
     } catch (e) { p3d = null; }
     return p3d;
   }
@@ -1034,42 +1103,43 @@
 
       if (engine3d) {
         /* ---- النسخة 3D ---- */
-        var DUR = 2200;
+        var DUR = 2600;
         var curtain = false, acc = 0, lastT = now(), restored = false;
-        var kr = knob.getBoundingClientRect();
+        var sr = stage ? stage.getBoundingClientRect() : knob.getBoundingClientRect();
         var smoke = makeSmoke(host);
         knob.style.visibility = 'hidden';
+        if (stage) stage.style.visibility = 'hidden';
         playWhoosh(DUR);
         var flight = engine3d.fly({
           layer: host,
           duration: DUR,
-          origin: { x: kr.left + kr.width / 2, y: kr.top + kr.height / 2 },
-          size: kr.width,
+          origin: { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 },
+          size: Math.round(sr.width * 0.55),
           onFrame: function (x, y, size, t, dur, rear) {
             var n = now(), dt = Math.min(48, n - lastT); lastT = n;
             var ex = rear ? rear.x : x, ey = rear ? rear.y : y;
             /* ذيل الدخان: بيتولد من فوهة المحرك ويثبت مكانه في الهوا */
             acc += dt;
-            while (acc >= 9) {
-              acc -= 9;
-              var sp = Math.max(10, size * (0.22 + Math.random() * 0.12));
-              var jx = (Math.random() - 0.5) * size * 0.30;
-              var jy = (Math.random() - 0.5) * size * 0.30;
-              smoke.spawn(ex + jx, ey + jy, sp, {
-                grow: 2.7 + Math.random() * 1.4,
-                life: 1150 + Math.random() * 620,
-                alpha: 0.44 + Math.random() * 0.24,
-                dx: 18 + Math.random() * 46, dy: 20 + Math.random() * 46
+            while (acc >= 8) {
+              acc -= 8;
+              var sp = Math.min(185, Math.max(14, size * (0.22 + Math.random() * 0.12)));
+              var jx = (Math.random() - 0.5) * size * 0.26;
+              var jy = (Math.random() - 0.5) * size * 0.26;
+              smoke.spawn(ex + jx * 0.4, ey + jy * 0.4, sp * 0.62, {
+                grow: 2.6 + Math.random() * 1.1,
+                life: 2200 + Math.random() * 800,
+                alpha: 0.95,
+                dx: 6 + Math.random() * 18, dy: 10 + Math.random() * 22
               });
-              smoke.spawn(ex + jx * 0.4, ey + jy * 0.4, sp * 0.8, {
-                grow: 3.0 + Math.random() * 1.3,
-                life: 1250 + Math.random() * 600,
-                alpha: 0.40 + Math.random() * 0.22,
-                dx: 10 + Math.random() * 34, dy: 14 + Math.random() * 34
+              smoke.spawn(ex + jx, ey + jy, sp, {
+                grow: 2.4 + Math.random() * 1.2,
+                life: 2100 + Math.random() * 900,
+                alpha: 0.86 + Math.random() * 0.12,
+                dx: 14 + Math.random() * 40, dy: 18 + Math.random() * 46
               });
             }
             smoke.step(dt);
-            if (!curtain && t > dur * 0.74) { curtain = true; smokeCurtain(host); }
+            if (!curtain && t > dur * 0.80) { curtain = true; smokeCurtain(host); }
           },
           onEnd: function () {}
         });
@@ -1085,6 +1155,7 @@
           setTimeout(function () {
             dropLayer();
             resetKnob();
+            if (stage) { stage.style.visibility = ''; placeStage(); }
             flying = false;
           }, 380);
         }, DUR + 170);
@@ -1102,6 +1173,7 @@
       plane.innerHTML = PLANE;
       host.appendChild(plane);
       knob.style.visibility = 'hidden';
+      if (stage) stage.style.visibility = 'hidden';
       playWhoosh(900);
 
       var endX = -(rect.left + rect.width * 0.5 + 80);
@@ -1144,6 +1216,7 @@
         setTimeout(function () {
           dropLayer();
           knob.style.visibility = '';
+          if (stage) { stage.style.visibility = ''; placeStage(); }
           resetKnob();
           flying = false;
         }, 340);
@@ -1152,6 +1225,7 @@
       clearTimeout(safety);
       dropLayer();
       knob.style.visibility = '';
+      if (stage) stage.style.visibility = '';
       resetKnob();
       flying = false;
       setTimeout(nav, 60);
@@ -1171,6 +1245,7 @@
       fill.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
       label.style.opacity = String(Math.max(0.1, 1 - p * 1.75));
       if (p3d) { try { p3d.setDrag(Math.max(0, Math.min(1, p))); } catch (e) {} }
+      if (stage) placeStage();
       var t = now();
       if (drag.offset > 10 && t - drag.lastPuff > 70) {
         drag.lastPuff = t;
@@ -1241,6 +1316,7 @@
     knob.style.transform = 'translateY(-50%)';
     fill.style.width = '0%';
     label.style.opacity = '1';
+    followKnob(460);
     setTimeout(function () {
       resetKnob();
       if (!flying) dropLayer();
