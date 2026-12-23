@@ -123,9 +123,9 @@
 #planeFlight canvas.pf-smoke{position:fixed;inset:0;z-index:2;pointer-events:none}
 
 /* ===== مسرح الطيارة 3D: مجسّم عايم فوق الصفحة، مش مرسوم على الزرار ===== */
-#plane3dStage{position:fixed;left:0;top:0;width:280px;height:210px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
+#plane3dStage{position:fixed;left:0;top:0;width:118px;height:88px;pointer-events:none;z-index:2147482000;will-change:transform;transform:translate3d(-9999px,0,0)}
 #plane3dStage canvas.sp-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#plane3dStage .sp-shadow{position:absolute;left:26%;right:22%;bottom:5%;height:15%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
+#plane3dStage .sp-shadow{position:absolute;left:24%;right:16%;bottom:2%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,#0d2a2270,#0d2a2200 74%)}
 #heroPanel #startPlaneBtn .sp-knob svg{transform:none}
 
 </style>
@@ -645,8 +645,8 @@
     var eng = Engine(canvas);
     if (!eng) { canvas.remove(); return null; }
 
-    /* طيارة كبيرة 3D واقفة فوق الزرار وبارزة لبرة */
-    var POSE = { rx: -0.40, ry: -1.02, rz: 0.14, x: 0, y: 0, z: 0, scale: 1.26, camY: 0.50, camZ: 5.2, fov: 40 };
+    /* طيارة 3D صغيرة قاعدة في آخر التراك ناحية اليمين، بارزة لبرة الزرار */
+    var POSE = { rx: -0.22, ry: -1.72, rz: 0.05, x: 0, y: 0, z: 0, scale: 1.26, camY: 0.50, camZ: 5.2, fov: 40 };
     var dragging = 0, rafId = 0, last = 0, t0 = now(), visible = true, stopped = false;
 
     function fitStage() {
@@ -1025,13 +1025,14 @@
   function placeStage() {
     if (!stage || !stage.parentNode) return;
     var r = knob.getBoundingClientRect();
-    var w = stage.offsetWidth || 280, h = stage.offsetHeight || 210;
+    var w = stage.offsetWidth || 118, h = stage.offsetHeight || 88;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
     if (!r.width || !r.height) { stage.style.transform = 'translate3d(-9999px,0,0)'; return; }
-    var left = Math.round(r.left + r.width / 2 - w / 2);
-    var top = Math.round(r.top + r.height / 2 - 20 - h / 2);
-    left = Math.max(2, Math.min(vw - w - 2, left));
+    /* الطيارة قاعدة على خط التراك في آخره من ناحية اليمين، ونصها الأمامي بارز لبرة الزرار */
+    var left = Math.round(r.left + r.width / 2 - w / 2 + 8);
+    var top = Math.round(r.top + r.height / 2 - h / 2);
+    left = Math.max(2, Math.min(vw - w * 0.60, left));
     top = Math.max(2, Math.min(vh - h - 2, top));
     stage.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
   }
@@ -1118,7 +1119,7 @@
           layer: host,
           duration: DUR,
           origin: { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 },
-          size: Math.round(sr.width * 0.55),
+          size: Math.round(sr.width * 0.77),
           onFrame: function (x, y, size, t, dur, rear) {
             var n = now(), dt = Math.min(48, n - lastT); lastT = n;
             var ex = rear ? rear.x : x, ey = rear ? rear.y : y;
