@@ -70,7 +70,7 @@
     const isProgramming = /برمج|حاسب|كود|coding|program/i.test(subject.name || '');
     const bank = window.__dsBankYears;
     if (!isProgramming || !bank) return [];
-    const pool = [].concat(bank.y1 || [], bank.y2 || []);
+    const pool = [bank.y1, bank.y2].filter(Boolean).reduce((all, year) => all.concat(year.questions || []), []);
     return pool.filter(item => item && item.q && Array.isArray(item.options) && item.a).slice(0, 12)
       .map(item => ({ q: item.q, a: item.a, why: item.why || '', source: { lesson: 'بنك أسئلة البرمجة', snippet: item.why || '' } }));
   };
