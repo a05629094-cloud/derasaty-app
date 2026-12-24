@@ -415,7 +415,8 @@
     // بنك الأسئلة (منهج كيرو) — كل سؤال فيه إجابة واحدة واضحة
     const bank = window.__dsBankYears;
     if (bank) {
-      [].concat(bank.y1 || [], bank.y2 || []).forEach(item => {
+      const bankItems = [bank.y1, bank.y2].filter(Boolean).reduce((all, year) => all.concat(year.questions || []), []);
+      bankItems.forEach(item => {
         if (!item || !item.q || !Array.isArray(item.options) || item.options.length < 3) return;
         if (typeof item.a !== 'number' || !item.options[item.a]) return;
         const correct = String(item.options[item.a]).trim();
