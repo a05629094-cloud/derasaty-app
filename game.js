@@ -310,7 +310,7 @@
   .dr-arena.hit{animation:drHit .32s ease 2}
   .dr-flash{position:absolute;inset:0;background:rgba(180,67,67,.1);opacity:0;pointer-events:none;transition:opacity .25s}
   .dr-arena.hit .dr-flash{opacity:1}
-  .dr-pts{position:absolute;left:50%;top:66%;transform:translateX(-50%);font:800 15px/1 Cairo,Tahoma,sans-serif;color:#1e4b3d;opacity:0;pointer-events:none}
+  .dr-pts{position:absolute;left:50%;top:50%;transform:translateX(-50%);font:800 15px/1 Cairo,Tahoma,sans-serif;color:#1e4b3d;opacity:0;pointer-events:none}
   .dr-pts.on{animation:drPts .8s ease forwards}
   @keyframes drOpen{0%,100%{margin-top:0}45%{margin-top:-7px}}
   @keyframes drShake{0%,100%{margin-left:0}25%{margin-left:-4px}75%{margin-left:4px}}
