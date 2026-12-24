@@ -285,32 +285,50 @@
   .gm-rank b{font:800 15px/1.4 Cairo,Tahoma,sans-serif;color:var(--green,#1e4b3d)}
   .gm-rank small{font:600 10.5px/1.5 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f)}
   .gm-note{font:600 11px/1.8 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f);margin:8px 0 0}
-  /* لعبة الأبواب */
-  .dr-stage{position:relative;padding:6px 0 0}
-  .dr-q{font:800 15px/1.85 Cairo,Tahoma,sans-serif;color:var(--ink,#14322b);margin:0 0 12px;text-align:center;white-space:pre-wrap}
-  .dr-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .dr-door{position:relative;border:0;background:none;padding:0;cursor:pointer;display:block;text-align:center}
-  .dr-door svg{display:block;width:100%;height:auto}
-  .dr-door span{display:block;font:700 11px/1.5 Cairo,Tahoma,sans-serif;color:var(--ink,#14322b);margin:6px 2px 0;word-break:break-word}
-  .dr-door[disabled]{cursor:default}
-  .dr-door .dr-leaf{transition:transform .35s ease}
-  .dr-door.open .dr-leaf{transform:translateX(-52%) rotateY(0)}
-  .dr-door.wrong .dr-leaf{animation:drShake .3s ease 2}
-  .dr-door.right{outline:0}
-  .dr-door.right span{color:var(--green,#1e4b3d);font-weight:800}
-  .dr-door.right{outline:3px solid var(--green,#1e4b3d);outline-offset:4px;border-radius:10px}
-  .dr-door.wrong span{color:#b44343}
-  @keyframes drShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-  .dr-fb{margin:12px 0 0;padding:11px 12px;border-radius:13px;font:600 12px/1.8 Cairo,Tahoma,sans-serif}
+  /* لعبة الأبواب — عدّاء */
+  .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font:700 11.5px/1.6 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f)}
+  .dr-q{font:800 14.5px/1.8 Cairo,Tahoma,sans-serif;color:var(--ink,#14322b);margin:0 0 10px;text-align:center;white-space:pre-wrap}
+  .dr-arena{position:relative;height:286px;border-radius:18px;overflow:hidden;background:linear-gradient(#f4f7f1 0%,#e9f0e7 30%,#efe9f6 30.2%,#e3dbf1 100%);touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
+  .dr-arena:focus-visible{box-shadow:0 0 0 3px var(--green-line,#cbddd0)}
+  .dr-track{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .dr-prop{position:absolute;border-radius:3px;opacity:.95}
+  .dr-rung{position:absolute;height:2px;border-radius:2px;background:rgba(255,255,255,.8)}
+  .dr-gate{position:absolute;width:96px;min-height:52px;padding:7px 6px;border-radius:12px;border:2px solid #b98fb8;background:linear-gradient(#fdf3fb,#f6e3f4);box-shadow:0 6px 14px rgba(90,60,110,.16);display:flex;align-items:center;justify-content:center;text-align:center;transform-origin:50% 50%;will-change:transform,left,top;box-sizing:border-box}
+  .dr-gate b{font:700 11.5px/1.45 Cairo,Tahoma,sans-serif;color:#3b2440;word-break:break-word}
+  .dr-gate.d1{border-color:#8fb9a2;background:linear-gradient(#f2fbf5,#e2f2e8)}
+  .dr-gate.d1 b{color:#22402f}
+  .dr-gate.d2{border-color:#8fa8c9;background:linear-gradient(#f2f6fd,#e2ebf7)}
+  .dr-gate.d2 b{color:#22334a}
+  .dr-gate.open{border-color:#1e4b3d;background:#dcece1;animation:drOpen .42s ease}
+  .dr-gate.right{border-color:#1e4b3d;box-shadow:0 0 0 3px rgba(30,75,61,.28)}
+  .dr-gate.wrong{border-color:#b44343;background:#fbeceb;animation:drShake .32s ease 2}
+  .dr-char{position:absolute;z-index:60;width:38px;height:38px;border-radius:52% 52% 46% 46%;background:radial-gradient(circle at 36% 30%,#9481e6,#5b46b8 72%);box-shadow:0 8px 14px rgba(70,50,140,.26);transform:translateX(-50%);will-change:left}
+  .dr-char i{position:absolute;top:13px;width:6px;height:7px;border-radius:50%;background:#fff}
+  .dr-char i.l{left:10px}
+  .dr-char i.r{right:10px}
+  .dr-char i::after{content:'';position:absolute;top:2px;left:2px;width:3px;height:3px;border-radius:50%;background:#2a1d4d}
+  .dr-arena.hit{animation:drHit .32s ease 2}
+  .dr-flash{position:absolute;inset:0;background:rgba(180,67,67,.1);opacity:0;pointer-events:none;transition:opacity .25s}
+  .dr-arena.hit .dr-flash{opacity:1}
+  .dr-pts{position:absolute;left:50%;top:66%;transform:translateX(-50%);font:800 15px/1 Cairo,Tahoma,sans-serif;color:#1e4b3d;opacity:0;pointer-events:none}
+  .dr-pts.on{animation:drPts .8s ease forwards}
+  @keyframes drOpen{0%,100%{margin-top:0}45%{margin-top:-7px}}
+  @keyframes drShake{0%,100%{margin-left:0}25%{margin-left:-4px}75%{margin-left:4px}}
+  @keyframes drHit{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  @keyframes drPts{0%{opacity:0;margin-top:0}25%{opacity:1}100%{opacity:0;margin-top:-28px}}
+  .dr-steer{display:flex;direction:ltr;gap:8px;margin:8px 0 0}
+  .dr-steer button{flex:1;min-height:44px;border:1px solid var(--line,#eae1d1);background:var(--card-2,#fbf5ea);border-radius:12px;font:700 16px Cairo,Tahoma,sans-serif;color:var(--ink,#14322b);cursor:pointer}
+  .dr-steer button:active{background:var(--green-soft,#e3ede6)}
+  .dr-hint{font:600 10.5px/1.7 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f);text-align:center;margin:6px 0 0}
+  .dr-fb{margin:10px 0 0;padding:11px 12px;border-radius:13px;font:600 12px/1.8 Cairo,Tahoma,sans-serif}
   .dr-fb.ok{background:var(--green-soft,#e3ede6);color:var(--green,#1e4b3d)}
   .dr-fb.no{background:#fbeceb;color:#9c3a2c}
-  .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font:700 11.5px/1.6 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f)}
-  .dr-actions{display:flex;gap:8px;margin:12px 0 0}
+  .dr-actions{display:flex;gap:8px;margin:10px 0 0}
   .dr-actions button{flex:1;min-height:42px;border:0;border-radius:12px;font:700 12.5px Cairo,Tahoma,sans-serif;cursor:pointer}
   .dr-actions .primary{background:var(--green,#1e4b3d);color:#fff}
   .dr-actions .ghost{background:var(--card-2,#fbf5ea);color:var(--ink,#14322b);border:1px solid var(--line,#eae1d1)}
-  @media (prefers-reduced-motion:reduce){.dr-door .dr-leaf{transition:none}.dr-door.wrong .dr-leaf{animation:none}}
-  @media (max-width:360px){.dr-doors{gap:5px}.dr-door span{font-size:10px}}
+  @media (prefers-reduced-motion:reduce){.dr-arena.hit{animation:none}.dr-gate.open,.dr-gate.wrong{animation:none}.dr-pts.on{animation:none;opacity:1}}
+  @media (max-width:360px){.dr-gate{width:84px}.dr-gate b{font-size:10px}.dr-arena{height:266px}}
   `;
   document.head.append(style);
 
@@ -449,15 +467,8 @@
     return shuffle(clean);
   };
 
-  /* ---------- لعبة الأبواب ---------- */
-  const doorSvg = (label, idx) => {
-    const colors = ['#2c6a55', '#b0604a', '#3d6b88'];
-    return '<svg viewBox="0 0 80 116" aria-hidden="true">' +
-      '<rect x="2" y="2" width="76" height="112" rx="8" fill="' + colors[idx % 3] + '" opacity=".18"/>' +
-      '<rect x="6" y="6" width="68" height="104" rx="6" fill="none" stroke="' + colors[idx % 3] + '" stroke-width="3"/>' +
-      '<g class="dr-leaf"><rect x="9" y="9" width="62" height="98" rx="4" fill="' + colors[idx % 3] + '"/>' +
-      '<circle cx="62" cy="60" r="3.4" fill="#fff" opacity=".85"/></g></svg>';
-  };
+  /* ---------- لعبة الأبواب (عدّاء) ---------- */
+  const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
   const openDoors = subjectId => {
     const sheet = window.dsSheet;
@@ -483,15 +494,96 @@
       body.innerHTML = '<div class="gm-hero"><b>مفيش أبواب جاهزة للمواد دي</b><span>لعبة الأبواب محتاجة كل سؤال بـ ٣ إجابات مختلفة تمامًا، عشان الإجابة الصح تبقى واحدة بس. ضيف بطاقات مراجعة إجاباتها قصيرة ومختلفة عن بعضها في المادة، أو افتح «بنك الأسئلة» لو المادة برمجة، وبعدها ارجع هنا.</span></div>';
       return;
     }
-    const state = { index: 0, q: null, picked: null, answered: false, score: 0, streak: 0, best: 0, key: subject ? subject.id : 'bank' };
+
+    const ROUND = Math.min(pool.length, 10);
+    const state = { index: 0, total: ROUND, q: null, lane: 1, vis: 1, prog: 0, mode: 'run', score: 0, streak: 0, best: 0, key: subject ? subject.id : 'bank', picked: -1 };
     state.best = Number((g.best[state.key] || {}).streak) || 0;
 
-    const next = () => {
-      if (state.index >= pool.length) { render(true); return; }
-      state.q = pool[state.index];
-      state.picked = null; state.answered = false;
-      render();
+    body.innerHTML =
+      '<div class="dr-top"><span>' + esc(subject ? subject.name : 'بنك الأسئلة') + '</span><span id="drMeta"></span></div>' +
+      '<p class="dr-q" id="drQ"></p>' +
+      '<div class="dr-arena" id="drArena" tabindex="0" role="application" aria-label="مسار اللعبة: اسحب يمين وشمال عشان تدخل باب الإجابة الصح">' +
+        '<svg class="dr-track" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+          '<polygon points="37,0 63,0 100,100 0,100" fill="#eae4f7"></polygon>' +
+          '<line x1="41.7" y1="0" x2="31" y2="100" stroke="#ffffff" stroke-width="1.1" opacity=".85"></line>' +
+          '<line x1="58.3" y1="0" x2="69" y2="100" stroke="#ffffff" stroke-width="1.1" opacity=".85"></line>' +
+        '</svg>' +
+        '<span class="dr-prop" aria-hidden="true" style="left:5%;top:14px;width:38px;height:52px;border-radius:4px;background:repeating-linear-gradient(90deg,#cfe3d6 0 4px,#e7c9a0 4px 7px,#b6d2c2 7px 10px)"></span>' +
+        '<span class="dr-prop" aria-hidden="true" style="right:7%;top:12px;width:16px;height:32px;border-radius:8px;background:#7fb98d"></span>' +
+        '<span class="dr-prop" aria-hidden="true" style="right:6.5%;top:46px;width:20px;height:11px;border-radius:3px;background:#c98a63"></span>' +
+        '<span class="dr-prop" aria-hidden="true" style="left:4%;top:70px;width:42px;height:9px;border-radius:2px;background:repeating-linear-gradient(90deg,#e0b3c7 0 7px,#9fc0dd 7px 14px,#e6d79a 14px 21px)"></span>' +
+        '<div id="drRungs" aria-hidden="true"></div>' +
+        '<div id="drGates"></div>' +
+        '<div class="dr-char" id="drChar" aria-hidden="true"><i class="l"></i><i class="r"></i></div>' +
+        '<div class="dr-flash" aria-hidden="true"></div>' +
+        '<div class="dr-pts" id="drPts">+٦</div>' +
+      '</div>' +
+      '<div class="dr-steer"><button type="button" id="drLeft" aria-label="اتحرك شمال">◀</button><button type="button" id="drRight" aria-label="اتحرك يمين">▶</button></div>' +
+      '<p class="dr-hint">اسحب على المسار أو استخدم الأسهم — الأبواب بتيجي عليك، دخل الباب اللي إجابته صح.</p>' +
+      '<div id="drFb" aria-live="polite"></div>' +
+      '<div id="drActions"></div>';
+
+    const arena = body.querySelector('#drArena');
+    const gatesWrap = body.querySelector('#drGates');
+    const rungsWrap = body.querySelector('#drRungs');
+    const charEl = body.querySelector('#drChar');
+    const metaEl = body.querySelector('#drMeta');
+    const qEl = body.querySelector('#drQ');
+    const fbEl = body.querySelector('#drFb');
+    const actEl = body.querySelector('#drActions');
+    const ptsEl = body.querySelector('#drPts');
+
+    const still = reducedMotion();
+    const rungs = [];
+    if (!still) {
+      for (let i = 0; i < 5; i += 1) {
+        const el = document.createElement('i');
+        el.className = 'dr-rung';
+        rungsWrap.append(el);
+        rungs.push({ el, phase: i / 5 });
+      }
+    }
+
+    let gateEls = [];
+    let raf = 0;
+    let lastTs = 0;
+    let rungOffset = 0;
+
+    const GEO = () => {
+      const W = arena.clientWidth || 320;
+      const H = arena.clientHeight || 286;
+      return { W, H, cx: W / 2, hy: H * 0.26, py: H * 0.84 };
     };
+    const depth = t => Math.pow(Math.max(0, Math.min(1, t)), 1.35);
+    const spread = t => 0.06 + 0.285 * depth(t);
+
+    const paint = () => {
+      const { W, cx, hy, py } = GEO();
+      const d = depth(state.prog);
+      const y = hy + (py - hy) * d;
+      const s = 0.38 + 0.62 * d;
+      gateEls.forEach((el, i) => {
+        el.style.left = (cx + (i - 1) * spread(state.prog) * W) + 'px';
+        el.style.top = y + 'px';
+        el.style.transform = 'translate(-50%,-50%) scale(' + s.toFixed(3) + ')';
+        el.style.opacity = String(0.4 + 0.6 * d);
+        el.style.zIndex = String(10 + Math.round(d * 40));
+      });
+      charEl.style.left = (cx + (state.vis - 1) * 0.345 * W) + 'px';
+      ptsEl.style.left = (cx + (state.vis - 1) * 0.345 * W) + 'px';
+      charEl.style.top = (py - 16) + 'px';
+      rungs.forEach(r => {
+        const t = (r.phase + rungOffset) % 1;
+        const dd = depth(t);
+        const half = (0.06 + 0.285 * dd) * W * 1.5;
+        r.el.style.top = (hy + (py + 16 - hy) * dd) + 'px';
+        r.el.style.left = (cx - half) + 'px';
+        r.el.style.width = (half * 2) + 'px';
+        r.el.style.opacity = String(0.12 + 0.5 * dd);
+      });
+    };
+
+    const speedMs = () => Math.max(2200, 3200 - Math.min(state.streak, 6) * 160);
 
     const recordAnswer = correct => {
       const g2 = G();
@@ -500,7 +592,8 @@
       g2.counters.questions = (Number(g2.counters.questions) || 0) + 1;
       if (correct) {
         g2.doorCorrect = (Number(g2.doorCorrect) || 0) + 1;
-        state.score += 1; state.streak += 1;
+        state.score += 1;
+        state.streak += 1;
         if (state.streak > state.best) {
           state.best = state.streak;
           g2.best[state.key] = { streak: state.best, at: new Date().toISOString() };
@@ -513,69 +606,130 @@
       sync(true);
     };
 
-    const render = finished => {
-      const g2 = G();
-      if (finished) {
-        body.innerHTML = '<div class="gm-hero"><b>' + esc(ar(state.score)) + ' صح</b><span>أطول سلسلة في الجولة: ' + esc(ar(state.best)) + ' · مجموع نقاطك: ' + esc(ar(g2.xp)) + '</span></div>' +
-          '<div class="dr-actions"><button class="primary" type="button" id="drAgain">جولة تانية</button><button class="ghost" type="button" id="drClose">تمام</button></div>';
-        body.querySelector('#drAgain').addEventListener('click', () => { state.index = 0; state.score = 0; state.streak = 0; pool = doorPool(subject ? subject.id : null); if (!pool.length) return openDoors(); next(); });
-        body.querySelector('#drClose').addEventListener('click', () => { const dlg = body.closest('dialog'); if (dlg) dlg.close(); });
-        return;
-      }
-      const q = state.q;
-      body.innerHTML =
-        '<div class="dr-top"><span>' + esc(subject ? subject.name : 'بنك الأسئلة') + '</span><span>سؤال ' + esc(ar(state.index + 1)) + ' · صح ' + esc(ar(state.score)) + ' · سلسلة ' + esc(ar(state.streak)) + '</span></div>' +
-        '<p class="dr-q">' + esc(q.q) + '</p>' +
-        '<div class="dr-doors" id="drDoors">' + q.options.map((opt, i) =>
-          '<button class="dr-door" type="button" data-i="' + i + '" aria-label="باب ' + esc(ar(i + 1)) + ': ' + esc(opt) + '">' + doorSvg(opt, i) + '<span>' + esc(opt) + '</span></button>'
-        ).join('') + '</div>' +
-        '<div id="drFb"></div>' +
-        (state.answered && state.picked !== q.correct ? '<div class="dr-actions"><button class="ghost" type="button" id="drRetry">جرّب تاني</button><button class="primary" type="button" id="drNext">كمّل</button></div>' : '');
-      const doors = [...body.querySelectorAll('.dr-door')];
-      const fb = body.querySelector('#drFb');
-      if (state.answered) {
-        doors.forEach((btn, i) => {
-          btn.disabled = true;
-          if (i === q.correct) btn.classList.add('right');
-          if (i === state.picked) btn.classList.add('wrong');
-        });
-        fb.innerHTML = '<div class="dr-fb ' + (state.picked === q.correct ? 'ok' : 'no') + '">' +
-          (state.picked === q.correct ? '✓ الباب اتفتح — الإجابة صح.' : '✗ الباب ده ما اتفتحش. الصح: ' + esc(q.a)) +
-          (q.why ? '<br><small>' + esc(q.why) + '</small>' : '') + '</div>';
-        const retry = body.querySelector('#drRetry');
-        if (retry) retry.addEventListener('click', () => { state.answered = false; state.picked = null; render(); });
-        const nx = body.querySelector('#drNext');
-        if (nx) nx.addEventListener('click', () => { state.index += 1; next(); });
-      } else {
-        doors.forEach(btn => btn.addEventListener('click', () => walk(Number(btn.dataset.i))));
-      }
-      const walk = i => {
-        if (state.answered) return;
-        state.picked = i; state.answered = true;
-        const correct = i === q.correct;
-        recordAnswer(correct);
-        const btn = doors[i];
-        if (correct) {
-          btn.classList.add('open');
-          setTimeout(() => { state.index += 1; next(); }, 620);
-        }
-        render();
-        if (correct) {
-          const opened = body.querySelector('.dr-door[data-i="' + i + '"]');
-          if (opened) opened.classList.add('open');
-        }
-      };
-      body.onkeydown = event => {
-        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-          event.preventDefault();
-          const step = event.key === 'ArrowRight' ? -1 : 1;
-          state.focusIdx = Math.max(0, Math.min(2, (state.focusIdx == null ? 1 : state.focusIdx) + step));
-          doors[state.focusIdx].focus();
-        }
-      };
+    const meta = () => {
+      metaEl.textContent = 'باب ' + ar(state.index + 1) + ' من ' + ar(state.total) + ' · صح ' + ar(state.score) + ' · سلسلة ' + ar(state.streak);
     };
 
-    window.__dsGameApi.doorState = () => ({ correct: state.q ? state.q.correct : -1, index: state.index, score: state.score, streak: state.streak, answered: state.answered, options: state.q ? state.q.options : [] });
+    const judge = () => {
+      const q = state.q;
+      state.prog = 0.93;
+      const hit = state.lane === q.correct;
+      state.picked = state.lane;
+      recordAnswer(hit);
+      if (hit) {
+        state.mode = 'pass';
+        gateEls[q.correct].classList.add('open');
+        fbEl.innerHTML = '<div class="dr-fb ok">✓ الباب اتفتح — «' + esc(q.a) + '» صح.' + (q.why ? '<br><small>' + esc(q.why) + '</small>' : '') + '</div>';
+        ptsEl.classList.remove('on');
+        void ptsEl.offsetWidth;
+        ptsEl.classList.add('on');
+        meta();
+        setTimeout(() => { if (state.mode === 'pass') { state.index += 1; next(); } }, 900);
+      } else {
+        state.mode = 'stop';
+        arena.classList.add('hit');
+        gateEls[state.lane].classList.add('wrong');
+        gateEls[q.correct].classList.add('right');
+        fbEl.innerHTML = '<div class="dr-fb no">✗ الباب ده مقفل. الصح: ' + esc(q.a) + (q.why ? '<br><small>' + esc(q.why) + '</small>' : '') + '</div>';
+        actEl.innerHTML = '<div class="dr-actions"><button class="ghost" type="button" id="drRetry">جرّب تاني</button><button class="primary" type="button" id="drNext">كمّل</button></div>';
+        actEl.querySelector('#drRetry').addEventListener('click', retry);
+        actEl.querySelector('#drNext').addEventListener('click', () => { state.index += 1; next(); });
+        meta();
+      }
+    };
+
+    const tick = ts => {
+      if (!body.isConnected) { cancelAnimationFrame(raf); return; }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(60, ts - lastTs);
+      lastTs = ts;
+      if (state.mode === 'run') {
+        state.prog += dt / speedMs();
+        if (!still) rungOffset = (rungOffset + dt / 900) % 1;
+        state.vis += (state.lane - state.vis) * Math.min(1, dt / 85);
+        if (state.prog >= 0.93) judge();
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const paintQuestion = () => {
+      const q = state.q;
+      qEl.textContent = q.q;
+      meta();
+      gatesWrap.innerHTML = '';
+      gateEls = q.options.map((opt, i) => {
+        const el = document.createElement('div');
+        el.className = 'dr-gate d' + i;
+        el.dataset.i = String(i);
+        el.setAttribute('role', 'img');
+        el.setAttribute('aria-label', 'باب ' + ar(i + 1) + ': ' + opt);
+        el.innerHTML = '<b>' + esc(opt) + '</b>';
+        gatesWrap.append(el);
+        return el;
+      });
+      paint();
+    };
+
+    const retry = () => {
+      state.lane = 1; state.vis = 1; state.prog = 0; state.mode = 'run'; state.picked = -1;
+      arena.classList.remove('hit');
+      gateEls.forEach(el => el.classList.remove('wrong', 'right', 'open'));
+      fbEl.innerHTML = '';
+      actEl.innerHTML = '';
+      paint();
+      try { arena.focus({ preventScroll: true }); } catch (e) {}
+    };
+
+    const finish = () => {
+      const g2 = G();
+      body.innerHTML = '<div class="gm-hero"><b>' + esc(ar(state.score)) + ' من ' + esc(ar(state.total)) + '</b><span>أطول سلسلة في الجولة: ' + esc(ar(state.best)) + ' · مجموع نقاطك: ' + esc(ar(g2.xp)) + '</span></div>' +
+        '<div class="dr-actions"><button class="primary" type="button" id="drAgain">جولة تانية</button><button class="ghost" type="button" id="drClose">تمام</button></div>';
+      body.querySelector('#drAgain').addEventListener('click', () => { openDoors(subject ? subject.id : null); });
+      body.querySelector('#drClose').addEventListener('click', () => { const dlg = body.closest('dialog'); if (dlg) dlg.close(); });
+    };
+
+    const next = () => {
+      cancelAnimationFrame(raf);
+      if (state.index >= state.total) { finish(); return; }
+      state.q = pool[state.index];
+      state.lane = 1; state.vis = 1; state.prog = 0; state.mode = 'run'; state.picked = -1;
+      arena.classList.remove('hit');
+      fbEl.innerHTML = '';
+      actEl.innerHTML = '';
+      paintQuestion();
+      lastTs = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const steer = dir => {
+      if (state.mode !== 'run') return;
+      state.lane = Math.max(0, Math.min(2, state.lane + dir));
+    };
+
+    body.querySelector('#drLeft').addEventListener('click', () => steer(-1));
+    body.querySelector('#drRight').addEventListener('click', () => steer(1));
+
+    let px0 = null;
+    arena.addEventListener('pointerdown', e => { px0 = e.clientX; try { arena.setPointerCapture(e.pointerId); } catch (err) {} });
+    arena.addEventListener('pointermove', e => {
+      if (px0 == null) return;
+      const dx = e.clientX - px0;
+      if (Math.abs(dx) >= 26) { steer(dx > 0 ? 1 : -1); px0 = e.clientX; }
+    });
+    arena.addEventListener('pointerup', () => { px0 = null; });
+    arena.addEventListener('pointercancel', () => { px0 = null; });
+
+    const onKey = e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); steer(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); steer(-1); }
+    };
+    arena.addEventListener('keydown', onKey);
+    body.addEventListener('keydown', onKey);
+
+    window.__dsGameApi.doorState = () => ({ correct: state.q ? state.q.correct : -1, index: state.index, total: state.total, score: state.score, streak: state.streak, answered: state.mode !== 'run', lane: state.lane, prog: state.prog, mode: state.mode, options: state.q ? state.q.options : [] });
+
     next();
   };
 
