@@ -666,7 +666,8 @@
       state.hitKind = 'hurdle';
       state.picked = lane;
       arena.classList.add('hit');
-      if (hurdleEls[lane]) hurdleEls[lane].classList.add('hit');
+      const hIdx = state.hurdles.indexOf(lane);
+      if (hIdx !== -1 && hurdleEls[hIdx]) hurdleEls[hIdx].classList.add('hit');
       fbEl.innerHTML = '<div class="dr-fb no">✗ خبطت في الكتب. نط فوق الكتب — اسحب لفوق أو دوس «نط».</div>';
       actEl.innerHTML = '<div class="dr-actions"><button class="ghost" type="button" id="drRetry">جرّب تاني</button><button class="primary" type="button" id="drNext">كمّل</button></div>';
       actEl.querySelector('#drRetry').addEventListener('click', retry);
