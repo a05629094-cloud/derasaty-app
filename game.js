@@ -297,12 +297,12 @@
   .dr-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(199,154,42,.5);background:linear-gradient(#1b4638,#123a2e);color:#fdf7e6;font:700 15px/1 Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
   .dr-q{flex:1;unicode-bidi:plaintext;font:800 19px/1.55 Cairo,Tahoma,sans-serif;color:#fdf7e6;margin:0;padding:9px 11px;border-radius:14px;background:linear-gradient(#1b4638,#143a2f);border:1px solid rgba(199,154,42,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3);text-align:center;white-space:pre-wrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
   .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;font:700 12px/1.6 Cairo,Tahoma,sans-serif;color:#d6ecdd;text-shadow:0 1px 4px rgba(0,0,0,.85)}
-  .dr-arena{position:absolute;inset:0;border-radius:0;overflow:hidden;background:linear-gradient(#4d8d6e 0%,#2f6b54 21.8%,#1b4638 22.2%,#0e2a23 100%);box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
+  .dr-arena{--drBot:138px;position:absolute;inset:0;border-radius:0;overflow:hidden;background:linear-gradient(#4d8d6e 0%,#2f6b54 calc(22% - 30px),#1b4638 calc(22% - 26px),#0e2a23 100%);box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
   .dr-arena:focus-visible{box-shadow:inset 0 0 60px rgba(40,30,70,.16),0 0 0 3px var(--green-line,#cbddd0)}
   .dr-arena::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:70;background:radial-gradient(90% 55% at 50% 2%,rgba(255,236,180,.3),rgba(255,236,180,0) 60%),radial-gradient(110% 55% at 50% 108%,rgba(0,0,0,.5),rgba(0,0,0,0) 65%)}
-  .dr-sky{position:absolute;inset:0 0 auto;height:22%;background:radial-gradient(70% 140% at 50% 0%,rgba(255,238,190,.55),rgba(255,238,190,0) 60%),linear-gradient(#54996f,#2f6b54);box-shadow:0 10px 22px rgba(0,0,0,.38),inset 0 -3px 0 rgba(199,154,42,.35)}
+  .dr-sky{position:absolute;inset:0 0 auto;height:calc(22% - 30px);background:radial-gradient(70% 140% at 50% 0%,rgba(255,238,190,.55),rgba(255,238,190,0) 60%),linear-gradient(#54996f,#2f6b54);box-shadow:0 10px 22px rgba(0,0,0,.38),inset 0 -3px 0 rgba(199,154,42,.35)}
   .dr-prop{position:absolute;border-radius:4px}
-  .dr-ground{position:absolute;inset:0}
+  .dr-ground{position:absolute;left:0;right:0;top:0;bottom:var(--drBot,138px)}
   .dr-track{position:absolute;inset:0;width:100%;height:100%;display:block}
   .dr-glow{position:absolute;left:50%;top:20%;width:120px;height:60px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
   .dr-rung{position:absolute;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))}
@@ -621,9 +621,13 @@
     let lastTs = 0;
     let rungOffset = 0;
 
+    const BOT = () => {
+      const v = parseFloat(getComputedStyle(arena).getPropertyValue('--drBot'));
+      return isFinite(v) && v > 0 ? v : 138;
+    };
     const GEO = () => {
       const W = arena.clientWidth || 320;
-      const H = arena.clientHeight || 286;
+      const H = Math.max(160, (arena.clientHeight || 286) - BOT());
       return { W, H, cx: W / 2, hy: H * 0.22, py: H * 0.84 };
     };
     const depth = t => Math.pow(Math.max(0, Math.min(1, t)), 1.15);
