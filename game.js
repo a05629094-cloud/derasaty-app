@@ -113,7 +113,7 @@
     return BADGES.map(b => ({ ...b, earned: !!g.badges[b.id], when: g.badges[b.id] || null, ok: !!b.test(ctx) }));
   };
 
-  const checkBadges = () => {
+  const checkBadges = (silentAward) => {
     const g = G();
     const earned = [];
     badgeState().forEach(b => {
@@ -121,8 +121,10 @@
     });
     if (earned.length) {
       const last = earned[earned.length - 1];
-      addXp(40 * earned.length, 'شارة: ' + last.name);
-      toast('🏅 شارة جديدة: ' + last.name);
+      if (!silentAward) {
+        addXp(40 * earned.length, 'شارة: ' + last.name);
+        toast('🏅 شارة جديدة: ' + last.name);
+      }
     }
     return earned;
   };
@@ -136,6 +138,23 @@
     const g = G();
     if (!g) return;
     const t = totals();
+    // أول مرة اللعبة تشتغل: بناخد الوضع الحالي كخط أساس من غير ما ندي نقاط عن شغل قديم
+    if (!g.initialized) {
+      g.initialized = true;
+      g.counters.sessions = t.sessions;
+      g.counters.cards = t.cards;
+      g.counters.lessons = t.lessonsDone;
+      const tGoal = Math.max(15, Number((store() || {}).dailyGoalMinutes) || 60);
+      const tToday = todayStats();
+      const seen = g.days[todayKey()] || (g.days[todayKey()] = {});
+      seen.goal = tToday.minutes >= tGoal;
+      seen.streak = streakDays() || undefined;
+      try { localStorage.setItem('derasaty-game-awarded-v1', JSON.stringify(g.counters)); } catch (e) {}
+      checkBadges(true);
+      saveNow();
+      paintLine();
+      return { g, changed: false };
+    }
     // خط أساس محفوظ كمان في مفتاح مستقل، عشان ما نديش نقاط لنفس الجلسة مرتين لو البيانات اتزامنت أو اتعادت كتابتها
     let mirror = {};
     try { mirror = JSON.parse(localStorage.getItem('derasaty-game-awarded-v1') || '{}') || {}; } catch (e) { mirror = {}; }
