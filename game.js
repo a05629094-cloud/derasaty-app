@@ -288,44 +288,42 @@
   /* لعبة الأبواب — عدّاء، صفحة كاملة، شكل واقعي */
   html.dr-lock{overflow:hidden!important;position:fixed!important;inset:0;width:100%;height:100%;overscroll-behavior:none}
   html.dr-lock body{overflow:hidden!important;overscroll-behavior:none}
-  .dr-full{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;direction:rtl;background:radial-gradient(120% 60% at 50% 0%,#fbf8f0 0%,#eef2ea 45%,#e7e2f0 100%);touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .dr-full{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:7px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;direction:rtl;background:radial-gradient(120% 70% at 50% -10%,#4a8a6c 0%,#2b6049 42%,#12332a 100%);touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   .dr-bar{display:flex;align-items:flex-start;gap:8px}
-  .dr-x{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(30,75,61,.18);background:#fff;color:var(--ink,#14322b);font:700 15px/1 Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(30,40,60,.12)}
-  .dr-q{flex:1;font:800 15px/1.7 Cairo,Tahoma,sans-serif;color:var(--ink,#14322b);margin:0;text-align:center;white-space:pre-wrap;text-shadow:0 1px 0 rgba(255,255,255,.6)}
-  .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 11.5px/1.6 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f)}
-  .dr-arena{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;background:linear-gradient(#f7f9f4 0%,#eaf0e8 26%,#e6dff2 26.2%,#d9d0ea 100%);box-shadow:inset 0 0 60px rgba(40,30,70,.16),0 10px 24px rgba(40,30,70,.12);touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
+  .dr-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(199,154,42,.5);background:linear-gradient(#1b4638,#123a2e);color:#fdf7e6;font:700 15px/1 Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .dr-q{flex:1;font:800 19px/1.55 Cairo,Tahoma,sans-serif;color:#fdf7e6;margin:0;padding:9px 11px;border-radius:14px;background:linear-gradient(#1b4638,#143a2f);border:1px solid rgba(199,154,42,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3);text-align:center;white-space:pre-wrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px/1.6 Cairo,Tahoma,sans-serif;color:#a9c9b9}
+  .dr-arena{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:linear-gradient(#4d8d6e 0%,#2f6b54 21.8%,#1b4638 22.2%,#0e2a23 100%);box-shadow:inset 0 0 70px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
   .dr-arena:focus-visible{box-shadow:inset 0 0 60px rgba(40,30,70,.16),0 0 0 3px var(--green-line,#cbddd0)}
-  .dr-arena::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:70;background:radial-gradient(120% 70% at 50% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),radial-gradient(100% 60% at 50% 108%,rgba(25,15,45,.22),rgba(25,15,45,0) 60%)}
-  .dr-sky{position:absolute;inset:0 0 auto;height:22%;background:radial-gradient(90% 130% at 30% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 65%),linear-gradient(#eef4ea,#dbe6da);box-shadow:0 8px 18px rgba(60,50,40,.18)}
+  .dr-arena::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:70;background:radial-gradient(90% 55% at 50% 2%,rgba(255,236,180,.3),rgba(255,236,180,0) 60%),radial-gradient(110% 55% at 50% 108%,rgba(0,0,0,.5),rgba(0,0,0,0) 65%)}
+  .dr-sky{position:absolute;inset:0 0 auto;height:22%;background:radial-gradient(70% 140% at 50% 0%,rgba(255,238,190,.55),rgba(255,238,190,0) 60%),linear-gradient(#54996f,#2f6b54);box-shadow:0 10px 22px rgba(0,0,0,.38),inset 0 -3px 0 rgba(199,154,42,.35)}
   .dr-prop{position:absolute;border-radius:4px}
   .dr-ground{position:absolute;inset:0}
   .dr-track{position:absolute;inset:0;width:100%;height:100%;display:block}
   .dr-glow{position:absolute;left:50%;top:20%;width:120px;height:60px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
   .dr-rung{position:absolute;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))}
-  .dr-gate{position:absolute;width:112px;min-height:104px;padding:8px 6px 9px;border-radius:16px 16px 7px 7px;border:4px solid #8a6390;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%),linear-gradient(#2f2745,#14101f 72%);box-shadow:0 18px 26px rgba(35,22,60,.38),inset 0 0 30px rgba(0,0,0,.72),inset 0 3px 0 rgba(255,255,255,.16);display:flex;align-items:flex-end;justify-content:center;text-align:center;transform-origin:50% 50%;will-change:transform,left,top;box-sizing:border-box;overflow:hidden}
+  .dr-gate{position:absolute;width:120px;min-height:118px;padding:8px 6px 9px;border-radius:16px 16px 7px 7px;border:4px solid #c79a2a;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 62%),linear-gradient(#2a2036,#100b18 74%);box-shadow:inset 0 0 34px rgba(0,0,0,.85),inset 0 3px 0 rgba(255,255,255,.18);filter:drop-shadow(0 16px 12px rgba(0,0,0,.5));display:flex;align-items:flex-end;justify-content:center;text-align:center;transform-origin:50% 50%;will-change:transform,left,top;box-sizing:border-box;overflow:hidden}
   .dr-gate::before{content:'';position:absolute;inset:5px;border-radius:11px 11px 4px 4px;border:1px solid rgba(255,255,255,.22);pointer-events:none}
   .dr-gate::after{content:'';position:absolute;left:50%;top:7px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.12));pointer-events:none}
-  .dr-gate b{position:relative;z-index:2;font:700 10px/1.3 Cairo,Tahoma,sans-serif;max-height:3.9em;overflow:hidden;color:#fff;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.1));border-radius:7px;padding:2px 5px;word-break:break-word;max-width:100%;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-  .dr-gate.d1{border-color:#6f9d80}
-  .dr-gate.d2{border-color:#6d8ab5}
+  .dr-gate b{position:relative;z-index:2;font:800 13px/1.3 Cairo,Tahoma,sans-serif;max-height:4.2em;overflow:hidden;color:#123a2e;background:linear-gradient(#fdf7e6,#f0e4c8);border-radius:7px;padding:3px 6px;word-break:break-word;max-width:100%;box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+  .dr-gate.d1{border-color:#7fb894}
+  .dr-gate.d2{border-color:#8fa8d8}
   .dr-gate.open{border-color:#3f9d74;background:radial-gradient(120% 90% at 50% 100%,#d8f7e4,#4c9d74 55%,#22553f 100%);box-shadow:0 0 0 3px rgba(47,125,94,.32),0 0 34px rgba(96,224,166,.55),inset 0 0 26px rgba(255,255,255,.4);animation:drOpen .42s ease}
   .dr-gate.right{border-color:#3f9d74;box-shadow:0 0 0 3px rgba(30,75,61,.3),0 0 22px rgba(96,224,166,.4)}
   .dr-gate.wrong{border-color:#b44343;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),linear-gradient(#6d3a35,#2a1614 75%);animation:drShake .32s ease 2}
-  .dr-hurdle{position:absolute;width:78px;height:48px;transform-origin:50% 50%;display:flex;flex-direction:column-reverse;gap:2px;align-items:center;will-change:transform,left,top}
+  .dr-hurdle{position:absolute;width:84px;height:52px;transform-origin:50% 50%;display:flex;flex-direction:column-reverse;gap:2px;align-items:center;will-change:transform,left,top;filter:drop-shadow(0 12px 9px rgba(0,0,0,.45))}
   .dr-hurdle::after{content:'';position:absolute;left:50%;bottom:-7px;width:96%;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,60,.42),rgba(40,25,60,.12) 70%,rgba(40,25,60,0))}
-  .dr-hurdle i{display:block;height:14px;border-radius:3px 5px 5px 3px;width:100%;border-right:6px solid rgba(255,255,255,.82);box-shadow:0 5px 9px rgba(50,30,70,.32),inset 0 -3px 0 rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.35)}
+  .dr-hurdle i{display:block;height:15px;border-radius:3px 5px 5px 3px;width:100%;border-right:7px solid #f7ecd2;box-shadow:0 6px 10px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.4)}
   .dr-hurdle i:nth-child(2){width:92%}
   .dr-hurdle i:nth-child(3){width:97%}
   .dr-hurdle.hit i{background-image:linear-gradient(#d98a80,#a8483d)!important;background-color:#a8483d!important}
   .dr-shadow{position:absolute;width:42px;height:13px;border-radius:50%;background:radial-gradient(closest-side,rgba(35,20,60,.45),rgba(35,20,60,.16) 68%,rgba(35,20,60,0));transform:translateX(-50%);z-index:55;pointer-events:none;filter:blur(1.5px)}
-  .dr-char{position:absolute;z-index:60;width:38px;height:38px;transform-origin:50% 100%;border-radius:52% 52% 46% 46%;background:radial-gradient(circle at 34% 28%,#a894f2 0%,#7a63d8 45%,#4b38a6 100%);box-shadow:inset -4px -6px 10px rgba(30,15,70,.45),inset 3px 3px 8px rgba(255,255,255,.35),0 12px 18px rgba(45,28,90,.4);transform:translateX(-50%);will-change:left,top}
-  .dr-char i{position:absolute;top:13px;width:6px;height:7px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-  .dr-char i.l{left:10px}
-  .dr-char i.r{right:10px}
-  .dr-char i::after{content:'';position:absolute;top:2px;left:2px;width:3px;height:3px;border-radius:50%;background:#2a1d4d}
+  .dr-char{position:absolute;z-index:60;width:90px;height:108px;transform-origin:50% 86.7%;background-image:url(vio-sprites.png?v=vio1);background-size:990px 108px;background-repeat:no-repeat;background-position:0 0;transform:translateX(-50%);will-change:left,top,background-position;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(196,150,255,.45))}
   .dr-arena.hit{animation:drHit .32s ease 2}
   .dr-flash{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 80%,rgba(190,60,50,.22),rgba(190,60,50,.05));opacity:0;pointer-events:none;transition:opacity .25s}
   .dr-arena.hit .dr-flash{opacity:1}
+.dr-go{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:75;font:800 20px/1.2 Cairo,Tahoma,sans-serif;color:#fdf7e6;background:rgba(10,38,30,.86);border:1px solid rgba(199,154,42,.6);border-radius:16px;padding:12px 18px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.45);pointer-events:none}
+  .dr-go small{display:block;font:700 11px/1.7 Cairo,Tahoma,sans-serif;color:#a9c9b9;margin-top:5px}
   .dr-pts{position:absolute;left:50%;top:50%;transform:translateX(-50%);font:800 16px/1 Cairo,Tahoma,sans-serif;color:#1e7a52;text-shadow:0 2px 6px rgba(255,255,255,.85),0 0 12px rgba(120,240,180,.6);opacity:0;pointer-events:none}
   .dr-pts.on{animation:drPts .8s ease forwards}
   @keyframes drOpen{0%,100%{margin-top:0}45%{margin-top:-7px}}
@@ -333,10 +331,10 @@
   @keyframes drHit{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   @keyframes drPts{0%{opacity:0;margin-top:0}25%{opacity:1}100%{opacity:0;margin-top:-30px}}
   .dr-steer{display:flex;direction:ltr;gap:8px;margin:2px 0 0}
-  .dr-steer button{flex:1;min-height:42px;border:1px solid rgba(30,75,61,.16);background:linear-gradient(#fff,#f3f0e7);border-radius:13px;font:700 16px Cairo,Tahoma,sans-serif;color:var(--ink,#14322b);cursor:pointer;box-shadow:0 3px 8px rgba(40,30,70,.1)}
+  .dr-steer button{flex:1;min-height:44px;border:1px solid rgba(199,154,42,.45);background:linear-gradient(#fdf7e6,#efe2c6);border-radius:13px;font:800 17px Cairo,Tahoma,sans-serif;color:#123a2e;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
   .dr-steer button:active{background:linear-gradient(#eef7f0,#e0ece4)}
   .dr-steer #drJump{flex:1.4}
-  .dr-hint{font:600 10.5px/1.7 Cairo,Tahoma,sans-serif;color:var(--muted,#63776f);text-align:center;margin:2px 0 0}
+  .dr-hint{font:600 11px/1.7 Cairo,Tahoma,sans-serif;color:#a9c9b9;text-align:center;margin:2px 0 0}
   .dr-fb{margin:2px 0 0;padding:11px 12px;border-radius:14px;font:600 12px/1.8 Cairo,Tahoma,sans-serif;box-shadow:0 4px 12px rgba(40,30,70,.1)}
   .dr-fb.ok{background:linear-gradient(#eaf6ee,#dcece2);color:var(--green,#1e4b3d)}
   .dr-fb.no{background:linear-gradient(#fceeec,#f8e2df);color:#9c3a2c}
@@ -513,8 +511,19 @@
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'لعبة الأبواب');
     overlay.tabIndex = -1;
-    document.body.append(overlay);
+    document.documentElement.append(overlay);
     const startScroll = window.scrollY || 0;
+    const hiddenChrome = [];
+    const killBanner = () => {
+      document.querySelectorAll('[data-ali-migrate],.insta-ov,.migrate-banner').forEach(el => {
+        if (el.style.display === 'none') return;
+        hiddenChrome.push([el, el.style.display]);
+        el.style.display = 'none';
+      });
+    };
+    killBanner();
+    let chromeWatch = null;
+    try { chromeWatch = new MutationObserver(killBanner); chromeWatch.observe(document.documentElement, { childList: true }); } catch (e) {}
     document.documentElement.classList.add('dr-lock');
     const body = overlay;
     let closed = false;
@@ -527,6 +536,8 @@
       document.documentElement.classList.remove('dr-lock');
       if (onKey) window.removeEventListener('keydown', onKey);
       overlay.remove();
+      if (chromeWatch) chromeWatch.disconnect();
+      hiddenChrome.forEach(([el, d]) => { try { el.style.display = d; } catch (e) {} });
       try { window.scrollTo(0, startScroll); } catch (e) {}
     };
     if (!pool.length) {
@@ -537,7 +548,7 @@
     }
 
     const ROUND = Math.min(pool.length, 10);
-    const state = { index: 0, total: ROUND, q: null, lane: 1, vis: 1, prog: 0, mode: 'run', score: 0, streak: 0, best: 0, key: subject ? subject.id : 'bank', picked: -1, hurdles: [1], jump: 0, vy: 0, air: false, hurdleDone: false, hitKind: '', enterT: 0 };
+    const state = { index: 0, total: ROUND, q: null, lane: 1, vis: 1, prog: 0, mode: 'run', score: 0, streak: 0, best: 0, key: subject ? subject.id : 'bank', picked: -1, hurdles: [1], jump: 0, vy: 0, air: false, hurdleDone: false, hitKind: '', enterT: 0, anim: 0, hitT: 0, wait: 2000 };
     state.best = Number((g.best[state.key] || {}).streak) || 0;
 
     body.innerHTML =
@@ -554,14 +565,14 @@
         '<div class="dr-ground" aria-hidden="true">' +
           '<svg class="dr-track" viewBox="0 0 100 100" preserveAspectRatio="none">' +
             '<defs>' +
-              '<linearGradient id="drSideG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6e6d8"></stop><stop offset="100%" stop-color="#b6cdbb"></stop></linearGradient>' +
-              '<linearGradient id="drPathG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ebdd"></stop><stop offset="55%" stop-color="#e7dac4"></stop><stop offset="100%" stop-color="#d6c4a6"></stop></linearGradient>' +
+              '<linearGradient id="drSideG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#215542"></stop><stop offset="100%" stop-color="#0d2a22"></stop></linearGradient>' +
+              '<linearGradient id="drPathG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e8c9"></stop><stop offset="55%" stop-color="#e2cda4"></stop><stop offset="100%" stop-color="#c3a877"></stop></linearGradient>' +
             '</defs>' +
             '<polygon points="0,100 100,100 64,22 36,22" fill="url(#drSideG)"></polygon>' +
             '<polygon points="0,100 100,100 62,22 38,22" fill="url(#drPathG)"></polygon>' +
-            '<polygon points="0,100 6,100 38,22 36,22" fill="rgba(40,30,20,.12)"></polygon>' +
-            '<polygon points="100,100 94,100 64,22 62,22" fill="rgba(40,30,20,.12)"></polygon>' +
-            '<polygon points="0,100 100,100 100,94 0,94" fill="rgba(30,20,50,.10)"></polygon>' +
+            '<polygon points="0,100 6,100 38,22 36,22" fill="rgba(0,0,0,.3)"></polygon>' +
+            '<polygon points="100,100 94,100 64,22 62,22" fill="rgba(0,0,0,.3)"></polygon>' +
+            '<polygon points="0,100 100,100 100,94 0,94" fill="rgba(0,0,0,.22)"></polygon>' +
             '<line x1="41.4" y1="22" x2="31" y2="100" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="1.6 3.4" opacity=".62"></line>' +
             '<line x1="58.6" y1="22" x2="69" y2="100" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="1.6 3.4" opacity=".62"></line>' +
           '</svg>' +
@@ -570,8 +581,9 @@
         '<div id="drHurdles" aria-hidden="true"></div>' +
         '<div id="drGates"></div>' +
         '<div class="dr-shadow" id="drShadow" aria-hidden="true"></div>' +
-        '<div class="dr-char" id="drChar" aria-hidden="true"><i class="l"></i><i class="r"></i></div>' +
+        '<div class="dr-char" id="drChar" aria-hidden="true"></div>' +
         '<div class="dr-flash" aria-hidden="true"></div>' +
+        '<div class="dr-go" id="drGo" style="display:none">استعد…</div>' +
         '<div class="dr-pts" id="drPts">+٦</div>' +
       '</div>' +
       '<div class="dr-steer"><button type="button" id="drLeft" aria-label="اتحرك شمال">◀</button><button type="button" id="drJump" aria-label="نط فوق الكتب">نط ⤒</button><button type="button" id="drRight" aria-label="اتحرك يمين">▶</button></div>' +
@@ -590,6 +602,7 @@
     const ptsEl = body.querySelector('#drPts');
     const hurdlesWrap = body.querySelector('#drHurdles');
     const shadowEl = body.querySelector('#drShadow');
+    const goEl = body.querySelector('#drGo');
 
     const still = reducedMotion();
     const rungs = [];
@@ -612,16 +625,20 @@
       const H = arena.clientHeight || 286;
       return { W, H, cx: W / 2, hy: H * 0.22, py: H * 0.84 };
     };
-    const depth = t => Math.pow(Math.max(0, Math.min(1, t)), 1.35);
+    const depth = t => Math.pow(Math.max(0, Math.min(1, t)), 1.15);
     const spread = t => 0.06 + 0.285 * depth(t);
     const HURDLE_K = 1.6;
     const HURDLE_AT = 0.93 / HURDLE_K;
+
+    const sprite = frame => {
+      charEl.style.backgroundPositionX = (-frame * 90) + 'px';
+    };
 
     const paint = () => {
       const { W, cx, hy, py } = GEO();
       const d = depth(state.prog);
       const y = hy + (py - hy) * d;
-      const s = 0.38 + 0.62 * d;
+      const s = 0.42 + 0.58 * d;
       gateEls.forEach((el, i) => {
         el.style.left = (cx + (i - 1) * spread(state.prog) * W) + 'px';
         el.style.top = y + 'px';
@@ -639,7 +656,7 @@
       if (state.mode === 'pass' && state.q) {
         const k = Math.min(1, state.enterT / 620);
         const tx = cx + (state.q.correct - 1) * spread(state.prog) * W;
-        const fromTop = py - 16 - state.jump;
+        const fromTop = py + 22 - 93.6 - state.jump;
         const intoTop = y - 30;
         charEl.style.top = (fromTop + (intoTop - fromTop) * k) + 'px';
         charEl.style.left = (charX + (tx - charX) * k) + 'px';
@@ -647,7 +664,7 @@
         charEl.style.opacity = String(k < 0.45 ? 1 : Math.max(0, 1 - (k - 0.45) / 0.45));
         shadowEl.style.opacity = '0';
       } else {
-        charEl.style.top = (py - 16 - state.jump) + 'px';
+        charEl.style.top = (py + 22 - 93.6 - state.jump) + 'px';
         charEl.style.transform = 'translateX(-50%) scale(1)';
         charEl.style.opacity = '1';
       }
@@ -673,7 +690,10 @@
       });
     };
 
-    const speedMs = () => Math.max(2200, 3200 - Math.min(state.streak, 6) * 160);
+    const speedMs = () => {
+      const lv = levelInfo((G() || {}).xp || 0).level;
+      return Math.max(3000, 5200 - (lv - 1) * 260);
+    };
 
     const recordAnswer = correct => {
       const g2 = G();
@@ -756,6 +776,22 @@
       const dt = Math.min(60, ts - lastTs);
       lastTs = ts;
       if (state.mode === 'pass') state.enterT += dt;
+      if (state.mode === 'stop') state.hitT += dt;
+      state.anim += dt;
+      if (state.mode === 'stop') sprite(state.hitT > 260 ? 10 : 9);
+      else if (state.air) sprite(state.vy < 0 ? 7 : 8);
+      else sprite(1 + Math.floor(state.anim / 70) % 6);
+      if (state.mode === 'run' && state.wait > 0) {
+        state.wait -= dt;
+        const left = Math.max(1, Math.ceil(state.wait / 1000));
+        goEl.style.display = 'block';
+        goEl.innerHTML = 'استعد… ' + esc(ar(left)) + '<small>اقرا السؤال قبل ما تجري</small>';
+        sprite(0);
+        paint();
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      if (goEl.style.display !== 'none') goEl.style.display = 'none';
       if (state.mode === 'run') {
         state.prog += dt / speedMs();
         if (!still) rungOffset = (rungOffset + dt / 900) % 1;
@@ -796,7 +832,7 @@
 
     const retry = () => {
       state.lane = 1; state.vis = 1; state.prog = 0; state.mode = 'run'; state.picked = -1;
-      state.jump = 0; state.vy = 0; state.air = false; state.hurdleDone = false; state.hitKind = ''; state.enterT = 0;
+      state.jump = 0; state.vy = 0; state.air = false; state.hurdleDone = false; state.hitKind = ''; state.enterT = 0; state.anim = 0; state.hitT = 0; state.wait = 700;
       arena.classList.remove('hit');
       gateEls.forEach(el => el.classList.remove('wrong', 'right', 'open'));
       hurdleEls.forEach(el => el.classList.remove('hit'));
@@ -819,7 +855,7 @@
       if (state.index >= state.total) { finish(); return; }
       state.q = pool[state.index];
       state.lane = 1; state.vis = 1; state.prog = 0; state.mode = 'run'; state.picked = -1;
-      state.jump = 0; state.vy = 0; state.air = false; state.hurdleDone = false; state.hitKind = ''; state.enterT = 0;
+      state.jump = 0; state.vy = 0; state.air = false; state.hurdleDone = false; state.hitKind = ''; state.enterT = 0; state.anim = 0; state.hitT = 0; state.wait = 2000;
       state.hurdles = [Math.floor(Math.random() * 3)];
       hurdlesWrap.innerHTML = '';
       hurdleEls = state.hurdles.map(lane => {
@@ -878,7 +914,7 @@
     window.addEventListener('keydown', onKey);
     try { overlay.focus({ preventScroll: true }); } catch (e) {}
 
-    window.__dsGameApi.doorState = () => ({ correct: state.q ? state.q.correct : -1, index: state.index, total: state.total, score: state.score, streak: state.streak, answered: state.mode !== 'run', lane: state.lane, prog: state.prog, mode: state.mode, hitKind: state.hitKind, jump: Math.round(state.jump), air: state.air, enterT: Math.round(state.enterT), hurdles: state.hurdles.slice(), hurdleDone: state.hurdleDone, options: state.q ? state.q.options : [] });
+    window.__dsGameApi.doorState = () => ({ correct: state.q ? state.q.correct : -1, index: state.index, total: state.total, score: state.score, streak: state.streak, answered: state.mode !== 'run', lane: state.lane, prog: state.prog, mode: state.mode, hitKind: state.hitKind, jump: Math.round(state.jump), air: state.air, enterT: Math.round(state.enterT), wait: Math.round(state.wait), hurdles: state.hurdles.slice(), hurdleDone: state.hurdleDone, options: state.q ? state.q.options : [] });
 
     next();
   };
