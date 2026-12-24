@@ -288,12 +288,16 @@
   /* لعبة الأبواب — عدّاء، صفحة كاملة، شكل واقعي */
   html.dr-lock{overflow:hidden!important;position:fixed!important;inset:0;width:100%;height:100%;overscroll-behavior:none}
   html.dr-lock body{overflow:hidden!important;overscroll-behavior:none}
-  .dr-full{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:7px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;direction:rtl;background:radial-gradient(120% 70% at 50% -10%,#4a8a6c 0%,#2b6049 42%,#12332a 100%);touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-  .dr-bar{display:flex;align-items:flex-start;gap:8px}
+  .dr-full{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:0;padding:0;box-sizing:border-box;direction:rtl;background:radial-gradient(120% 70% at 50% -10%,#4a8a6c 0%,#2b6049 42%,#12332a 100%);touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .dr-bar{position:absolute;top:0;left:0;right:0;z-index:95;display:flex;flex-direction:column;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;pointer-events:none}
+  .dr-bar>*{pointer-events:auto}
+  .dr-barRow{display:flex;align-items:flex-start;gap:8px}
+  .dr-bottom{position:absolute;left:0;right:0;bottom:0;z-index:95;display:flex;flex-direction:column;gap:6px;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 6px);pointer-events:none}
+  .dr-bottom>*{pointer-events:auto}
   .dr-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(199,154,42,.5);background:linear-gradient(#1b4638,#123a2e);color:#fdf7e6;font:700 15px/1 Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
   .dr-q{flex:1;unicode-bidi:plaintext;font:800 19px/1.55 Cairo,Tahoma,sans-serif;color:#fdf7e6;margin:0;padding:9px 11px;border-radius:14px;background:linear-gradient(#1b4638,#143a2f);border:1px solid rgba(199,154,42,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3);text-align:center;white-space:pre-wrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-  .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px/1.6 Cairo,Tahoma,sans-serif;color:#a9c9b9}
-  .dr-arena{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:linear-gradient(#4d8d6e 0%,#2f6b54 21.8%,#1b4638 22.2%,#0e2a23 100%);box-shadow:inset 0 0 70px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
+  .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;font:700 12px/1.6 Cairo,Tahoma,sans-serif;color:#d6ecdd;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+  .dr-arena{position:absolute;inset:0;border-radius:0;overflow:hidden;background:linear-gradient(#4d8d6e 0%,#2f6b54 21.8%,#1b4638 22.2%,#0e2a23 100%);box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;outline:0}
   .dr-arena:focus-visible{box-shadow:inset 0 0 60px rgba(40,30,70,.16),0 0 0 3px var(--green-line,#cbddd0)}
   .dr-arena::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:70;background:radial-gradient(90% 55% at 50% 2%,rgba(255,236,180,.3),rgba(255,236,180,0) 60%),radial-gradient(110% 55% at 50% 108%,rgba(0,0,0,.5),rgba(0,0,0,0) 65%)}
   .dr-sky{position:absolute;inset:0 0 auto;height:22%;background:radial-gradient(70% 140% at 50% 0%,rgba(255,238,190,.55),rgba(255,238,190,0) 60%),linear-gradient(#54996f,#2f6b54);box-shadow:0 10px 22px rgba(0,0,0,.38),inset 0 -3px 0 rgba(199,154,42,.35)}
@@ -552,14 +556,10 @@
     state.best = Number((g.best[state.key] || {}).streak) || 0;
 
     body.innerHTML =
-      '<div class="dr-bar"><button class="dr-x" type="button" id="drClose" aria-label="اقفل">✕</button><p class="dr-q" id="drQ"></p></div>' +
-      '<div class="dr-top"><span>' + esc(subject ? subject.name : 'بنك الأسئلة') + '</span><span id="drMeta"></span></div>' +
+      '<div class="dr-bar"><div class="dr-barRow"><button class="dr-x" type="button" id="drClose" aria-label="اقفل">✕</button><p class="dr-q" id="drQ"></p></div>' +
+        '<div class="dr-top"><span>' + esc(subject ? subject.name : 'بنك الأسئلة') + '</span><span id="drMeta"></span></div></div>' +
       '<div class="dr-arena" id="drArena" tabindex="0" role="application" aria-label="مسار اللعبة: اسحب يمين وشمال عشان تدخل باب الإجابة الصح، ولفوق عشان تنط">' +
         '<div class="dr-sky" aria-hidden="true">' +
-          '<i class="dr-prop" style="left:5%;top:14px;width:46px;height:62px;border-radius:5px;background:repeating-linear-gradient(90deg,#cfe3d6 0 4px,#e7c9a0 4px 7px,#b6d2c2 7px 10px),linear-gradient(160deg,#e6cfae,#b98f66);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 10px 14px rgba(60,40,60,.22)"></i>' +
-          '<i class="dr-prop" style="right:8%;top:10px;width:20px;height:42px;border-radius:9px;background:linear-gradient(160deg,#9ed3a8,#4e8f63);box-shadow:inset -2px -3px 6px rgba(20,60,35,.35),0 8px 10px rgba(40,60,40,.22)"></i>' +
-          '<i class="dr-prop" style="right:7%;top:54px;width:24px;height:13px;border-radius:3px 3px 5px 5px;background:linear-gradient(#d59a6f,#a9613c);box-shadow:0 6px 10px rgba(60,40,30,.25)"></i>' +
-          '<i class="dr-prop" style="left:3.5%;top:82px;width:50px;height:11px;border-radius:2px;background:repeating-linear-gradient(90deg,#e0b3c7 0 7px,#9fc0dd 7px 14px,#e6d79a 14px 21px);box-shadow:0 6px 9px rgba(60,40,60,.22)"></i>' +
           '<i class="dr-glow"></i>' +
         '</div>' +
         '<div class="dr-ground" aria-hidden="true">' +
@@ -586,10 +586,11 @@
         '<div class="dr-go" id="drGo" style="display:none">استعد…</div>' +
         '<div class="dr-pts" id="drPts">+٦</div>' +
       '</div>' +
+      '<div class="dr-bottom">' +
       '<div class="dr-steer"><button type="button" id="drLeft" aria-label="اتحرك شمال">◀</button><button type="button" id="drJump" aria-label="نط فوق الكتب">نط ⤒</button><button type="button" id="drRight" aria-label="اتحرك يمين">▶</button></div>' +
       '<p class="dr-hint">اسحب في أي حتة على الشاشة: يمين وشمال يغيّر الحارة، ولفوق ينط فوق الكتب.</p>' +
       '<div id="drFb" aria-live="polite"></div>' +
-      '<div id="drActions"></div>';
+      '<div id="drActions"></div></div>';
 
     const arena = body.querySelector('#drArena');
     const gatesWrap = body.querySelector('#drGates');
