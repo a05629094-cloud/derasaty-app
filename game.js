@@ -414,7 +414,8 @@
     const out = [];
     // بنك الأسئلة (منهج كيرو) — كل سؤال فيه إجابة واحدة واضحة
     const bank = window.__dsBankYears;
-    if (bank) {
+    const isProgramming = !subject || /برمج|حاسب|كود|coding|program/i.test(subject.name || '');
+    if (bank && isProgramming) {
       const bankItems = [bank.y1, bank.y2].filter(Boolean).reduce((all, year) => all.concat(year.questions || []), []);
       bankItems.forEach(item => {
         if (!item || !item.q || !Array.isArray(item.options) || item.options.length < 3) return;
@@ -424,24 +425,16 @@
         out.push({ q: item.q, a: correct, wrong, why: item.why || '', from: 'بنك الأسئلة' });
       });
     }
-    // بطاقات وملاحظات المادة
+    // بطاقات المادة: بس اللي إجابتها قصيرة ومحددة، عشان الأبواب تبقى إجابات مش جمل
     if (subject) {
-      const cards = (subject.flashcards || []).filter(c => c && String(c.question || '').trim() && String(c.answer || '').trim());
+      const cards = (subject.flashcards || [])
+        .filter(c => c && String(c.question || '').trim() && String(c.answer || '').trim())
+        .filter(c => { const a = String(c.answer).trim(); return a.length >= 2 && a.length <= 40; });
       cards.forEach(card => {
-        const wrong = cards.filter(o => o !== card).map(o => String(o.answer).trim());
+        const wrong = cards.filter(o => o !== card)
+          .map(o => String(o.answer).trim())
+          .filter(a => a.length <= 40);
         if (wrong.length >= 2) out.push({ q: String(card.question).trim(), a: String(card.answer).trim(), wrong, why: '', from: 'بطاقات المراجعة' });
-      });
-      (subject.lessons || []).forEach(lesson => {
-        const notes = String(lesson.notes || '').split(/[.؟!\n]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 5);
-        notes.forEach(sentence => {
-          const words = sentence.split(/\s+/);
-          let best = '';
-          words.forEach(w => { if (w.length > best.length) best = w; });
-          if (best.length < 4) return;
-          const q = sentence.replace(best, '______');
-          const wrong = notes.filter(o => o !== sentence).map(o => { let b = ''; o.split(/\s+/).forEach(w => { if (w.length > b.length) b = w; }); return b; }).filter(Boolean);
-          if (wrong.length >= 2) out.push({ q: 'كمّل: ' + q, a: best, wrong, why: sentence, from: lesson.name || 'ملاحظات' });
-        });
       });
     }
     // فلترة الغامض: لازم ٣ أبواب بإجابات مختلفة تمامًا
@@ -473,13 +466,21 @@
     const subjects = (d.subjects || []);
     let subject = subjects.find(s => s.id === subjectId) || null;
     const g = G();
-    let pool = doorPool(subject ? subject.id : null);
-    if (!pool.length && subjects.length) {
-      for (const s of subjects) { const p = doorPool(s.id); if (p.length) { subject = s; pool = p; break; } }
+    let pool = subject ? doorPool(subject.id) : [];
+    if (!pool.length) {
+      // من غير مادة محددة: نبدأ بالمادة اللي عندها أسئلة أكتر، ولو مفيش نرجع لبنك الأسئلة
+      let best = null, bestPool = [];
+      subjects.forEach(candidate => {
+        const p = doorPool(candidate.id);
+        if (p.length > bestPool.length) { best = candidate; bestPool = p; }
+      });
+      if (bestPool.length >= 1) { subject = best; pool = bestPool; }
+      else if (subjects.length) { subject = null; pool = []; }
+      else { subject = null; pool = doorPool(null); }
     }
     const { body } = sheet('لعبة الأبواب');
     if (!pool.length) {
-      body.innerHTML = '<div class="gm-hero"><b>مفيش أسئلة كفاية لسه</b><span>لعبة الأبواب بتحتاج أسئلة بإجابة واحدة واضحة: من بنك الأسئلة أو من بطاقاتك وملاحظات دروسك. ضيف بطاقات أو ملاحظات لمادة، أو افتح بنك الأسئلة، وبعدها ارجع هنا.</span></div>';
+      body.innerHTML = '<div class="gm-hero"><b>مفيش أبواب جاهزة للمواد دي</b><span>لعبة الأبواب محتاجة كل سؤال بـ ٣ إجابات مختلفة تمامًا، عشان الإجابة الصح تبقى واحدة بس. ضيف بطاقات مراجعة إجاباتها قصيرة ومختلفة عن بعضها في المادة، أو افتح «بنك الأسئلة» لو المادة برمجة، وبعدها ارجع هنا.</span></div>';
       return;
     }
     const state = { index: 0, q: null, picked: null, answered: false, score: 0, streak: 0, best: 0, key: subject ? subject.id : 'bank' };
