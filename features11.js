@@ -21,7 +21,7 @@
   const NOTE_PARAM = 'note';
   const MAX_NOTE = 2000;
   const MAX_URL = 12000;
-  const CANONICAL = 'https://a05629094-cloud.github.io/derasaty-app/';
+  const CANONICAL = 'https://derasaty.pages.dev/';
 
   /* ---------------- ترميز الملاحظة جوه الرابط ---------------- */
   const encodePayload = text => {
